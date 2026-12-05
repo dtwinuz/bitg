@@ -316,6 +316,16 @@ ibus restart
 
 ### O'rnatish (macOS 11+, Apple M va Intel) — sinov
 
+Terminal'da bitta buyruq — yuklaydi, SHA-256 ni tekshiradi va o'rnatadi (ogohlantirish oynasisiz):
+
+```bash
+curl -fsSL https://bitg.uz/mac.sh | sh
+```
+
+Nega Terminal: `.pkg` hozircha Apple Developer ID bilan imzolanmagan (pullik). Brauzer yuklagan faylga macOS karantin
+belgisini qo'yadi va Finder uni Gatekeeper'da to'xtatadi; `curl` bu belgini qo'ymaydi, `installer` esa Finder
+tekshiruvidan o'tmaydi. Skript: [`tools/site/mac.sh`](tools/site/mac.sh).
+
 Homebrew bilan ([dtwinuz/homebrew-tap](https://github.com/dtwinuz/homebrew-tap)), `brew upgrade` bilan yangilanadi:
 
 ```bash
@@ -461,8 +471,8 @@ sessiyasida yoziladi (eski IMM32 dasturlarida qisqa kompozitsiya bilan), AltGr q
 "preserved key". Ctrl/Alt/Win bilan tezkor tugmalar inglizcha joyida, o'chirilgan dasturlarda (terminallar)
 tugmalar o'zgarmaydi.
 
-**Backspace bilan bekor qilish:** so'z o'girilgandan keyin darhol Backspace bosilsa, asl so'z qaytadi va shu
-dasturda boshqa o'girilmaydi. `exceptions.txt` ga doimiy yozish alohida sozlama — «Qaytarilgan so'zni istisnoga
+**Backspace bilan bekor qilish:** so'z o'girilgandan keyin darhol Backspace bosilsa, asl so'z faqat shu safar
+qaytadi, yashirin ro'yxat yo'q: keyingi safar so'z yana o'giriladi. `exceptions.txt` ga doimiy yozish alohida sozlama — «Qaytarilgan so'zni istisnoga
 yozish» (`undo_remember`, standart holatda **o'chiq**). Istisnolar sahifasida qidirish va o'chirish bor.
 
 **Brendlar:** `crates/bitg-core/src/data/names.txt` — sh/ch li savdo belgilari (Photoshop, Chevrolet, Toshiba)

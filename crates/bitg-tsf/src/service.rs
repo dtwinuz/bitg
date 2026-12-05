@@ -5,7 +5,9 @@
 //! TSF xizmati. Tugmani faqat ikki holatda ushlab qoladi (qolgani doim dasturga boradi):
 //! - klaviatura tartibi yoqilgan va tugmaga belgi qo'yilgan — belgi tahrir sessiyasida yoziladi
 //!   (IMM32 dasturlarida qisqa kompozitsiya bilan); AltGr qatlamlari — "preserved key" (o'ng Alt);
-//! - o'girishdan keyin darhol Backspace — asl so'z qaytariladi va istisnolarga qo'shiladi.
+//! - o'girishdan keyin darhol Backspace — asl so'z qaytariladi (faqat shu safar; `undo_remember=1` bo'lsa
+//!   sozlamalardagi istisnolar ro'yxatiga yoziladi);
+//! - so'zdan keyin darhol Enter (chat dasturida xabarni yuboradi) — avval oxirgi so'z o'giriladi, keyin Enter.
 //!
 //! 1) Asosiy yo'l: fokusdagi matnning o'zgarishini kuzatadi (ITfTextEditSink). So'zdan keyin probel/Enter/Tab
 //!    yozilgani ko'rinsa (kursor oldidagi matn = oldingi matn + bo'shliq), so'zni asinxron tahrirda almashtiradi.
@@ -136,6 +138,19 @@ struct State {
     resent_ahead: usize,
     /// `OnTestKeyDown` ushlagan, `OnKeyDown` qayta yuboradigan tugma (VK, lParam, nima yuboriladi).
     hold: Option<(u16, isize, Resent)>,
+    /// Backspace bilan qaytarilgan so'z (`fold_key`): u keyingi safar tugaganda bir marta o'girilmaydi.
+    /// Yashirin doimiy ro'yxat yo'q — doimiy istisno faqat `undo_remember=1` bilan, sozlamalarda ko'rinadi.
+    undone: Option<String>,
+    /// `OnTestKeyDown` ushlagan Enter: `OnKeyDown` oxirgi so'zni o'giradi va Enter'ni qayta yuboradi.
+    enter: Option<EnterFix>,
+}
+
+/// Enter'dan oldin o'giriladigan oxirgi so'z.
+enum EnterFix {
+    /// Zaxira yo'l: `back` ta Backspace va yangi so'z (SendInput).
+    Blind { back: usize, insert: String },
+    /// Asosiy yo'l: so'z tahrir sessiyasida almashtiriladi.
+    Tsf,
 }
 
 /// Qayta yuborilgan tugma: belgi (Unicode, Shift holati bosilgan paytdagidek) yoki tugmaning o'zi.
@@ -196,6 +211,13 @@ impl State {
     fn purge_remap(&mut self) {
         let now = Instant::now();
         self.remap.retain(|&(_, until)| now < until);
+    }
+
+    /// So'z hozirgina Backspace bilan qaytarilgan so'zmi: ha bo'lsa bu safar o'girilmaydi. Har holda belgi
+    /// o'chiriladi — keyingi so'zlar odatdagidek o'giriladi.
+    fn take_undone(&mut self, word: &str) -> bool {
+        let core = bitg_core::token::split_edges(word).core;
+        self.undone.take().is_some_and(|k| k == fold_key(core))
     }
 
     fn expect_retype(&mut self, backs: usize, packets: usize) {
@@ -266,6 +288,8 @@ impl Default for State {
             resent: VecDeque::new(),
             resent_ahead: 0,
             hold: None,
+            undone: None,
+            enter: None,
         }
     }
 }
@@ -617,7 +641,12 @@ impl TextService_Impl {
         let edit = {
             let mut st = self.state.borrow_mut();
             let st = &mut *st;
-            st.session.complete_word(&t.word, &st.cfg.opts)
+            if st.take_undone(&t.word) {
+                log::write("word kept once after undo");
+                None
+            } else {
+                st.session.complete_word(&t.word, &st.cfg.opts)
+            }
         };
         if last == 0x0A || last == 0x0D {
             self.state.borrow_mut().session.reset();
@@ -705,7 +734,8 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
                 && let Ok(ctx) = pic.ok()
                 && (self.transitory_eat(ctx, vk, l).is_some()
                     || self.mapped(vk, l).is_some()
-                    || self.undo_ready(vk))
+                    || self.undo_ready(vk)
+                    || self.enter_ready(vk))
             {
                 return Ok(true);
             }
@@ -765,6 +795,13 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
             if self.undo_ready(vk) {
                 self.restore(ctx);
                 return Ok(true);
+            }
+            if VIRTUAL_KEY(vk) == VK_RETURN {
+                let fix = self.state.borrow_mut().enter.take();
+                if let Some(fix) = fix {
+                    self.convert_before_enter(ctx, fix, l);
+                    return Ok(true);
+                }
             }
             Ok(false)
         })?;
@@ -909,6 +946,87 @@ impl TextService_Impl {
         }
         let st = self.state.borrow();
         st.cfg.undo_backspace && st.undo.as_ref().is_some_and(|u| !u.blind)
+    }
+
+    /// Enter so'z oxirida bosildi va so'z o'zgarishi kerak: Enter ushlanadi (chat dasturi xabarni yuborib
+    /// qo'ymasin), `OnKeyDown` avval so'zni o'giradi, keyin Enter'ni qayta yuboradi. Shift+Enter ham (yangi
+    /// qator). Ctrl/Alt/Win bilan — tezkor tugma, tegilmaydi.
+    fn enter_ready(&self, vk: u16) -> bool {
+        if VIRTUAL_KEY(vk) != VK_RETURN
+            || held(VK_CONTROL)
+            || held(VK_MENU)
+            || held(VK_LWIN)
+            || held(VK_RWIN)
+        {
+            return false;
+        }
+        let mut st = self.state.borrow_mut();
+        st.enter = None;
+        if !st.converting() {
+            return false;
+        }
+        let st = &mut *st;
+        let word = if st.blind {
+            if !st.cfg.fallback {
+                return false;
+            }
+            st.typed.peek()
+        } else {
+            // `last` LOOKBACK dan qisqa — matn boshigacha o'qilgan (read_before_caret bilan bir xil shart).
+            plan::word_before_caret(&st.last, st.last.len() < LOOKBACK as usize)
+                .filter(|t| t.trailing == 0)
+                .map(|t| t.word)
+        };
+        let Some(word) = word else { return false };
+        let core = bitg_core::token::split_edges(&word).core;
+        if st.undone.as_deref() == Some(fold_key(core).as_str()) {
+            return false;
+        }
+        // Faqat tekshiruv: sessiya holati o'zgarmasin (so'z haqiqatan OnKeyDown'da tugaydi).
+        let Some(edit) = st.session.clone().complete_word(&word, &st.cfg.opts) else {
+            return false;
+        };
+        st.enter = Some(if st.blind {
+            EnterFix::Blind {
+                back: word.chars().count(),
+                insert: edit.insert,
+            }
+        } else {
+            EnterFix::Tsf
+        });
+        true
+    }
+
+    fn convert_before_enter(&self, ctx: &ITfContext, fix: EnterFix, lparam: isize) {
+        match fix {
+            EnterFix::Blind { back, insert } => {
+                let mut st = self.state.borrow_mut();
+                st.typed.boundary();
+                st.session.reset();
+                st.undo = None;
+                let units: Vec<u16> = insert.encode_utf16().collect();
+                if send_retype(back, &units, "fallback: converted before Enter") {
+                    st.expect_retype(back, units.len());
+                }
+                // Enter tahrirdan keyin keladi: qayta yuborilgan tugmalar navbati orqali taniladi.
+                st.resent
+                    .push_back((Resent::Key(VK_RETURN.0), Instant::now() + RETYPE_WINDOW));
+            }
+            EnterFix::Tsf => {
+                let done = Rc::new(Cell::new(false));
+                let es: ITfEditSession = ReplaceAtEnter {
+                    ctx: ctx.clone(),
+                    state: self.state.clone(),
+                    done: done.clone(),
+                }
+                .into();
+                let tid = self.state.borrow().tid;
+                if run_session(ctx, tid, &es, &done) == Outcome::Failed {
+                    log::write("enter: edit session failed, Enter as is");
+                }
+            }
+        }
+        resend_key(VK_RETURN.0, lparam);
     }
 
     fn restore(&self, ctx: &ITfContext) {
@@ -1204,6 +1322,8 @@ impl TextService_Impl {
                     return; // matn o'qiladigan kontekst — asosiy yo'l ishlaydi
                 }
                 let Some(word) = word else {
+                    // Qaytarilgan so'z ortidan probel (so'z ishonchsiz deb belgilangan) — belgi ham tugadi.
+                    st.undone = None;
                     if had_letters {
                         log::write(&format!("fallback: word not tracked: {}", st.typed.why()));
                     }
@@ -1228,6 +1348,10 @@ impl TextService_Impl {
                     return;
                 }
                 let st = &mut *st;
+                if st.take_undone(&word) {
+                    log::write("fallback: word kept once after undo");
+                    return;
+                }
                 let Some(edit) = st.session.complete_word(&word, &st.cfg.opts) else {
                     // Uzunlik va toifa — matnning o'zi logga yozilmaydi.
                     log::write(&format!(
@@ -1295,22 +1419,24 @@ fn is_known_exception(st: &State, word: &str) -> bool {
     st.cfg.opts.exceptions.contains(&fold_key(core))
 }
 
-/// Bekor qilingan so'z shu dasturda boshqa o'girilmaydi. Doimiy istisno (`exceptions.txt`) faqat
-/// `undo_remember=1` bo'lsa: bo'shliqni o'chirmoqchi bo'lgan bitta Backspace so'zni abadiy o'chirib qo'ymasin.
+/// Bekor qilingan so'z: shu safar asli qoladi va u tugaganda (keyingi probel) qayta o'girilmaydi. Yashirin
+/// ro'yxat yo'q — keyingi safar so'z yana o'giriladi. Doimiy istisno faqat `undo_remember=1` bo'lsa:
+/// `exceptions.txt`ga yoziladi va sozlamalar oynasida ko'rinadi, u yerdan olib tashlanadi.
 fn remember_exception(state: &Rc<RefCell<State>>, original: &str) {
     let Ok(mut st) = state.try_borrow_mut() else {
         return;
     };
     let core = bitg_core::token::split_edges(original).core.to_string();
     let k = fold_key(&core);
-    if !st.cfg.opts.exceptions.contains(&k) {
-        st.cfg.opts.exceptions.push(k.clone());
-    }
     st.session.reset();
     st.typed.lost("undo");
     if !st.cfg.undo_remember {
-        log::write("undo: restored (kept for this app only)");
+        st.undone = Some(k);
+        log::write("undo: restored (this time only)");
         return;
+    }
+    if !st.cfg.opts.exceptions.contains(&k) {
+        st.cfg.opts.exceptions.push(k);
     }
     match config::add_exception(&core) {
         Ok(()) => log::write("undo: restored, added to exceptions"),
@@ -1336,13 +1462,26 @@ fn plain_backspace(state: &Rc<RefCell<State>>) {
 /// Bosilgan tugma (probel yoki Backspace) navbatda bizdan oldin turibdi: u ishlagach `back` ta
 /// Backspace + 1 va yangi matn (+ probel) yuboriladi.
 fn drop_and_retype(back: usize, insert: &str, space: bool) -> bool {
+    let units: Vec<u16> = insert.encode_utf16().chain(space.then_some(0x20)).collect();
+    send_retype(
+        back + 1,
+        &units,
+        if space {
+            "fallback: converted"
+        } else {
+            "fallback: undo"
+        },
+    )
+}
+
+/// `backs` ta Backspace va `units` matn (RETYPE_TAG bilan, so'z kuzatuviga kirmaydi).
+fn send_retype(backs: usize, units: &[u16], what: &str) -> bool {
     let mut inputs = Vec::new();
-    for _ in 0..=back {
+    for _ in 0..backs {
         inputs.push(retype_input(VK_BACK, 0, KEYBD_EVENT_FLAGS(0)));
         inputs.push(retype_input(VK_BACK, 0, KEYEVENTF_KEYUP));
     }
-    let units: Vec<u16> = insert.encode_utf16().chain(space.then_some(0x20)).collect();
-    for &u in &units {
+    for &u in units {
         inputs.push(retype_input(VIRTUAL_KEY(0), u, KEYEVENTF_UNICODE));
         inputs.push(retype_input(
             VIRTUAL_KEY(0),
@@ -1352,11 +1491,7 @@ fn drop_and_retype(back: usize, insert: &str, space: bool) -> bool {
     }
     let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) } as usize;
     if sent == inputs.len() {
-        log::write(if space {
-            "fallback: converted"
-        } else {
-            "fallback: undo"
-        });
+        log::write(what);
         true
     } else {
         log::write(&format!("fallback: SendInput sent {sent}/{}", inputs.len()));
@@ -1561,6 +1696,60 @@ impl Replace_Impl {
             });
         }
         Ok("converted")
+    }
+}
+
+/// Enter'dan oldin (sinxron tahrir): kursor oldidagi so'z o'giriladi, bo'shliqsiz. Enter keyin qayta yuboriladi.
+#[implement(ITfEditSession)]
+struct ReplaceAtEnter {
+    ctx: ITfContext,
+    state: Rc<RefCell<State>>,
+    done: Rc<Cell<bool>>,
+}
+
+impl ITfEditSession_Impl for ReplaceAtEnter_Impl {
+    fn DoEditSession(&self, ec: u32) -> Result<()> {
+        self.done.set(true);
+        guard("enter session", || {
+            let r = self.run(ec)?;
+            log::write(r);
+            Ok(())
+        })
+    }
+}
+
+impl ReplaceAtEnter_Impl {
+    fn run(&self, ec: u32) -> Result<&'static str> {
+        let Some((caret, before, reached)) = read_before_caret(&self.ctx, ec)? else {
+            return Ok("enter: selection changed");
+        };
+        let Some(t) = plan::word_before_caret(&before, reached).filter(|t| t.trailing == 0) else {
+            return Ok("enter: no word before caret");
+        };
+        let edit = {
+            let Ok(mut st) = self.state.try_borrow_mut() else {
+                return Ok("enter: busy");
+            };
+            let st = &mut *st;
+            let edit = st.session.complete_word(&t.word, &st.cfg.opts);
+            st.session.reset();
+            st.undo = None;
+            edit
+        };
+        let Some(edit) = edit else {
+            return Ok("enter: word unchanged");
+        };
+        let target = unsafe { caret.Clone()? };
+        let back = t.word_len as i32;
+        let mut m = 0i32;
+        unsafe { target.ShiftStart(ec, -back, &mut m, std::ptr::null())? };
+        if m != -back {
+            return Ok("enter: range shift mismatch");
+        }
+        let text: Vec<u16> = edit.insert.encode_utf16().collect();
+        unsafe { target.SetText(ec, 0, &text)? };
+        set_caret_after(&self.ctx, ec, &target)?;
+        Ok("converted before Enter")
     }
 }
 
