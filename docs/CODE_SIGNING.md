@@ -24,9 +24,10 @@ certificate. One signing request per release covers the installer and every prog
 | `bitg_tsf.dll` (x86) | `C:\Program Files\bitg\ime\<version>\x86\` — the same input method for 32-bit apps | `crates/bitg-tsf` |
 
 Not signed with this certificate: the Linux `.deb` packages (the apt repository has its own key, see
-[SECURITY.md](../SECURITY.md)), the macOS `.pkg`, the Telegram bot, the website, and third-party code. The MSI contains
+[SECURITY.md](../SECURITY.md)), the Telegram bot, the website, and third-party code. The MSI contains
 no third-party program files; the WiX custom-action DLL used during installation lives inside the MSI database and
-is part of the WiX toolset, not of bitg.
+is part of the WiX toolset, not of bitg. The macOS `.pkg` has its own Apple Developer ID signature, see
+[macOS](#macos).
 
 Signed files carry product name `bitg` and the release version in their metadata; SignPath refuses to sign a file
 whose metadata does not match ([`.signpath/artifact-configuration.xml`](../.signpath/artifact-configuration.xml)).
@@ -136,6 +137,40 @@ gh attestation verify bitg-0.5.0-x64.msi -R dtwinuz/bitg \
 signatures and timestamps, and deep signing re-packs the MSI, so the signed MSI cannot be rebuilt bit for bit by a
 third party. To compare, build the same tag with `installer/build.ps1` and compare each installed file after removing
 the signature (`signtool remove /s <file>`), or compare the attested unsigned build from a test run.
+
+## macOS
+
+The macOS `.pkg` is signed with an Apple **Developer ID** and notarized by Apple, so Gatekeeper opens it without
+"Open Anyway" (issue #129). Until the repository variable `BITG_MAC_TEAM_ID` is set, the `sign-pkg` job only prints
+a message and the `.pkg` stays unsigned (ad-hoc signed app inside).
+
+How it works (`.github/workflows/build.yml`, job `sign-pkg`): like `sign-msi`, it does not check out or compile the
+repository. It downloads the `pkg` artifact, expands it, signs `bitg.app` with the Developer ID Application
+certificate (hardened runtime, secure timestamp), rebuilds the package exactly as `macos/build.sh` does, signs it with
+the Developer ID Installer certificate, submits it to Apple notarization, staples the ticket and replaces the `pkg`
+artifact with the signed file and a new `.sha256`. The `attest` job runs after it, so provenance is written for the
+signed package.
+
+Setup (maintainer, once):
+
+| Where | Name | Value |
+|---|---|---|
+| Repository variable | `BITG_MAC_TEAM_ID` | Apple Team ID (10 characters) |
+| Repository secret | `BITG_MAC_P12` | base64 of one `.p12` holding both *Developer ID Application* and *Developer ID Installer* certificates with private keys |
+| Repository secret | `BITG_MAC_P12_PASSWORD` | the `.p12` export password |
+| Repository secret | `BITG_MAC_NOTARY_KEY` | base64 of the App Store Connect API key `.p8` (role Developer) |
+| Repository secret | `BITG_MAC_NOTARY_KEY_ID` | that key's Key ID |
+| Repository secret | `BITG_MAC_NOTARY_ISSUER` | that key's Issuer ID |
+
+Private keys are kept outside the repository; the job imports them into a temporary keychain and deletes it at the end.
+
+Verify a downloaded package:
+
+```sh
+pkgutil --check-signature bitg-0.5.1-macos.pkg     # Developer ID Installer: ... (TEAM)
+spctl --assess --type install --verbose=2 bitg-0.5.1-macos.pkg   # accepted, source=Notarized Developer ID
+xcrun stapler validate bitg-0.5.1-macos.pkg
+```
 
 ## Microsoft Store
 

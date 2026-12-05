@@ -27,6 +27,17 @@ on:
       # SignPath Foundation (docs/CODE_SIGNING.md). Repo o'zgaruvchisi SIGNPATH_ORGANIZATION_ID bo'lmasa ishlatilmaydi.
       SIGNPATH_API_TOKEN:
         required: false
+      # macOS Developer ID (docs/CODE_SIGNING.md, "macOS"). Repo o'zgaruvchisi BITG_MAC_TEAM_ID bo'lmasa ishlatilmaydi.
+      BITG_MAC_P12:
+        required: false
+      BITG_MAC_P12_PASSWORD:
+        required: false
+      BITG_MAC_NOTARY_KEY:
+        required: false
+      BITG_MAC_NOTARY_KEY_ID:
+        required: false
+      BITG_MAC_NOTARY_ISSUER:
+        required: false
 
 permissions:
   contents: read
@@ -286,10 +297,112 @@ jobs:
             signed/bitg-${{ inputs.version }}-x64.msi.sha256
           if-no-files-found: error
 
+  sign-pkg:
+    # Apple Developer ID imzosi va notarizatsiya (docs/CODE_SIGNING.md, "macOS"). sign-msi kabi: repo kodi checkout
+    # qilinmaydi va hech narsa kompilyatsiya qilinmaydi, sertifikat begona kodga (build.rs, bog'liqliklar) ko'rinmaydi.
+    # `pkg` artifact'idagi paket ochiladi, bitg.app hardened runtime + vaqt tamg'asi bilan imzolanadi, paket xuddi
+    # build.sh dagidek qayta yig'iladi, productsign bilan imzolanadi, Apple'ga notarizatsiyaga yuboriladi, bilet
+    # (staple) biriktiriladi va `pkg` artifact'i yangi .sha256 bilan qayta yuklanadi (overwrite).
+    # BITG_MAC_TEAM_ID o'zgaruvchisi bo'lmasa job Ubuntu'da bitta echo qiladi va `pkg` artifact'i o'zgarmaydi.
+    needs: pkg
+    runs-on: ${{ vars.BITG_MAC_TEAM_ID != '' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+      TEAM: ${{ vars.BITG_MAC_TEAM_ID }}
+    steps:
+      - name: Developer ID sozlanmagan
+        if: vars.BITG_MAC_TEAM_ID == ''
+        run: echo "BITG_MAC_TEAM_ID yo'q - macOS .pkg imzosiz qoladi (docs/CODE_SIGNING.md)"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: vars.BITG_MAC_TEAM_ID != ''
+        with:
+          name: pkg
+          path: unsigned
+      - name: Kalitlar (vaqtinchalik keychain)
+        if: vars.BITG_MAC_TEAM_ID != ''
+        env:
+          P12: ${{ secrets.BITG_MAC_P12 }}
+          P12_PASSWORD: ${{ secrets.BITG_MAC_P12_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.BITG_MAC_NOTARY_KEY }}
+        run: |
+          KC="$RUNNER_TEMP/bitg.keychain-db"
+          KCPW="$(uuidgen)"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          printf '%s' "$P12" | base64 -D > "$RUNNER_TEMP/id.p12"
+          security import "$RUNNER_TEMP/id.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productsign
+          rm -f "$RUNNER_TEMP/id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          printf '%s' "$NOTARY_KEY" | base64 -D > "$RUNNER_TEMP/notary.p8"
+          echo "KC=$KC" >> "$GITHUB_ENV"
+          # Sertifikat nomi to'liq olinadi: "Developer ID Application: <Nom> (<TEAM>)"
+          app=$(security find-identity -v -p codesigning "$KC" | sed -n "s/.*\"\(Developer ID Application: .* ($TEAM)\)\"/\1/p" | head -1)
+          inst=$(security find-identity -v "$KC" | sed -n "s/.*\"\(Developer ID Installer: .* ($TEAM)\)\"/\1/p" | head -1)
+          [ -n "$app" ] || { security find-identity -v "$KC"; echo "Developer ID Application ($TEAM) yo'q"; exit 1; }
+          [ -n "$inst" ] || { security find-identity -v "$KC"; echo "Developer ID Installer ($TEAM) yo'q"; exit 1; }
+          { echo "APP_ID=$app"; echo "INSTALLER_ID=$inst"; } >> "$GITHUB_ENV"
+      - name: Imzolash va qayta yig'ish
+        if: vars.BITG_MAC_TEAM_ID != ''
+        run: |
+          IN="unsigned/bitg-$VERSION-macos.pkg"
+          W="$RUNNER_TEMP/pkg"
+          pkgutil --expand-full "$IN" "$W/x"
+          APP="$W/x/Payload/bitg.app"
+          [ -x "$APP/Contents/MacOS/bitg" ] || { find "$W/x" -maxdepth 3; echo "Payload'da bitg.app yo'q"; exit 1; }
+          mkdir -p "$W/stage" signed
+          ditto "$APP" "$W/stage/bitg.app"
+          codesign --force --sign "$APP_ID" --keychain "$KC" --options runtime --timestamp "$W/stage/bitg.app"
+          codesign --verify --strict --deep --verbose=2 "$W/stage/bitg.app"
+          # build.sh bilan bir xil: /Library/Input Methods, ko'chiriladigan bundle emas, o'sha skriptlar
+          pkgbuild --analyze --root "$W/stage" "$W/component.plist"
+          plutil -replace 0.BundleIsRelocatable -bool NO "$W/component.plist"
+          pkgbuild --root "$W/stage" --component-plist "$W/component.plist" --install-location "/Library/Input Methods" \
+            --identifier uz.bitg.inputmethod.pkg --version "$VERSION" --scripts "$W/x/Scripts" "$W/bitg.pkg"
+          productsign --sign "$INSTALLER_ID" --keychain "$KC" --timestamp "$W/bitg.pkg" "signed/bitg-$VERSION-macos.pkg"
+          pkgutil --check-signature "signed/bitg-$VERSION-macos.pkg"
+      - name: Notarizatsiya
+        if: vars.BITG_MAC_TEAM_ID != ''
+        env:
+          KEY_ID: ${{ secrets.BITG_MAC_NOTARY_KEY_ID }}
+          ISSUER: ${{ secrets.BITG_MAC_NOTARY_ISSUER }}
+        run: |
+          PKG="signed/bitg-$VERSION-macos.pkg"
+          xcrun notarytool submit "$PKG" --key "$RUNNER_TEMP/notary.p8" --key-id "$KEY_ID" --issuer "$ISSUER" \
+            --wait --timeout 45m --output-format json | tee "$RUNNER_TEMP/notary.json"
+          id=$(plutil -extract id raw -o - "$RUNNER_TEMP/notary.json")
+          status=$(plutil -extract status raw -o - "$RUNNER_TEMP/notary.json")
+          if [ "$status" != "Accepted" ]; then
+            xcrun notarytool log "$id" --key "$RUNNER_TEMP/notary.p8" --key-id "$KEY_ID" --issuer "$ISSUER"
+            echo "Notarizatsiya: $status"; exit 1
+          fi
+          xcrun stapler staple "$PKG"
+          xcrun stapler validate "$PKG"
+          spctl --assess --type install --verbose=2 "$PKG"
+          (cd signed && shasum -a 256 "$(basename "$PKG")" > "$(basename "$PKG").sha256" && cat "$(basename "$PKG").sha256")
+      - name: Kalitlarni o'chirish
+        if: always() && vars.BITG_MAC_TEAM_ID != ''
+        run: |
+          [ -n "${KC:-}" ] && security delete-keychain "$KC" || true
+          rm -f "$RUNNER_TEMP/notary.p8" "$RUNNER_TEMP/id.p12"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: vars.BITG_MAC_TEAM_ID != ''
+        with:
+          name: pkg
+          overwrite: true
+          path: |
+            signed/bitg-${{ inputs.version }}-macos.pkg
+            signed/bitg-${{ inputs.version }}-macos.pkg.sha256
+          if-no-files-found: error
+
   attest:
     # Faqat shu job imzolaydi. U repo kodini ishga tushirmaydi va hech narsa kompilyatsiya qilmaydi: tayyor paketlarni
     # yuklab oladi, sha256 ni tekshiradi va attestation yozadi.
-    needs: [deb, pkg, arch, msi, sign-msi]
+    needs: [deb, pkg, sign-pkg, arch, msi, sign-msi]
     runs-on: ubuntu-24.04
     permissions:
       contents: read

@@ -54,6 +54,11 @@ jobs:
       BITG_SIGN_PFX: ${{ secrets.BITG_SIGN_PFX }}
       BITG_SIGN_PFX_PASSWORD: ${{ secrets.BITG_SIGN_PFX_PASSWORD }}
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      BITG_MAC_P12: ${{ secrets.BITG_MAC_P12 }}
+      BITG_MAC_P12_PASSWORD: ${{ secrets.BITG_MAC_P12_PASSWORD }}
+      BITG_MAC_NOTARY_KEY: ${{ secrets.BITG_MAC_NOTARY_KEY }}
+      BITG_MAC_NOTARY_KEY_ID: ${{ secrets.BITG_MAC_NOTARY_KEY_ID }}
+      BITG_MAC_NOTARY_ISSUER: ${{ secrets.BITG_MAC_NOTARY_ISSUER }}
 
   verify:
     # Foydalanuvchi va bitg.uz deploy'i bajaradigan tekshiruvning o'zi: imzolovchi build.yml, manba shu ref,

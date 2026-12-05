@@ -56,8 +56,13 @@ sips -s format png -z 32 32 web/logo-512.png --out "$OUT/icon.png" >/dev/null
 sips -s format png -z 64 64 web/logo-512.png --out "$OUT/icon@2x.png" >/dev/null
 tiffutil -cathidpicheck "$OUT/icon.png" "$OUT/icon@2x.png" -out "$APP/Contents/Resources/bitg.tiff"
 
-# imzo: Developer ID bo'lmasa ad-hoc (Apple Silicon imzosiz binarni ishga tushirmaydi)
-codesign --force --sign "${BITG_MAC_SIGN_ID:--}" --timestamp=none "$APP"
+# imzo: Developer ID bo'lmasa ad-hoc (Apple Silicon imzosiz binarni ishga tushirmaydi). Developer ID bilan
+# notarizatsiya hardened runtime va vaqt tamg'asini talab qiladi; reliz imzosi build.yml sign-pkg job'ida.
+if [ -n "${BITG_MAC_SIGN_ID:-}" ]; then
+  codesign --force --sign "$BITG_MAC_SIGN_ID" --options runtime --timestamp "$APP"
+else
+  codesign --force --sign - --timestamp=none "$APP"
+fi
 codesign --verify --strict --verbose=2 "$APP"
 
 # pkg: /Library/Input Methods/bitg.app; ko'chiriladigan bundle emas (boshqa joydagi nusxani yangilamasin)
