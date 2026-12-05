@@ -66,7 +66,7 @@ $i = 0; foreach ($c in "asdfghjkl;'".ToCharArray()) { $scan[[string]$c] = 0x1E +
 $i = 0; foreach ($c in 'zxcvbnm,./'.ToCharArray()) { $scan[[string]$c] = 0x2C + $i; $i++ }
 $scan[' '] = 0x39
 $shifted = @{ '{' = '['; '}' = ']'; ':' = ';'; '"' = "'" }
-$SHIFT = 0x2A; $RALT = 0x38; $BACK = 0x0E
+$SHIFT = 0x2A; $RALT = 0x38; $BACK = 0x0E; $ENTER = 0x1C
 
 function Tap([int]$s) { [void][E2e]::Scan($s, $false, $false); [void][E2e]::Scan($s, $true, $false) }
 function TypeKeys([string]$keys) {
@@ -156,6 +156,10 @@ $steps = @(
     # Inglizcha so'zdan oldin: kontekst ("check" dan keyingi so'z) natijaga ta'sir qilmasin.
     { ClearBox }, { TypeKeys 'shoshma ok ' }, $w, $w, { Check 'typed ahead: shoshma ok' 'şoşma ok ' },
     { ClearBox }, { TypeKeys 'check ' }, $w, { Check 'english word kept' 'check ' },
+    # Enter (chat dasturida xabarni yuboradi): oxirgi so'z Enter'dan oldin o'giriladi. Bir qatorli maydon
+    # Enter'ni yozmaydi — matnda faqat o'girilgan so'z qoladi.
+    { ClearBox }, { TypeKeys 'choy' }, { Tap $ENTER }, $w, $w, { Check 'enter: last word converted' 'çoy' },
+    { TypeKeys ' ' }, $w,
     # 4) Tilmoch tartibi (avto o'chiq)
     { Settings @{ keymap = 1; layout = 'tilmoch'; auto_convert = 0 } }, $w, $w, $w, $w,
     { TypeKeys 'a ' }, $w,

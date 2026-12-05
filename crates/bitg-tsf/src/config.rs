@@ -46,7 +46,7 @@ use crate::keymap::{self, Keymap};
 pub struct Config {
     pub enabled: bool,
     pub undo_backspace: bool,
-    /// Backspace bilan qaytarilgan so'z `exceptions.txt`ga ham yozilsinmi (standart: yo'q — faqat shu dasturda).
+    /// Backspace bilan qaytarilgan so'z `exceptions.txt`ga ham yozilsinmi (standart: yo'q — faqat shu safar).
     pub undo_remember: bool,
     pub fallback: bool,
     /// Kichik harflarda: "termius.exe".

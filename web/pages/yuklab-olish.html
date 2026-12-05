@@ -130,14 +130,18 @@ ibus restart</code></pre>
         </div>
       </div>
       <p>Bitta fayl hamma Mac’lar uchun: yangi (Apple M1, M2, M3, M4) va eski (Intel) protsessorlarda ishlaydi — qaysi Mac ekanini bilish shart emas.</p>
+      <p><b>Eng oson yo‘l — Terminal.</b> Terminal’ni oching (Launchpad → «Terminal») va shu qatorni qo‘ying. U faylni yuklaydi, SHA-256 ni tekshiradi va Mac parolingizni so‘rab o‘rnatadi — ogohlantirish oynasisiz.</p>
+      <pre><code data-no-conv>curl -fsSL https://bitg.uz/mac.sh | sh</code></pre>
+      <p class="dc-note"><b>Nega Terminal?</b> O‘rnatuvchi hozircha Apple imzosiz (Apple imzosi pullik dastur). Brauzerdan yuklangan imzosiz faylni macOS «tekshirib bo‘lmadi» deb to‘xtatadi. Terminal (curl) yuklagan faylga bu belgi qo‘yilmaydi, shuning uchun o‘rnatish to‘g‘ridan-to‘g‘ri ishlaydi. Fayl xavfsizligi SHA-256 bilan tekshiriladi.</p>
+      <p>Yoki faylni o‘zingiz yuklab, qo‘lda:</p>
       <ol class="dc-steps">
-        <li><b>Faylni oching.</b> O‘rnatuvchi hozircha Apple imzosiz, shuning uchun macOS «tekshirib bo‘lmadi» deb ochmaydi. «Tizim sozlamalari → Maxfiylik va xavfsizlik» ga o‘ting, pastda «Baribir ochish» ni bosing va parolni kiriting.</li>
+        <li><b>Faylni oching.</b> macOS «tekshirib bo‘lmadi» deb ochmaydi: «Tizim sozlamalari → Maxfiylik va xavfsizlik» ga o‘ting, pastda «Baribir ochish» ni bosing va parolni kiriting.</li>
         <li><b>O‘rnating.</b> bitg <code data-no-conv>/Library/Input Methods</code> ga yoziladi va kiritish manbalariga o‘zi qo‘shiladi. Menyu satridagi ro‘yxatda ko‘rinmasa, tizimdan chiqib qayta kiring.</li>
         <li><b>Tanlang.</b> <kbd>Control</kbd> + <kbd>Probel</kbd> (yoki 🌐 tugmasi) bilan «bitg» ni tanlang va eskicha yozing. Ro‘yxatda bo‘lmasa: Tizim sozlamalari → Klaviatura → Kiritish manbalari → Tahrirlash → «+», qidiruvga «bitg» yozing.</li>
       </ol>
       <p id="brew"><a href="https://brew.sh">Homebrew</a> bilan bitta buyruq: o‘rnatadi, keyin <code data-no-conv>brew upgrade</code> bilan yangilanadi.</p>
       <pre><code data-no-conv>brew install --cask dtwinuz/tap/bitg</code></pre>
-      <p>Terminalda o‘rnatish (ogohlantirish oynasisiz) va faylni tekshirish:</p>
+      <p>Yuklab olingan faylni Terminal’da tekshirib o‘rnatish (ogohlantirish oynasisiz):</p>
       <pre><code data-no-conv>shasum -a 256 ~/Downloads/{{macName}}
 sudo installer -pkg ~/Downloads/{{macName}} -target /</code></pre>
       <p>Mac versiyasi yangi va hali ko‘p dasturlarda sinalmagan. Biror dasturda harf ikki marta yozilsa, yo‘qolsa yoki so‘z o‘girilmasa — dastur nomi bilan <a href="https://t.me/bitguzbot?start=fikr">Telegram</a>’da yozing. Terminal, iTerm, Warp va boshqa terminallarda bitg o‘chiq turadi. bitg tanlanganda menyu satridagi kiritish menyusida: bitg’ni yoqish/o‘chirish, uni bitta dasturda o‘chirish, istisno so‘zlar ro‘yxati. O‘chirish: <code data-no-conv>sudo rm -rf "/Library/Input Methods/bitg.app"</code>, so‘ng qayta kiring; sozlamalar <code data-no-conv>~/Library/Application Support/bitg</code> da qoladi.</p>

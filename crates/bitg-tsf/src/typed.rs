@@ -84,6 +84,12 @@ impl Typed {
         before.ends_with(&w)
     }
 
+    /// Ishonchli so'z (holat o'zgarmaydi): Enter'dan oldin o'girish kerakmi — shuni bilish uchun.
+    pub fn peek(&self) -> Option<String> {
+        (self.trusted && !self.word.is_empty() && self.word.len() <= MAX)
+            .then(|| self.word.iter().collect())
+    }
+
     /// Probel bosildi: ishonchli so'z bo'lsa — uni qaytaradi. Har holda chegara qo'yiladi.
     pub fn finish(&mut self) -> Option<String> {
         let w = (self.trusted && !self.word.is_empty() && self.word.len() <= MAX)
@@ -152,6 +158,17 @@ mod tests {
         assert!(!t.mirrored_in(&u("Kecha yozgan xabarim")));
         // bitta harf tasodifan mos kelishi mumkin — yetarli emas
         assert!(!typed("m").mirrored_in(&u("xabarim")));
+    }
+
+    #[test]
+    fn peek_does_not_end_the_word() {
+        let mut t = typed("choy");
+        assert_eq!(t.peek().as_deref(), Some("choy"));
+        assert_eq!(t.finish().as_deref(), Some("choy"));
+        let mut t = typed("ch");
+        t.lost("test");
+        "oy".chars().for_each(|c| t.push(c));
+        assert_eq!(t.peek(), None);
     }
 
     #[test]

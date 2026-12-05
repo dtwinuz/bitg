@@ -53,7 +53,7 @@ gaplarda aniqlik 99.17%.
 
 ## Xato o'girdi — nima qilaman?
 
-So'z o'girilgandan keyin darhol **Backspace** bosing — asl so'z qaytadi va shu dasturda boshqa o'girilmaydi.
+So'z o'girilgandan keyin darhol **Backspace** bosing — asl so'z faqat shu safar qaytadi, keyingi safar yana o'giriladi.
 Doimiy istisno ro'yxati sozlamalarda (qidirish va o'chirish bilan).
 
 ## Qaysi dasturlarda ishlaydi

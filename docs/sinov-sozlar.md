@@ -111,6 +111,8 @@ bo'lsa (muallif apostrof qo'ymayapti) — chastota hal qiladi.
 |---|---|
 | Chatni oching, darhol `shunday ` yozing (birinchi so'z) | `şunday ` |
 | `choy ` → o'girilgach **Backspace** | `choy` qaytadi; Istisnolarga **tushmaydi** (sozlama standart o'chiq) |
+| So'ng yana `choy ` yozing | `çoy ` — yashirin ro'yxat yo'q, so'z yana o'giriladi |
+| Telegram: `salom shahar` yozib, probelsiz **Enter** | yuborilgan xabar `salom şahar` |
 | Sozlamalar → «Qaytarilgan so'zni istisnoga yozish» ni yoqing, oldingi qadamni takrorlang | `choy` Istisnolar sahifasida ko'rinadi; qidirib o'chirsa bo'ladi |
 | `choyx` yozing, Backspace bilan `x` ni o'chiring, probel | `çoy ` |
 | So'z o'rtasini sichqoncha bilan bosib harf qo'shing, probel | so'z **o'zgarmaydi** (kursor qayerdaligi noma'lum — ataylab) |

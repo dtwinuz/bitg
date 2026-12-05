@@ -52,6 +52,13 @@
 	@meta path /icon.svg /icon-192.png /og.png /og/* /apple-touch-icon.png /logo-512.png /robots.txt /sitemap.xml /llms.txt
 	header @meta Cache-Control "public, max-age=86400"
 
+	# Mac o'rnatish skripti: har relizda SHA-256 o'zgaradi
+	@macsh path /mac.sh
+	header @macsh {
+		Cache-Control "no-cache"
+		Content-Type "text/plain; charset=utf-8"
+	}
+
 	@dl path /download/*
 	header @dl {
 		Cache-Control "public, max-age=3600"
