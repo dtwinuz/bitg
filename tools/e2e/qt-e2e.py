@@ -271,7 +271,8 @@ def main():
         lambda: log.append(f"INFO field turned password without refocus (known limit, #41): got=[{pw.text()}]"),
         # 9) #41: fokus olayotgan parol maydoni — so'zlar qayta yozilmaydi
         lambda: fresh.setEchoMode(QLineEdit.EchoMode.Password), focus_fresh, act("password"), focus_fresh, w, w,
-        lambda: type_keys("choy shoshma "), w, w, w, lambda: check_fresh("password field untouched", "choy shoshma "),
+        lambda: type_keys("choy"), lambda: tap(ENTER), w, w, lambda: check_fresh("password + Enter untouched", "choy"),
+        lambda: type_keys(" shoshma "), w, w, w, lambda: check_fresh("password field untouched", "choy shoshma "),
         # Nazorat: o'sha oyna oddiy rejimda qayta fokus olsa bitg ishlaydi
         lambda: fresh.setEchoMode(QLineEdit.EchoMode.Normal), focus, w, focus_fresh, act("line"), focus_fresh, w, w,
         lambda: type_keys("choy "), w, w, w,

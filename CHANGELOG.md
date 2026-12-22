@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 ## [Unreleased]
 
 ### Tuzatildi
+- Windows: oxirgi so'zdan keyin probelsiz Enter bosilsa ham so'z o'giriladi — Telegram kabi dasturlarda xabar
+  o'girilib ketadi. Parol maydonida Enter hech narsani o'zgartirmaydi.
+- Backspace bilan qaytarilgan so'z faqat shu safar o'girilmaydi (oldin dastur yopilguncha o'girilmay qolardi).
 - Sayt: «Yangi» rejimida eski→yangi harf juftligi namunalari (O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç va чой → çoy)
   almashtirgich tomonidan o‘zi ham o‘girilmasin — `data-no-conv` bilan himoyalandi (`/savollar/`, `/yangi-alifbo/`,
   `/yangi-alifbo-qonuni/`, `/yangi-alifbo-kompyuter/`); aks holda `O‘ → Ö` ekranda `Ö → Ö` ko‘rinardi.

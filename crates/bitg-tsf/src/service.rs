@@ -358,6 +358,23 @@ impl State {
     fn converting(&mut self) -> bool {
         self.sensitive != Some(true) && self.refresh() && self.cfg.auto_convert
     }
+
+    /// Dastur IME'ni so'z davomida o'chirganmi (parol maydoni): ha bo'lsa maydon maxfiy deb belgilanadi (#41).
+    fn disabled_at_word_end(&mut self) -> bool {
+        let off = self.sensitive != Some(true)
+            && self
+                .watched
+                .as_ref()
+                .is_some_and(|(ctx, _)| keyboard_disabled(ctx));
+        if off {
+            self.sensitive = Some(true);
+            self.last.clear();
+            self.session.reset();
+            self.undo = None;
+            log::write("sensitive field: keyboard disabled at word end, off");
+        }
+        off
+    }
 }
 
 fn guard<T: Default>(what: &str, f: impl FnOnce() -> Result<T>) -> Result<T> {
@@ -967,7 +984,8 @@ impl TextService_Impl {
         }
         let st = &mut *st;
         let word = if st.blind {
-            if !st.cfg.fallback {
+            // Parol + Enter: probeldagi kabi maydon so'z oxirida qayta tekshiriladi.
+            if !st.cfg.fallback || st.disabled_at_word_end() {
                 return false;
             }
             st.typed.peek()
@@ -1331,17 +1349,7 @@ impl TextService_Impl {
                 };
                 // Blind rejimda edit hodisasi kelmasligi mumkin: dastur IME'ni so'z davomida o'chirgan bo'lsa
                 // (parol maydoni fokusni o'zgartirmasdan ochilgan) — har so'z oxirida qayta tekshiriladi (#41).
-                if st.sensitive != Some(true)
-                    && st
-                        .watched
-                        .as_ref()
-                        .is_some_and(|(ctx, _)| keyboard_disabled(ctx))
-                {
-                    st.sensitive = Some(true);
-                    st.last.clear();
-                    st.session.reset();
-                    st.undo = None;
-                    log::write("sensitive field: keyboard disabled at word end, off");
+                if st.disabled_at_word_end() {
                     return;
                 }
                 if !st.converting() || !st.cfg.fallback {
