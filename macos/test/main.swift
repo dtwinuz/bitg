@@ -133,7 +133,7 @@ let cases: [Case] = [
         type("\u{8}", f, s)
         try check("restored", f.value, "choy")
         type(" choy ", f, s)
-        try check("learned", f.value, "choy choy ")
+        try check("only that time", f.value, "choy çoy ")
     },
     Case(name: "enter_keeps_newline") {
         let f = FakeField(), s = session(f)
