@@ -3,6 +3,12 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.5.1 — 2026-12-23
+
+### Tuzatildi
+- **Enter bosilganda ham o'giriladi.** Windows'da oxirgi so'zdan keyin probel shart emas: Telegram'da Enter bossangiz, xabar o'girilib ketadi. Hech narsani yoqish kerak emas.
+- **Backspace faqat shu safar qaytaradi.** Qaytarilgan so'z keyingi safar yana odatdagidek o'giriladi.
+
 ## 0.5.0 — 2026-11-17
 
 ### Yangi
