@@ -233,7 +233,7 @@ Log'larda yozgan matningiz yo'q: faqat dastur nomi, hodisa va xato kodi (`conver
 [Releases](https://github.com/dtwinuz/bitg/releases) dan paketni oling. IBus (Ubuntu, Debian GNOME standarti):
 
 ```bash
-sudo apt install ./bitg_0.5.0_amd64.deb      # IBus dvigateli + bitg CLI
+sudo apt install ./bitg_0.5.1_amd64.deb      # IBus dvigateli + bitg CLI
 ibus restart                                  # yoki tizimdan chiqib qayta kiring
 ```
 
@@ -249,7 +249,7 @@ sudo apt update && sudo apt install bitg     # Fcitx5: fcitx5-bitg
 ```
 
 So'ng **Sozlamalar → Klaviatura → Kiritish manbasi qo'shish → O'zbek → bitg** va **Super + Probel** bilan tanlang.
-Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.5.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
+Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.5.1_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
 qo'shing — bu qo'shimcha hozircha **sinov bosqichida**.
 
 | Nima | Qayerda |
@@ -316,6 +316,16 @@ ibus restart
 
 ### O'rnatish (macOS 11+, Apple M va Intel) — sinov
 
+Terminal'da bitta buyruq — yuklaydi, SHA-256 ni tekshiradi va o'rnatadi (ogohlantirish oynasisiz):
+
+```bash
+curl -fsSL https://bitg.uz/mac.sh | sh
+```
+
+Nega Terminal: `.pkg` hozircha Apple Developer ID bilan imzolanmagan (pullik). Brauzer yuklagan faylga macOS karantin
+belgisini qo'yadi va Finder uni Gatekeeper'da to'xtatadi; `curl` bu belgini qo'ymaydi, `installer` esa Finder
+tekshiruvidan o'tmaydi. Skript: [`tools/site/mac.sh`](tools/site/mac.sh).
+
 Homebrew bilan ([dtwinuz/homebrew-tap](https://github.com/dtwinuz/homebrew-tap)), `brew upgrade` bilan yangilanadi:
 
 ```bash
@@ -328,7 +338,7 @@ sahifada va [Releases](https://github.com/dtwinuz/bitg/releases) da): bitta univ
 Baribir ochish**, yoki terminalda:
 
 ```bash
-sudo installer -pkg ~/Downloads/bitg-0.5.0-macos.pkg -target /
+sudo installer -pkg ~/Downloads/bitg-0.5.1-macos.pkg -target /
 ```
 
 bitg `/Library/Input Methods/bitg.app` ga yoziladi va kiritish manbalariga o'zi qo'shiladi (ko'rinmasa — tizimdan
@@ -461,8 +471,8 @@ sessiyasida yoziladi (eski IMM32 dasturlarida qisqa kompozitsiya bilan), AltGr q
 "preserved key". Ctrl/Alt/Win bilan tezkor tugmalar inglizcha joyida, o'chirilgan dasturlarda (terminallar)
 tugmalar o'zgarmaydi.
 
-**Backspace bilan bekor qilish:** so'z o'girilgandan keyin darhol Backspace bosilsa, asl so'z qaytadi va shu
-dasturda boshqa o'girilmaydi. `exceptions.txt` ga doimiy yozish alohida sozlama — «Qaytarilgan so'zni istisnoga
+**Backspace bilan bekor qilish:** so'z o'girilgandan keyin darhol Backspace bosilsa, asl so'z faqat shu safar
+qaytadi, yashirin ro'yxat yo'q: keyingi safar so'z yana o'giriladi. `exceptions.txt` ga doimiy yozish alohida sozlama — «Qaytarilgan so'zni istisnoga
 yozish» (`undo_remember`, standart holatda **o'chiq**). Istisnolar sahifasida qidirish va o'chirish bor.
 
 **Brendlar:** `crates/bitg-core/src/data/names.txt` — sh/ch li savdo belgilari (Photoshop, Chevrolet, Toshiba)

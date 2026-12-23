@@ -4,7 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-23
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+
+### Qo'shildi
+- macOS (sinov): Terminal orqali o'rnatish — `curl -fsSL https://bitg.uz/mac.sh | sh`; paket SHA-256 bilan tekshiriladi.
+
+### Xavfsizlik
+- Bog'liqliklar yangilandi: `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659), `url` 2.5.9
+  (RUSTSEC-2026-0592), `cookie` 0.18.3 (GHSA-8wcq-xq25-7fhm).
+
 ### Tuzatildi
+- Windows: oxirgi so'zdan keyin probelsiz Enter bosilsa ham so'z o'giriladi — Telegram kabi dasturlarda xabar
+  o'girilib ketadi. Parol maydonida Enter hech narsani o'zgartirmaydi.
+- Backspace bilan qaytarilgan so'z faqat shu safar o'girilmaydi (oldin dastur yopilguncha o'girilmay qolardi).
 - Sayt: «Yangi» rejimida eski→yangi harf juftligi namunalari (O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç va чой → çoy)
   almashtirgich tomonidan o‘zi ham o‘girilmasin — `data-no-conv` bilan himoyalandi (`/savollar/`, `/yangi-alifbo/`,
   `/yangi-alifbo-qonuni/`, `/yangi-alifbo-kompyuter/`); aks holda `O‘ → Ö` ekranda `Ö → Ö` ko‘rinardi.
@@ -301,7 +315,8 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/dtwinuz/bitg/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dtwinuz/bitg/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/dtwinuz/bitg/compare/v0.3.0...v0.3.1

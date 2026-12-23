@@ -43,6 +43,8 @@ CHANNELS = [
      "soon": "tekshiruvda", "url": "https://github.com/microsoft/winget-pkgs/pull/478645"},
     {"os": "Windows", "tool": "Chocolatey", "cmd": "choco install bitg", "live": False,
      "soon": "tez orada", "url": "https://github.com/dtwinuz/bitg/tree/main/packaging/chocolatey"},
+    {"os": "macOS", "tool": "Terminal", "cmd": "curl -fsSL https://bitg.uz/mac.sh | sh", "live": True,
+     "url": "#mac"},
     {"os": "macOS", "tool": "Homebrew", "cmd": "brew install --cask dtwinuz/tap/bitg", "live": True,
      "url": "#brew"},
     {"os": "Ubuntu, Debian", "tool": "apt", "cmd": "sudo apt install bitg", "live": True,
@@ -938,6 +940,11 @@ def main():
         print(f"build: update/stable.json {version} ({len(manifest['notes'])} qayd)")
     else:
         print(f"build: update/stable.json yozilmadi ({msi.name} reliz nomi bitg-{version}-x64.msi emas)")
+    # Mac o'rnatish skripti (curl | sh): versiya va SHA-256 shu relizdan, skript faylni tekshirib o'rnatadi.
+    mac_sh = (ROOT / "tools" / "site" / "mac.sh").read_text(encoding="utf-8")
+    mac_sh = mac_sh.replace("{{macName}}", ctx["macName"]).replace("{{macSha}}", ctx["macSha"])
+    (out / "mac.sh").write_text(mac_sh, encoding="utf-8", newline="\n")
+    print(f"build: mac.sh {ctx['macName']}")
     print(f"build: {len(pages)} sahifa + bosh sahifa, sitemap {len(listed)} URL -> {out}")
 
 

@@ -113,7 +113,7 @@ for row, start in (("qwertyuiop[]", 0x10), ("asdfghjkl;'", 0x1E), ("zxcvbnm,./",
         SCAN[c] = start + i
 SCAN[" "] = 0x39
 SHIFTED = {"{": "[", "}": "]", ":": ";", '"': "'"}
-SHIFT, BACK = 0x2A, 0x0E
+SHIFT, BACK, ENTER = 0x2A, 0x0E, 0x1C
 
 
 def tap(code):
@@ -232,6 +232,12 @@ def main():
         # 2) Darhol Backspace: asl so'z qaytadi (o'z Backspace'larimizni foydalanuvchiniki deb bilmaydi)
         lambda: tap(BACK), w, w, lambda: check("undo: backspace restores", "shahar"),
         lambda: type_keys(" "), w, lambda: check("undo: word kept on next space", "shahar "),
+        # Yashirin ro'yxat yo'q: keyingi safar o'sha so'z yana o'giriladi (undo_remember=0)
+        lambda: type_keys("shahar "), w, w, lambda: check("undo: only that time", "shahar şahar "),
+        # Enter (Telegram'da xabarni yuboradi): oxirgi so'z Enter'dan oldin o'giriladi
+        clear, lambda: type_keys("choy"), lambda: tap(ENTER), w, w, lambda: check("enter: single word", "çoy\n"),
+        clear, lambda: type_keys("salom shahar"), lambda: tap(ENTER), w, w, w,
+        lambda: check("enter: last word of sentence", "salom şahar\n"),
         # 3) Apostrofli va inglizcha so'z
         clear, lambda: type_keys("o'zbek "), w, w, lambda: check("apostrophe: o'zbek", "özbek "),
         clear, lambda: type_keys("check "), w, w, lambda: check("english word kept", "check "),
@@ -265,7 +271,8 @@ def main():
         lambda: log.append(f"INFO field turned password without refocus (known limit, #41): got=[{pw.text()}]"),
         # 9) #41: fokus olayotgan parol maydoni — so'zlar qayta yozilmaydi
         lambda: fresh.setEchoMode(QLineEdit.EchoMode.Password), focus_fresh, act("password"), focus_fresh, w, w,
-        lambda: type_keys("choy shoshma "), w, w, w, lambda: check_fresh("password field untouched", "choy shoshma "),
+        lambda: type_keys("choy"), lambda: tap(ENTER), w, w, lambda: check_fresh("password + Enter untouched", "choy"),
+        lambda: type_keys(" shoshma "), w, w, w, lambda: check_fresh("password field untouched", "choy shoshma "),
         # Nazorat: o'sha oyna oddiy rejimda qayta fokus olsa bitg ishlaydi
         lambda: fresh.setEchoMode(QLineEdit.EchoMode.Normal), focus, w, focus_fresh, act("line"), focus_fresh, w, w,
         lambda: type_keys("choy "), w, w, w,
