@@ -233,7 +233,7 @@ Log'larda yozgan matningiz yo'q: faqat dastur nomi, hodisa va xato kodi (`conver
 [Releases](https://github.com/dtwinuz/bitg/releases) dan paketni oling. IBus (Ubuntu, Debian GNOME standarti):
 
 ```bash
-sudo apt install ./bitg_0.5.2_amd64.deb      # IBus dvigateli + bitg CLI
+sudo apt install ./bitg_0.6.0_amd64.deb      # IBus dvigateli + bitg CLI
 ibus restart                                  # yoki tizimdan chiqib qayta kiring
 ```
 
@@ -249,7 +249,7 @@ sudo apt update && sudo apt install bitg     # Fcitx5: fcitx5-bitg
 ```
 
 So'ng **Sozlamalar → Klaviatura → Kiritish manbasi qo'shish → O'zbek → bitg** va **Super + Probel** bilan tanlang.
-Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.5.2_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
+Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.6.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
 qo'shing — bu qo'shimcha hozircha **sinov bosqichida**.
 
 | Nima | Qayerda |
@@ -391,7 +391,7 @@ Fayllar (qo'lda tahrirlash ham mumkin): `%APPDATA%\bitg\settings.ini` (`enabled`
 |---|---|---|
 | `öozbek`, `şshapaloq`, `qqo'l` — so'z o'girilib, darhol buzilib qaytadi (logda `converted` va shu soniyada `undo`) | bitg o'zi yuborgan Backspace'ni foydalanuvchiniki deb bildi va «bekor qilish»ni ishga tushirdi: Qt `dwExtraInfo` belgisini (RETYPE_TAG) TSF'ga yetkazmaydi | 2026-11-12 tuzatildi: belgiga qo'shimcha sanagich (`State::take_retype`, 1.5 s oyna). Telegram logida o'z-o'zidan `undo` endi yo'q |
 | Tez yozganda so'z aralashadi (`shşahar`, `qo'l shaşap`) | probeldan keyingi Backspace + yangi so'z navbat oxiriga tushadi, foydalanuvchi oldindan yozgan harflar esa ulardan oldin turadi — Backspace'lar yangi harflarni o'chiradi | 2026-11-12 tuzatildi: tahrir navbatda turganda bosilgan tugmalar ushlanib, undan keyin qayta yuboriladi (tartib bo'yicha taniladi, `dwExtraInfo` kerak emas). Logda `fallback: keys typed ahead of retype, reordered`. CI'dagi Qt e2e tasdiqlagan; **Telegramda qo'lda tasdiqlanmagan** |
-| Birinchi so'z o'girilmaydi / `word not tracked` | sabab endi logda: `fallback: word not tracked: <sabab>` | log kutilmoqda |
+| Birinchi so'z yoki tuzatilgan so'z o'girilmaydi / `word not tracked` | sichqoncha, strelka, Ctrl/Alt/Win yoki so'zdan ortiq Backspace'dan keyin so'z "noaniq" deb tashlanardi | 0.6.0 da tuzatildi: kursorning so'z ichidagi o'rni kuzatiladi, maydon bo'shligi dasturdan so'raladi. Sichqoncha bilan so'z **ichiga** bosib tuzatilgan so'z hali o'girilmaydi — belgilab `Ctrl+Shift+Y` |
 | Qotish | har tugma ishlovchisi ≥25 ms bo'lsa `slow test key / key down: N ms` | log kutilmoqda |
 
 Telegramning o'zini avtomatik sinab bo'lmaydi: haqiqiy klaviatura bosishi (SendInput) kerak, ishlab chiquvchi mashinasida
@@ -478,7 +478,12 @@ yozish» (`undo_remember`, standart holatda **o'chiq**). Istisnolar sahifasida q
 **Brendlar:** `crates/bitg-core/src/data/names.txt` — sh/ch li savdo belgilari (Photoshop, Chevrolet, Toshiba)
 o'zbek qo'shimchasi bilan ham o'girilmaydi. Kishi va joy nomlari ro'yxatda yo'q: ular o'zbek imlosida yoziladi.
 
-### Belgilangan matnni o'girish (Ctrl+Shift+Y)
+### Belgilangan matnni o'girish (probel, Enter yoki Ctrl+Shift+Y)
+
+**Probel yoki Enter:** bitg klaviaturasi yoqiq bo'lsa, eski matnni belgilab shu tugmani bosing — matn o'chmaydi, o'rnida yangi
+alifboga o'tadi, faqat o'zgargan harflar almashadi. O'giriladigan so'z bo'lmasa tugma odatdagidek ishlaydi. Matnini
+kiritish usuliga bermaydigan dasturlarda (Telegram Desktop, eski Win32 maydonlar) ishlamaydi — u yerda tugma bor.
+O'chirish: `select_space=0`.
 
 Istalgan dasturda (bitg klaviaturasi tanlanmagan bo'lsa ham) matnni belgilab **Ctrl+Shift+Y** bosing — u o'sha
 joyda yangi alifboga o'tadi. Tugmani tray ilovasi ushlaydi: Ctrl+C bilan matn olinadi, sozlamalaringiz

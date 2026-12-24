@@ -3,6 +3,16 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.6.0 — 2026-12-24
+
+### Yangi
+- **Eski matnni belgilab, probel yoki Enter bosing.** Windows'da matn o'chmaydi, o'rnida yangi alifboga o'tadi. Hech narsani yoqish kerak emas, sozlamalarda o'chirsa bo'ladi.
+- **Telegram va boshqa dasturlarda — Ctrl+Shift+Y.** Matnni belgilab shu tugmani bosing: hamma dasturda ishlaydi (terminaldan tashqari), nusxa olingan narsangiz joyida qoladi.
+
+### Tuzatildi
+- **Birinchi so'z endi tashlab ketilmaydi.** Telegram kabi dasturlarda xabar yuborilgandan yoki matn o'chirilgandan keyingi birinchi so'z o'girilmay qolardi.
+- **So'zni tuzatsangiz ham o'giriladi.** Strelka, Home, End, Delete yoki Backspace bilan tuzatib, keyin probel yoki Enter bosing.
+
 ## 0.5.2 — 2026-12-24
 
 ### Tuzatildi

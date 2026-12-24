@@ -2,12 +2,13 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! TSF xizmati. Tugmani faqat ikki holatda ushlab qoladi (qolgani doim dasturga boradi):
+//! TSF xizmati. Tugmani faqat shu holatlarda ushlab qoladi (qolgani doim dasturga boradi):
 //! - klaviatura tartibi yoqilgan va tugmaga belgi qo'yilgan — belgi tahrir sessiyasida yoziladi
 //!   (IMM32 dasturlarida qisqa kompozitsiya bilan); AltGr qatlamlari — "preserved key" (o'ng Alt);
 //! - o'girishdan keyin darhol Backspace — asl so'z qaytariladi (faqat shu safar; `undo_remember=1` bo'lsa
 //!   sozlamalardagi istisnolar ro'yxatiga yoziladi);
-//! - so'zdan keyin darhol Enter (chat dasturida xabarni yuboradi) — avval oxirgi so'z o'giriladi, keyin Enter.
+//! - so'zdan keyin darhol Enter (chat dasturida xabarni yuboradi) — avval oxirgi so'z o'giriladi, keyin Enter;
+//! - matn belgilab probel yoki Enter bosilsa va unda o'giriladigan so'z bo'lsa — matn o'rnida o'giriladi (`select_space`).
 //!
 //! 1) Asosiy yo'l: fokusdagi matnning o'zgarishini kuzatadi (ITfTextEditSink). So'zdan keyin probel/Enter/Tab
 //!    yozilgani ko'rinsa (kursor oldidagi matn = oldingi matn + bo'shliq), so'zni asinxron tahrirda almashtiradi.
@@ -27,7 +28,7 @@ use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Variant::{VT_I4, VT_UNKNOWN, VariantClear};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, GetKeyState, GetKeyboardLayout, GetKeyboardState, INPUT, INPUT_0,
+    GetAsyncKeyState, GetFocus, GetKeyState, GetKeyboardLayout, GetKeyboardState, INPUT, INPUT_0,
     INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP,
     KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MAPVK_VSC_TO_VK, MapVirtualKeyExW, SendInput, ToUnicodeEx,
     VIRTUAL_KEY, VK_BACK, VK_CAPITAL, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_HOME,
@@ -46,11 +47,12 @@ use windows::Win32::UI::TextServices::{
     ITfSource, ITfTextEditSink, ITfTextEditSink_Impl, ITfTextInputProcessor,
     ITfTextInputProcessor_Impl, ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl,
     ITfThreadMgr, ITfThreadMgrEventSink, ITfThreadMgrEventSink_Impl, TF_AE_END, TF_ANCHOR_END,
-    TF_DEFAULT_SELECTION, TF_E_SYNCHRONOUS, TF_ES_ASYNC, TF_ES_ASYNCDONTCARE, TF_ES_READ,
-    TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY, TF_MOD_RALT, TF_MOD_SHIFT, TF_PRESERVEDKEY,
-    TF_SELECTION, TF_SELECTIONSTYLE, TF_SS_TRANSITORY, TS_S_ASYNC,
+    TF_ANCHOR_START, TF_DEFAULT_SELECTION, TF_E_SYNCHRONOUS, TF_ES_ASYNC, TF_ES_ASYNCDONTCARE,
+    TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY, TF_MOD_RALT, TF_MOD_SHIFT,
+    TF_PRESERVEDKEY, TF_SD_READONLY, TF_SELECTION, TF_SELECTIONSTYLE, TF_SS_TRANSITORY,
+    TF_TF_MOVESTART, TS_S_ASYNC,
 };
-use windows::Win32::UI::WindowsAndMessaging::GetMessageExtraInfo;
+use windows::Win32::UI::WindowsAndMessaging::{GetMessageExtraInfo, SendMessageW};
 use windows_core::{BOOL, GUID, IUnknown, IUnknownImpl, Interface, Ref, Result, implement};
 
 use crate::config::{self, Config};
@@ -62,6 +64,8 @@ use crate::typed::Typed;
 /// Kursor oldidan o'qiladigan eng ko'p UTF-16 birlik.
 const LOOKBACK: i32 = 64;
 const NO_COOKIE: u32 = u32::MAX;
+/// Belgilangan matnning o'giriladigan eng katta uzunligi (UTF-16 birlik).
+const MAX_SELECTION: usize = 1 << 20;
 /// Qayta yuborilgan foydalanuvchi tugmasi (`dwExtraInfo`): ikkinchi marta ushlanmaydi, lekin kuzatiladi.
 const INJECT_TAG: usize = 0xB17B;
 /// Zaxira yo'l tahriri (Backspace + yangi matn): so'z kuzatuviga umuman kirmaydi. Sanagich o'rniga belgi —
@@ -101,6 +105,8 @@ struct State {
     watched: Option<(ITfContext, u32)>,
     /// Oxirgi ko'rilgan "kursor oldidagi matn".
     last: Vec<u16>,
+    /// Probel yoki Enter bosilganda so'zning kursordan keyingi qismi (kursor so'z ichida bo'lsa).
+    tail: Vec<u16>,
     /// Bu kontekstda matn o'qilmadi (Qt/IMM32 kabi dasturlar) — log bir marta.
     blind_logged: bool,
     session: Session,
@@ -130,6 +136,8 @@ struct State {
     /// TSF'ga yetkazmaydi — belgi o'qilmasa, shu sanagich o'z tugmamizni foydalanuvchinikidan ajratadi.
     retype_back: u32,
     retype_packet: u32,
+    /// Kursorni so'z oxiriga va qaytib joyiga olib boradigan strelkalarimiz.
+    retype_move: u32,
     retype_until: Option<Instant>,
     /// Zaxira tahririmiz navbatda turganda bosilgan (oldindan yozilgan) tugmalar tahrirdan keyin qayta
     /// yuborilgan — shu tartibda qaytishi kutiladi. Qt `dwExtraInfo`ni bermagani uchun tartib bo'yicha taniladi.
@@ -143,12 +151,18 @@ struct State {
     undone: Option<String>,
     /// `OnTestKeyDown` ushlagan Enter: `OnKeyDown` oxirgi so'zni o'giradi va Enter'ni qayta yuboradi.
     enter: Option<EnterFix>,
+    /// `OnTestKeyDown` ushlagan probel yoki Enter: belgilangan matn va uning o'girilgani.
+    select: Option<(String, String)>,
 }
 
 /// Enter'dan oldin o'giriladigan oxirgi so'z.
 enum EnterFix {
     /// Zaxira yo'l: `back` ta Backspace va yangi so'z (SendInput).
-    Blind { back: usize, insert: String },
+    Blind {
+        back: usize,
+        after: usize,
+        insert: String,
+    },
     /// Asosiy yo'l: so'z tahrir sessiyasida almashtiriladi.
     Tsf,
 }
@@ -177,7 +191,7 @@ impl State {
     /// Zaxira tahririmiz tugmalari hali kelmagan.
     fn retyping(&self) -> bool {
         self.retype_until.is_some_and(|t| Instant::now() < t)
-            && (self.retype_back > 0 || self.retype_packet > 0)
+            && (self.retype_back > 0 || self.retype_packet > 0 || self.retype_move > 0)
     }
 
     /// Bu tugma navbatdagi qayta yuborilgan tugmamizmi.
@@ -238,6 +252,7 @@ impl State {
         if self.retype_until.is_none_or(|t| Instant::now() >= t) {
             self.retype_back = 0;
             self.retype_packet = 0;
+            self.retype_move = 0;
         }
         let extra = unsafe { GetMessageExtraInfo() }.0 as usize;
         if (extra as u64) >> 32 == REMAP_TAG {
@@ -248,6 +263,8 @@ impl State {
             &mut self.retype_back
         } else if vk == VK_PACKET.0 {
             &mut self.retype_packet
+        } else if vk == VK_LEFT.0 || vk == VK_RIGHT.0 {
+            &mut self.retype_move
         } else {
             return tagged;
         };
@@ -267,6 +284,7 @@ impl Default for State {
             tm_cookie: NO_COOKIE,
             watched: None,
             last: Vec::new(),
+            tail: Vec::new(),
             blind_logged: false,
             session: Session::new(),
             cfg: Config::default(),
@@ -284,12 +302,14 @@ impl Default for State {
             remap: VecDeque::new(),
             retype_back: 0,
             retype_packet: 0,
+            retype_move: 0,
             retype_until: None,
             resent: VecDeque::new(),
             resent_ahead: 0,
             hold: None,
             undone: None,
             enter: None,
+            select: None,
         }
     }
 }
@@ -752,6 +772,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
                 && (self.transitory_eat(ctx, vk, l).is_some()
                     || self.mapped(vk, l).is_some()
                     || self.undo_ready(vk)
+                    || self.select_ready(ctx, vk)
                     || self.enter_ready(vk))
             {
                 return Ok(true);
@@ -812,6 +833,13 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
             if self.undo_ready(vk) {
                 self.restore(ctx);
                 return Ok(true);
+            }
+            if matches!(VIRTUAL_KEY(vk), VK_SPACE | VK_RETURN) {
+                let sel = self.state.borrow_mut().select.take();
+                if let Some((old, new)) = sel {
+                    self.convert_selection(ctx, old, new);
+                    return Ok(true);
+                }
             }
             if VIRTUAL_KEY(vk) == VK_RETURN {
                 let fix = self.state.borrow_mut().enter.take();
@@ -983,17 +1011,21 @@ impl TextService_Impl {
             return false;
         }
         let st = &mut *st;
+        let mut after = 0;
         let word = if st.blind {
             // Parol + Enter: probeldagi kabi maydon so'z oxirida qayta tekshiriladi.
             if !st.cfg.fallback || st.disabled_at_word_end() {
                 return false;
             }
-            st.typed.peek()
+            st.typed.peek().map(|(w, n)| {
+                after = n;
+                w
+            })
         } else {
             // `last` LOOKBACK dan qisqa — matn boshigacha o'qilgan (read_before_caret bilan bir xil shart).
             plan::word_before_caret(&st.last, st.last.len() < LOOKBACK as usize)
                 .filter(|t| t.trailing == 0)
-                .map(|t| t.word)
+                .and_then(|t| Some(t.word + &String::from_utf16(&st.tail).ok()?))
         };
         let Some(word) = word else { return false };
         let core = bitg_core::token::split_edges(&word).core;
@@ -1007,6 +1039,7 @@ impl TextService_Impl {
         st.enter = Some(if st.blind {
             EnterFix::Blind {
                 back: word.chars().count(),
+                after,
                 insert: edit.insert,
             }
         } else {
@@ -1015,16 +1048,120 @@ impl TextService_Impl {
         true
     }
 
+    /// Matn belgilab probel yoki Enter bosildi va unda o'giriladigan so'z bor: tugma ushlanadi (aks holda u
+    /// belgilangan matnni o'chiradi). O'zgaradigan narsa bo'lmasa — oddiy tugma. Matnini bermaydigan dasturlarda
+    /// (Telegram) belgi ko'rinmaydi: u yerda tray ilovasining tugmasi (Ctrl+Shift+Y) ishlaydi.
+    fn select_ready(&self, ctx: &ITfContext, vk: u16) -> bool {
+        self.state.borrow_mut().tail.clear();
+        if !matches!(VIRTUAL_KEY(vk), VK_SPACE | VK_RETURN)
+            || held(VK_CONTROL)
+            || held(VK_SHIFT)
+            || held(VK_MENU)
+            || held(VK_LWIN)
+            || held(VK_RWIN)
+        {
+            return false;
+        }
+        let tid = {
+            let mut st = self.state.borrow_mut();
+            st.select = None;
+            st.enter = None;
+            if st.sensitive == Some(true) || !st.refresh() {
+                return false;
+            }
+            if st.blind && !st.cfg.select_space {
+                return false;
+            }
+            st.tid
+        };
+        if unsafe { ctx.GetStatus() }.is_ok_and(|s| s.dwDynamicFlags & TF_SD_READONLY != 0)
+            || keyboard_disabled(ctx)
+        {
+            return false;
+        }
+        let out = Rc::new(Cell::new(None));
+        let around = Rc::new(Cell::new(None));
+        let es: ITfEditSession = ReadSelection {
+            ctx: ctx.clone(),
+            out: out.clone(),
+            around: around.clone(),
+        }
+        .into();
+        if unsafe { ctx.RequestEditSession(tid, &es, TF_ES_SYNC | TF_ES_READ) }.is_err() {
+            return false;
+        }
+        let mut st = self.state.borrow_mut();
+        // Kursor so'zni tuzatish uchun ko'chirilgan bo'lsa, dastur buni har doim ham xabar qilmaydi: tugmadan
+        // oldingi matn shu yerda yangilanadi (faqat matnini haqiqatan beradigan dasturda).
+        if let Some((before, tail)) = around.take()
+            && !st.blind
+            && st.sensitive == Some(false)
+        {
+            st.last = before;
+            st.tail = tail;
+        }
+        let Some(old) = out.take() else { return false };
+        if !st.cfg.select_space {
+            return false;
+        }
+        let new = bitg_core::convert(&old, &st.cfg.opts);
+        if plan::selection_edits(&old, &new).is_empty() {
+            return false;
+        }
+        st.select = Some((old, new));
+        true
+    }
+
+    fn convert_selection(&self, ctx: &ITfContext, old: String, new: String) {
+        let tid = {
+            let mut st = self.state.borrow_mut();
+            st.undo = None;
+            st.session.reset();
+            st.typed.moved("selection converted");
+            st.tid
+        };
+        let done = Rc::new(Cell::new(false));
+        let es: ITfEditSession = ReplaceSelection {
+            ctx: ctx.clone(),
+            old,
+            new,
+            done: done.clone(),
+        }
+        .into();
+        if run_session(ctx, tid, &es, &done) == Outcome::Failed {
+            log::write("selection: edit session failed, text kept");
+        }
+    }
+
     fn convert_before_enter(&self, ctx: &ITfContext, fix: EnterFix, lparam: isize) {
         match fix {
-            EnterFix::Blind { back, insert } => {
+            EnterFix::Blind {
+                back,
+                after,
+                insert,
+            } => {
                 let mut st = self.state.borrow_mut();
+                let tail: Vec<u16> = st
+                    .typed
+                    .peek()
+                    .map(|(w, n)| w.chars().skip(w.chars().count() - n).collect::<String>())
+                    .unwrap_or_default()
+                    .encode_utf16()
+                    .collect();
                 st.typed.boundary();
                 st.session.reset();
                 st.undo = None;
                 let units: Vec<u16> = insert.encode_utf16().collect();
-                if send_retype(back, &units, "fallback: converted before Enter") {
+                let left = plan::caret_from_end(&tail, &units);
+                if send_retype(
+                    after,
+                    back,
+                    &units,
+                    left,
+                    "fallback: converted before Enter",
+                ) {
                     st.expect_retype(back, units.len());
+                    st.retype_move += (after + left) as u32;
                 }
                 // Enter tahrirdan keyin keladi: qayta yuborilgan tugmalar navbati orqali taniladi.
                 st.resent
@@ -1188,6 +1325,29 @@ fn held(vk: VIRTUAL_KEY) -> bool {
 }
 
 /// Tugma qaysi belgini beradi (joriy tartib, Shift/CapsLock bilan). Klaviatura holatini o'zgartirmaydi.
+/// Fokusdagi maydon bo'shmi (matnini TSF'ga bermaydigan dasturlar uchun). Faqat uzunlik ishlatiladi. Qt bo'sh
+/// maydonda uzunlikka 0 qaytaradi (IME'ni qo'llamaydigan oyna ham), bufer bilan esa faqat sarlavha va bitta nol
+/// belgi yozadi. Boshqa har qanday javob — "bilmaymiz".
+fn focused_field_is_empty() -> bool {
+    const WM_IME_REQUEST: u32 = 0x0288;
+    const IMR_RECONVERTSTRING: usize = 4;
+    const HEADER: isize = 32; // sizeof(RECONVERTSTRING)
+    let hwnd = unsafe { GetFocus() };
+    if hwnd.is_invalid() {
+        return false;
+    }
+    let ask = |p: isize| {
+        let (w, l) = (WPARAM(IMR_RECONVERTSTRING), LPARAM(p));
+        unsafe { SendMessageW(hwnd, WM_IME_REQUEST, Some(w), Some(l)) }.0
+    };
+    if ask(0) != 0 {
+        return false;
+    }
+    let mut buf = vec![0u32; 1024];
+    buf[0] = 4096; // dwSize
+    ask(buf.as_mut_ptr() as isize) == HEADER + 2 && buf[2] == 0 // dwStrLen
+}
+
 fn key_char(vk: u16, lparam: isize) -> Option<char> {
     let mut state = [0u8; 256];
     unsafe { GetKeyboardState(&mut state).ok()? };
@@ -1279,8 +1439,31 @@ impl TextService_Impl {
         if vk == 0xE8 {
             return;
         }
-        let mut st = self.state.borrow_mut();
         let k = VIRTUAL_KEY(vk);
+        // Tugmaning o'zi kursorni ko'chirmaydi (til almashtirish: Ctrl+Shift, Alt+Shift); birikma pastda.
+        if matches!(
+            k,
+            VK_CONTROL
+                | VK_LCONTROL
+                | VK_RCONTROL
+                | VK_MENU
+                | VK_LMENU
+                | VK_RMENU
+                | VK_LWIN
+                | VK_RWIN
+        ) {
+            return;
+        }
+        // So'z boshida dasturdan maydon bo'shligi so'raladi (holat band emas: javob TSF'ni chaqirishi mumkin).
+        let ask = {
+            let st = self.state.borrow();
+            st.blind
+                && st.typed.is_empty()
+                && st.sensitive != Some(true)
+                && (k == VK_PACKET || key_char(vk, lparam).is_some_and(|c| !c.is_whitespace()))
+        };
+        let empty = ask && focused_field_is_empty();
+        let mut st = self.state.borrow_mut();
         // Oldindan yozilgan harf, tahrirdan keyin qayta yuborilgan: so'zning davomi.
         if let Some(Resent::Char(c)) = resent {
             st.undo = None;
@@ -1325,11 +1508,19 @@ impl TextService_Impl {
             if st.typed.is_empty() {
                 st.typed.boundary();
             } else {
-                st.typed.lost("mouse click inside the word");
+                st.typed.moved("mouse click");
             }
         }
+        if empty {
+            st.typed.field_empty();
+        }
         if held(VK_CONTROL) || held(VK_MENU) || held(VK_LWIN) || held(VK_RWIN) {
-            st.typed.lost("Ctrl, Alt or Win held"); // Ctrl+V, Ctrl+Z, Alt+Tab ...
+            // Nusxa olish va til almashtirish (Win+probel) matnni ham, kursorni ham o'zgartirmaydi.
+            let harmless =
+                (vk == b'C' as u16 && held(VK_CONTROL)) || (k == VK_SPACE && !held(VK_CONTROL));
+            if !harmless {
+                st.typed.moved("Ctrl, Alt or Win held"); // Ctrl+V, Ctrl+Z, Alt+Tab ...
+            }
             return;
         }
         match k {
@@ -1378,6 +1569,7 @@ impl TextService_Impl {
                         word.chars().count() + 1,
                         edit.insert.encode_utf16().count() + 1,
                     );
+                    st.typed.replaced(&edit.insert);
                     st.undo = Some(Undo {
                         original: word,
                         converted: edit.insert,
@@ -1403,9 +1595,15 @@ impl TextService_Impl {
                     self.remember_exception(&u.original);
                 }
             }
+            // So'zni tuzatish: kursor so'z ichida yursa, so'z yo'qolmaydi.
+            VK_LEFT if !held(VK_SHIFT) => st.typed.left(),
+            VK_RIGHT if !held(VK_SHIFT) => st.typed.right(),
+            VK_HOME if !held(VK_SHIFT) => st.typed.home(),
+            VK_END if !held(VK_SHIFT) => st.typed.end(),
+            VK_DELETE if !held(VK_SHIFT) => st.typed.delete(),
             VK_LEFT | VK_RIGHT | VK_UP | VK_DOWN | VK_HOME | VK_END | VK_PRIOR | VK_NEXT
             | VK_DELETE | VK_ESCAPE => {
-                st.typed.lost("arrows, Home/End or Delete");
+                st.typed.moved("caret moved");
                 st.session.reset();
             }
             VK_PACKET => {
@@ -1472,8 +1670,10 @@ fn plain_backspace(state: &Rc<RefCell<State>>) {
 fn drop_and_retype(back: usize, insert: &str, space: bool) -> bool {
     let units: Vec<u16> = insert.encode_utf16().chain(space.then_some(0x20)).collect();
     send_retype(
+        0,
         back + 1,
         &units,
+        0,
         if space {
             "fallback: converted"
         } else {
@@ -1483,8 +1683,16 @@ fn drop_and_retype(back: usize, insert: &str, space: bool) -> bool {
 }
 
 /// `backs` ta Backspace va `units` matn (RETYPE_TAG bilan, so'z kuzatuviga kirmaydi).
-fn send_retype(backs: usize, units: &[u16], what: &str) -> bool {
+/// `right` — avval so'z oxiriga o'tish, `left` — tahrirdan keyin kursorni joyiga qaytarish.
+fn send_retype(right: usize, backs: usize, units: &[u16], left: usize, what: &str) -> bool {
     let mut inputs = Vec::new();
+    let arrows = |inputs: &mut Vec<INPUT>, vk, n| {
+        for _ in 0..n {
+            inputs.push(retype_input(vk, 0, KEYEVENTF_EXTENDEDKEY));
+            inputs.push(retype_input(vk, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP));
+        }
+    };
+    arrows(&mut inputs, VK_RIGHT, right);
     for _ in 0..backs {
         inputs.push(retype_input(VK_BACK, 0, KEYBD_EVENT_FLAGS(0)));
         inputs.push(retype_input(VK_BACK, 0, KEYEVENTF_KEYUP));
@@ -1497,6 +1705,7 @@ fn send_retype(backs: usize, units: &[u16], what: &str) -> bool {
             KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
         ));
     }
+    arrows(&mut inputs, VK_LEFT, left);
     let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) } as usize;
     if sent == inputs.len() {
         log::write(what);
@@ -1596,6 +1805,18 @@ unsafe fn input_scopes(v: &windows::Win32::System::Variant::VARIANT) -> Option<V
         CoTaskMemFree(Some(p as *const _));
         Some(ids)
     }
+}
+
+/// Kursordan keyin, bo'sh joygacha turgan harflar: kursor so'z ichida bo'lsa — so'zning qolgan qismi.
+fn read_word_tail(ec: u32, caret: &ITfRange) -> Result<Vec<u16>> {
+    let after = unsafe { caret.Clone()? };
+    let mut moved = 0i32;
+    unsafe { after.ShiftEnd(ec, LOOKBACK, &mut moved, std::ptr::null())? };
+    let mut buf = vec![0u16; LOOKBACK as usize];
+    let mut got = 0u32;
+    unsafe { after.GetText(ec, 0, &mut buf, &mut got)? };
+    buf.truncate(got as usize);
+    Ok(plan::word_tail(&buf, moved >= LOOKBACK).to_vec())
 }
 
 /// Kursor (bo'sh tanlov) va undan oldingi matn. Tanlov bo'sh bo'lmasa — None.
@@ -1734,12 +1955,17 @@ impl ReplaceAtEnter_Impl {
         let Some(t) = plan::word_before_caret(&before, reached).filter(|t| t.trailing == 0) else {
             return Ok("enter: no word before caret");
         };
+        let tail = read_word_tail(ec, &caret)?;
+        let Ok(rest) = String::from_utf16(&tail) else {
+            return Ok("enter: no word before caret");
+        };
+        let word = t.word + &rest;
         let edit = {
             let Ok(mut st) = self.state.try_borrow_mut() else {
                 return Ok("enter: busy");
             };
             let st = &mut *st;
-            let edit = st.session.complete_word(&t.word, &st.cfg.opts);
+            let edit = st.session.complete_word(&word, &st.cfg.opts);
             st.session.reset();
             st.undo = None;
             edit
@@ -1754,10 +1980,134 @@ impl ReplaceAtEnter_Impl {
         if m != -back {
             return Ok("enter: range shift mismatch");
         }
+        unsafe { target.ShiftEnd(ec, tail.len() as i32, &mut m, std::ptr::null())? };
+        if m != tail.len() as i32 {
+            return Ok("enter: word tail mismatch");
+        }
         let text: Vec<u16> = edit.insert.encode_utf16().collect();
         unsafe { target.SetText(ec, 0, &text)? };
+        let left = plan::caret_from_end(&tail, &text) as i32;
+        if left > 0 {
+            unsafe { target.ShiftEnd(ec, -left, &mut m, std::ptr::null())? };
+        }
         set_caret_after(&self.ctx, ec, &target)?;
         Ok("converted before Enter")
+    }
+}
+
+/// Bo'sh bo'lmagan belgi (bitta uzluksiz oraliq) va uning matni. Juda uzun matn — `None`.
+fn read_selection(ctx: &ITfContext, ec: u32) -> Result<Option<(ITfRange, Vec<u16>)>> {
+    let mut sel = [TF_SELECTION::default()];
+    let mut fetched = 0u32;
+    unsafe { ctx.GetSelection(ec, TF_DEFAULT_SELECTION, &mut sel, &mut fetched)? };
+    let [s] = sel;
+    let range = std::mem::ManuallyDrop::into_inner(s.range);
+    let Some(range) = range.filter(|_| fetched == 1) else {
+        return Ok(None);
+    };
+    if unsafe { range.IsEmpty(ec)? }.as_bool() {
+        return Ok(None);
+    }
+    let rest = unsafe { range.Clone()? };
+    let mut text = Vec::new();
+    let mut buf = vec![0u16; 4096];
+    loop {
+        let mut got = 0u32;
+        unsafe { rest.GetText(ec, TF_TF_MOVESTART, &mut buf, &mut got)? };
+        if got == 0 {
+            break;
+        }
+        text.extend_from_slice(&buf[..(got as usize).min(buf.len())]);
+        if text.len() > MAX_SELECTION {
+            log::write("selection: too long, not converted");
+            return Ok(None);
+        }
+    }
+    Ok((!text.is_empty()).then_some((range, text)))
+}
+
+/// Kursor oldidagi matn va so'zning kursordan keyingi qismi.
+type Around = (Vec<u16>, Vec<u16>);
+
+/// Belgilangan matnni (belgi bo'lmasa — kursor atrofini) o'qiydi. Maxfiy maydonda (parol, PIN, email) hech narsa qaytarmaydi.
+#[implement(ITfEditSession)]
+struct ReadSelection {
+    ctx: ITfContext,
+    out: Rc<Cell<Option<String>>>,
+    around: Rc<Cell<Option<Around>>>,
+}
+
+impl ITfEditSession_Impl for ReadSelection_Impl {
+    fn DoEditSession(&self, ec: u32) -> Result<()> {
+        guard("read selection", || {
+            if let Some((range, text)) = read_selection(&self.ctx, ec)?
+                && !sensitive_scope(&self.ctx, ec, &range).0
+            {
+                self.out.set(String::from_utf16(&text).ok());
+            } else if let Some((caret, before, _)) = read_before_caret(&self.ctx, ec)?
+                && !sensitive_scope(&self.ctx, ec, &caret).0
+            {
+                self.around.set(Some((before, read_word_tail(ec, &caret)?)));
+            }
+            Ok(())
+        })
+    }
+}
+
+/// Belgilangan matnni o'rnida o'giradi: faqat o'zgargan harflar almashadi (qolgan matnning formati saqlanadi),
+/// kursor oxiriga qo'yiladi — ikkinchi probel matnni o'chirib yubormaydi.
+#[implement(ITfEditSession)]
+struct ReplaceSelection {
+    ctx: ITfContext,
+    old: String,
+    new: String,
+    done: Rc<Cell<bool>>,
+}
+
+impl ITfEditSession_Impl for ReplaceSelection_Impl {
+    fn DoEditSession(&self, ec: u32) -> Result<()> {
+        self.done.set(true);
+        guard("replace selection", || {
+            let r = self.run(ec)?;
+            log::write(r);
+            Ok(())
+        })
+    }
+}
+
+impl ReplaceSelection_Impl {
+    fn run(&self, ec: u32) -> Result<&'static str> {
+        let Some((sel, text)) = read_selection(&self.ctx, ec)? else {
+            return Ok("selection: gone");
+        };
+        if String::from_utf16(&text).ok().as_deref() != Some(self.old.as_str()) {
+            return Ok("selection: changed meanwhile");
+        }
+        // Avval hamma oraliq topiladi va matni tekshiriladi, keyin yoziladi: mos kelmasa hech narsa o'zgarmaydi.
+        let mut targets = Vec::new();
+        for e in plan::selection_edits(&self.old, &self.new) {
+            let r = unsafe { sel.Clone()? };
+            let (mut a, mut b) = (0i32, 0i32);
+            unsafe {
+                r.Collapse(ec, TF_ANCHOR_START)?;
+                r.ShiftEnd(ec, e.end as i32, &mut b, std::ptr::null())?;
+                r.ShiftStart(ec, e.start as i32, &mut a, std::ptr::null())?;
+            }
+            let want = &text[e.start..e.end];
+            let mut buf = vec![0u16; want.len() + 1];
+            let mut got = 0u32;
+            unsafe { r.GetText(ec, 0, &mut buf, &mut got)? };
+            if (a, b) != (e.start as i32, e.end as i32) || buf[..got as usize] != *want {
+                return Ok("selection: ranges do not match the text, kept");
+            }
+            targets.push((r, e.insert));
+        }
+        for (r, insert) in targets.iter().rev() {
+            let units: Vec<u16> = insert.encode_utf16().collect();
+            unsafe { r.SetText(ec, 0, &units)? };
+        }
+        set_caret_after(&self.ctx, ec, &sel)?;
+        Ok("selection: converted")
     }
 }
 

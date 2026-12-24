@@ -43,11 +43,11 @@
   });
 
   // ---------- namuna holat ----------
-  var VERSION = D.version || "0.5.2";
+  var VERSION = D.version || "0.6.0";
   var settings = {
     enabled: true, english_guard: true, cyrillic: true, restore_apostrophes: true, tutuq: "\u02BC",
     fallback: true, undo_backspace: true, undo_remember: true, disabled_apps: (D.default_apps || []).slice(),
-    auto_convert: true, keymap: false, layout: "tilmoch", hotkey: true, hotkey_keys: "ctrl+shift+y",
+    auto_convert: true, keymap: false, layout: "tilmoch", select_space: true, hotkey: true, hotkey_keys: "ctrl+shift+y",
     hotkey_old_keys: "ctrl+shift+o", update_check: true, whats_new: true, last_seen: VERSION, update_check_locked: false,
   };
   settings.disabled_apps.push("termius.exe", "windowsterminal.exe", "putty.exe");

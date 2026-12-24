@@ -4,6 +4,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-24
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+
+### Qo'shildi
+- Windows: matn belgilab probel yoki Enter bosilsa, u o'rnida yangi alifboga o'giriladi (taklif #NQ597Y). Faqat o'zgargan harflar
+  almashadi, kursor oxiriga qo'yiladi. O'giriladigan so'z bo'lmasa, maydon maxfiy yoki faqat o'qiladigan bo'lsa —
+  tugma odatdagidek ishlaydi. Matnini TSF'ga bermaydigan dasturlarda (Telegram Desktop) ishlamaydi: u yerda `Ctrl+Shift+Y`.
+  Sozlama: `select_space` (standart 1), «Belgilab, probel yoki Enter bilan o'girish».
+
+### Tuzatildi
+- Zaxira yo'l (Telegram Desktop): birinchi so'z o'girilmay qolardi — sichqoncha bilan yuborilgandan, hammasi Backspace
+  bilan o'chirilgandan, Ctrl/Alt/Win yoki Esc bosilgandan keyin. Endi so'z boshida dasturdan maydon bo'shligi
+  so'raladi (faqat uzunlik, `IMR_RECONVERTSTRING`), Ctrl/Alt/Win'ning o'zi esa so'zni bekor qilmaydi.
+- Zaxira yo'l: strelka, Home/End, Delete bilan tuzatilgan so'z ham, probeli o'chirilib davom ettirilgan so'z ham
+  probel va Enter'da o'giriladi. Boshi noma'lum bo'lak faqat o'zi butun o'zbekcha so'z bo'lsa o'giriladi.
+- Kursor so'z ichida turganda Enter butun so'zni o'giradi va kursor joyida qoladi. Probel va Enter'dan oldin matn
+  dasturdan qayta o'qiladi: kursor ko'chganini xabar qilmaydigan dasturda ham so'z topiladi.
+
 ## [0.5.2] — 2026-12-24
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). 0.5.1 tegi qo'yilgan, lekin reliz chiqmagan: GitHub'da macOS runner
@@ -316,7 +335,8 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/dtwinuz/bitg/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.2
 [0.5.0]: https://github.com/dtwinuz/bitg/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dtwinuz/bitg/compare/v0.3.1...v0.4.0

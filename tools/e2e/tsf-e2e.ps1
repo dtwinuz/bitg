@@ -39,6 +39,31 @@ public static class E2e {
     [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool attach);
+    [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+
+    // Oldindagi oyna kimniki va qaysi tugmalar bosilib qolgan (fokus olinmasa sababi logda ko'rinsin).
+    public static string Diag() {
+        var h = GetForegroundWindow(); uint pid = 0; var cls = new System.Text.StringBuilder(128); var name = "?";
+        if (h != IntPtr.Zero) { GetWindowThreadProcessId(h, out pid); GetClassName(h, cls, 128); }
+        try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch (Exception) { }
+        var keys = "";
+        for (int vk = 1; vk < 255; vk++) if (GetAsyncKeyState(vk) < 0) keys += " 0x" + vk.ToString("x");
+        return "fg=" + name + " class=" + cls + " keys down:" + (keys == "" ? " none" : keys);
+    }
+    // Windows oldinga chiqarishni rad etsa (foreground lock): oldindagi oyna oqimiga ulanib so'raladi.
+    public static bool Front(IntPtr h) {
+        if (SetForegroundWindow(h) && GetForegroundWindow() == h) return true;
+        uint pid; uint other = GetWindowThreadProcessId(GetForegroundWindow(), out pid); uint me = GetCurrentThreadId();
+        bool at = other != 0 && other != me && AttachThreadInput(me, other, true);
+        BringWindowToTop(h); SetForegroundWindow(h);
+        if (at) AttachThreadInput(me, other, false);
+        return GetForegroundWindow() == h;
+    }
 
     public static int ActivateBitg() {
         var t = Type.GetTypeFromCLSID(new Guid("33C53A50-F456-4884-B049-85FD643ECFED"));
@@ -128,9 +153,10 @@ function Focus {
         $win.Activate()
         $h = $win.Handle
     }
-    [void][E2e]::SetForegroundWindow($h)
+    $before = [E2e]::Diag()
+    $ok = [E2e]::Front($h)
     $tb.Focus() | Out-Null
-    $log.Add("foreground=" + ([E2e]::GetForegroundWindow() -eq $h))
+    $log.Add("foreground=$ok (before: $before)")
 }
 
 # Har qadam 350 ms. $w — kutish; sozlama o'zgargach 4 ta (IME uni >1 s da qayta o'qiydi),
@@ -195,7 +221,32 @@ function NewBox([string]$scopeName) {
 }
 if ($Ui -eq 'wpf') {
     $steps += @(
+        # ("shahar" bu yerda ishlatilmaydi: yuqorida istisnoga qo'shilgan)
+        # Belgilab probel: matn o'chmaydi, o'rnida o'giriladi; ikkinchi probel oddiy probel
+        { $tb.Text = "eski shamol choy, please check"; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: converted in place' 'eski şamol çoy, please check' },
+        { TypeKeys ' ' }, $w, { Check 'select+space: second space is plain' 'eski şamol çoy, please check ' },
+        { $tb.Text = "bir shamol ikki shamol"; $tb.Select(4, 6) }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: only the selection' 'bir şamol ikki shamol' },
+        { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: nothing to convert, plain space' 'salom ' },
+        # Belgilab Enter: xuddi shunday, yangi qator yozilmaydi (AcceptsReturn yoqiq), keyingi Enter oddiy
+        { $tb.AcceptsReturn = $true; $tb.Text = 'eski shamol choy'; $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: converted in place' 'eski şamol çoy' },
+        { Tap $ENTER }, $w, { Check 'select+enter: second enter is plain' "eski şamol çoy`r`n" },
+        # Yozib, darhol belgilab Enter: oxirgi so'zni o'girish yo'li (enter_ready) aralashmaydi
+        { ClearBox }, { TypeKeys 'salom choy' }, $w, { $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: right after typing' 'salom çoy' },
+        { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: nothing to convert, plain enter' "salom`r`n" },
+        # So'z tuzatilib, keyin probel yoki Enter (kursor o'rni dasturdan o'qiladi)
+        { ClearBox }, { TypeKeys 'shaol' }, $w, { $tb.CaretIndex = 3 }, $w, { TypeKeys 'm' }, $w,
+        { $tb.CaretIndex = 6 }, $w, { TypeKeys ' ' }, $w, $w, { Check 'edited, space' 'şamol ' },
+        { ClearBox }, { TypeKeys 'shaol' }, $w, { $tb.CaretIndex = 3 }, $w, { TypeKeys 'm' }, $w,
+        { Tap $ENTER }, $w, $w, { Check 'edited, enter inside the word' "şam`r`nol" },
         { NewBox 'EmailSmtpAddress' }, $w, { Focus }, $w,
+        { $tb.Text = 'shahar'; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: email field untouched' ' ' }, { ClearBox }, $w,
         { TypeKeys 'choy ' }, $w, { Check 'sensitive: email field untouched' 'choy ' },
         { NewBox '' }, $w, { Focus }, $w,
         { TypeKeys 'choy ' }, $w, { Check 'sensitive: plain field converts again' 'çoy ' }
