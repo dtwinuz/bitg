@@ -39,6 +39,31 @@ public static class E2e {
     [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool attach);
+    [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+
+    // Oldindagi oyna kimniki va qaysi tugmalar bosilib qolgan (fokus olinmasa sababi logda ko'rinsin).
+    public static string Diag() {
+        var h = GetForegroundWindow(); uint pid = 0; var cls = new System.Text.StringBuilder(128); var name = "?";
+        if (h != IntPtr.Zero) { GetWindowThreadProcessId(h, out pid); GetClassName(h, cls, 128); }
+        try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch (Exception) { }
+        var keys = "";
+        for (int vk = 1; vk < 255; vk++) if (GetAsyncKeyState(vk) < 0) keys += " 0x" + vk.ToString("x");
+        return "fg=" + name + " class=" + cls + " keys down:" + (keys == "" ? " none" : keys);
+    }
+    // Windows oldinga chiqarishni rad etsa (foreground lock): oldindagi oyna oqimiga ulanib so'raladi.
+    public static bool Front(IntPtr h) {
+        if (SetForegroundWindow(h) && GetForegroundWindow() == h) return true;
+        uint pid; uint other = GetWindowThreadProcessId(GetForegroundWindow(), out pid); uint me = GetCurrentThreadId();
+        bool at = other != 0 && other != me && AttachThreadInput(me, other, true);
+        BringWindowToTop(h); SetForegroundWindow(h);
+        if (at) AttachThreadInput(me, other, false);
+        return GetForegroundWindow() == h;
+    }
 
     public static int ActivateBitg() {
         var t = Type.GetTypeFromCLSID(new Guid("33C53A50-F456-4884-B049-85FD643ECFED"));
@@ -128,9 +153,10 @@ function Focus {
         $win.Activate()
         $h = $win.Handle
     }
-    [void][E2e]::SetForegroundWindow($h)
+    $before = [E2e]::Diag()
+    $ok = [E2e]::Front($h)
     $tb.Focus() | Out-Null
-    $log.Add("foreground=" + ([E2e]::GetForegroundWindow() -eq $h))
+    $log.Add("foreground=$ok (before: $before)")
 }
 
 # Har qadam 350 ms. $w — kutish; sozlama o'zgargach 4 ta (IME uni >1 s da qayta o'qiydi),
