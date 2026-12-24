@@ -81,7 +81,9 @@ jobs:
           if-no-files-found: error
 
   pkg:
-    # macOS o'rnatuvchisi (universal): yig'ish + sinov
+    # macOS o'rnatuvchisi (universal): yig'ish + sinov. GitHub'da macOS runner topilmasa reliz to'xtab qolmasin:
+    # repo o'zgaruvchisi RELEASE_SKIP_MAC = shu versiya bo'lsa Mac paketisiz chiqadi (keyingi versiyaga ta'sir qilmaydi).
+    if: vars.RELEASE_SKIP_MAC != inputs.version
     runs-on: macos-15
     permissions:
       contents: read
@@ -290,6 +292,10 @@ jobs:
     # Faqat shu job imzolaydi. U repo kodini ishga tushirmaydi va hech narsa kompilyatsiya qilmaydi: tayyor paketlarni
     # yuklab oladi, sha256 ni tekshiradi va attestation yozadi.
     needs: [deb, pkg, arch, msi, sign-msi]
+    # pkg faqat ataylab o'tkazilganda (skipped) yo'q bo'lishi mumkin; yiqilgan yoki bekor bo'lgani relizni to'xtatadi
+    if: >-
+      !cancelled() && needs.deb.result == 'success' && needs.arch.result == 'success' && needs.msi.result == 'success' &&
+      needs.sign-msi.result == 'success' && (needs.pkg.result == 'success' || needs.pkg.result == 'skipped')
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -304,10 +310,13 @@ jobs:
           merge-multiple: true
       - name: Fayllar to'liqmi va sha256 mosmi
         working-directory: dist
+        env:
+          MAC: ${{ needs.pkg.result }}
         run: |
           ls -l
+          [ "$MAC" = skipped ] || [ -f "bitg-$VERSION-macos.pkg" ] || { echo "bitg-$VERSION-macos.pkg yo'q"; exit 1; }
           for f in "bitg-$VERSION-x64.msi" "bitg_${VERSION}_amd64.deb" "fcitx5-bitg_${VERSION}_amd64.deb" \
-                   "bitg-$VERSION-macos.pkg" "bitg-$VERSION-1-x86_64.pkg.tar.zst" \
+                   "bitg-$VERSION-1-x86_64.pkg.tar.zst" \
                    "fcitx5-bitg-$VERSION-1-x86_64.pkg.tar.zst" "bitg-$VERSION.spdx.json"; do
             [ -f "$f" ] || { echo "$f yo'q"; exit 1; }
           done

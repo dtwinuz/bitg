@@ -849,6 +849,7 @@ def main():
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--v", default="", help="kesh versiyasi (git sha qisqa)")
     ap.add_argument("--msi", type=Path, default=None)
+    ap.add_argument("--mac-pkg", type=Path, default=None, help="Mac .pkg (standart: MSI yonidagi shu versiya)")
     ap.add_argument("--today", default=None, help="kunlar hisobi uchun sana (standart: bugun)")
     ap.add_argument("--arch-repo", default="0", choices=("0", "1"), help="1 — bitg.uz/arch pacman ombori yig'ilgan")
     a = ap.parse_args()
@@ -861,7 +862,7 @@ def main():
     ctx.update(msi_info(msi))
     ctx.update(pkg_info(msi.parent / f"bitg_{version}_amd64.deb", "deb"))
     ctx.update(pkg_info(msi.parent / f"fcitx5-bitg_{version}_amd64.deb", "fcitx"))
-    ctx.update(pkg_info(msi.parent / f"bitg-{version}-macos.pkg", "mac"))
+    ctx.update(pkg_info(a.mac_pkg or msi.parent / f"bitg-{version}-macos.pkg", "mac"))
     fpr = (ROOT / "deploy" / "apt" / "fingerprint.txt").read_text(encoding="utf-8").strip().upper()
     if not re.fullmatch(r"[0-9A-F]{40}", fpr):
         fail("deploy/apt/fingerprint.txt: 40 belgili barmoq izi emas")

@@ -129,6 +129,7 @@ jobs:
         run: |
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D rel -p "bitg-$V-x64.msi*" -p "bitg-$V-macos.pkg*"
           for f in "rel/bitg-$V-x64.msi" "rel/bitg-$V-macos.pkg"; do
+            [ -f "$f" ] || [ "$f" != "rel/bitg-$V-macos.pkg" ] || continue # Mac paketisiz reliz
             [ "$(sha256sum < "$f" | cut -d' ' -f1)" = "$(cut -d' ' -f1 < "$f.sha256" | tr -d '\r')" ] || { echo "$f .sha256 mos emas"; exit 1; }
           done
           gh attestation verify "rel/bitg-$V-x64.msi" -R "$GITHUB_REPOSITORY" \
