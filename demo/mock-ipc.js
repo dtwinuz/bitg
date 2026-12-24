@@ -43,7 +43,7 @@
   });
 
   // ---------- namuna holat ----------
-  var VERSION = D.version || "0.5.1";
+  var VERSION = D.version || "0.5.2";
   var settings = {
     enabled: true, english_guard: true, cyrillic: true, restore_apostrophes: true, tutuq: "\u02BC",
     fallback: true, undo_backspace: true, undo_remember: true, disabled_apps: (D.default_apps || []).slice(),

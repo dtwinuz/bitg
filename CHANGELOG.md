@@ -4,9 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
-## [0.5.1] — 2026-12-23
+## [0.5.2] — 2026-12-24
 
-Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). 0.5.1 tegi qo'yilgan, lekin reliz chiqmagan: GitHub'da macOS runner
+topilmadi. Bu relizda Mac paketi yo'q, Mac uchun 0.5.0 qoladi.
 
 ### Qo'shildi
 - macOS (sinov): Terminal orqali o'rnatish — `curl -fsSL https://bitg.uz/mac.sh | sh`; paket SHA-256 bilan tekshiriladi.
@@ -315,8 +316,8 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.5.1...HEAD
-[0.5.1]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.1
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.2
 [0.5.0]: https://github.com/dtwinuz/bitg/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dtwinuz/bitg/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/dtwinuz/bitg/compare/v0.3.0...v0.3.1

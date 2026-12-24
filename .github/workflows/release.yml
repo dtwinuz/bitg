@@ -59,6 +59,8 @@ jobs:
     # Foydalanuvchi va bitg.uz deploy'i bajaradigan tekshiruvning o'zi: imzolovchi build.yml, manba shu ref,
     # GitHub runner. Bittasi o'tmasa reliz yaratilmaydi.
     needs: build
+    # Mac paketisiz relizda (RELEASE_SKIP_MAC) `pkg` skipped bo'ladi: oldingi job natijasi aniq tekshiriladi
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -76,6 +78,7 @@ jobs:
         run: |
           cd dist
           ls -l
+          shopt -s nullglob # Mac paketisiz relizda ./*.pkg yo'q
           signer="$REPO/.github/workflows/build.yml"
           for f in ./*.msi ./*.deb ./*.pkg ./*.pkg.tar.zst; do
             gh attestation verify "$f" -R "$REPO" --signer-workflow "$signer" --source-ref "$REF" --deny-self-hosted-runners
@@ -101,7 +104,7 @@ jobs:
       - run: cargo deny --color never check advisories licenses sources
 
   publish:
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.verify.result == 'success' && needs.advisories.result == 'success' }}
     needs: [verify, advisories]
     runs-on: ubuntu-24.04
     permissions:
@@ -117,11 +120,13 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           SIGNPATH: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SKIP_MAC: ${{ vars.RELEASE_SKIP_MAC }}
         run: |
           cd dist
           n=$(ls | wc -l)
           # MSI + sha256, 2 deb + 2 sha256, 2 Arch + 2 sha256, pkg + sha256, SBOM, provenance va SBOM bundle'lari
-          [ "$n" -eq 15 ] || { ls -l; echo "reliz fayllari 15 ta bo'lishi kerak, bor: $n"; exit 1; }
+          want=15; [ "$SKIP_MAC" != "${TAG#v}" ] || want=13 # Mac paketisiz: pkg + sha256 yo'q
+          [ "$n" -eq "$want" ] || { ls -l; echo "reliz fayllari $want ta bo'lishi kerak, bor: $n"; exit 1; }
           # SignPath Foundation shartlari: yuklab olish/reliz sahifasida "Code signing policy" bo'lishi kerak
           notes=()
           if [ -n "$SIGNPATH" ]; then
@@ -132,7 +137,7 @@ jobs:
   crates-io:
     # bitg-core crates.io'ga Trusted Publishing (OIDC) bilan chiqadi: repoda token saqlanmaydi.
     # crates.io sozlamasi: dtwinuz/bitg, release.yml, environment crates-io (faqat v* teglar).
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.publish.result == 'success' }}
     needs: publish
     runs-on: ubuntu-24.04
     environment: crates-io
@@ -153,7 +158,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
   announce:
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.publish.result == 'success' }}
     needs: publish
     permissions:
       contents: read
@@ -165,7 +170,7 @@ jobs:
 
   # winget-pkgs'ga PR (stores.yml; token `winget` environment'ida). Homebrew tap o'zi yangilanadi (autobump).
   stores:
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.publish.result == 'success' }}
     needs: publish
     permissions:
       contents: read

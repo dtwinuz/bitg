@@ -104,10 +104,10 @@ to dtwinuz: this is how the program works ([signpath.org/terms](https://signpath
 
 ```powershell
 # PowerShell: Status must be Valid, the signer SignPath Foundation, with a timestamp
-Get-AuthenticodeSignature .\bitg-0.5.1-x64.msi | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+Get-AuthenticodeSignature .\bitg-0.5.2-x64.msi | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
 
 # Windows SDK signtool: /pa = default Authenticode policy, /all = every signature, /v = show the chain
-signtool verify /pa /all /v .\bitg-0.5.1-x64.msi
+signtool verify /pa /all /v .\bitg-0.5.2-x64.msi
 
 # The installed files
 Get-ChildItem 'C:\Program Files\bitg' -Recurse -Include *.exe, *.dll | Get-AuthenticodeSignature | Format-Table Status, Path
@@ -128,8 +128,8 @@ Because signing happens inside the `build.yml` run, before the `attest` job, the
 MSI. The verification command stays the same:
 
 ```sh
-gh attestation verify bitg-0.5.1-x64.msi -R dtwinuz/bitg \
-  --signer-workflow dtwinuz/bitg/.github/workflows/build.yml --source-ref refs/tags/v0.5.1 --deny-self-hosted-runners
+gh attestation verify bitg-0.5.2-x64.msi -R dtwinuz/bitg \
+  --signer-workflow dtwinuz/bitg/.github/workflows/build.yml --source-ref refs/tags/v0.5.2 --deny-self-hosted-runners
 ```
 
 **Reproducible builds.** The unsigned MSI is reproducible byte for byte ([ASSURANCE.md](ASSURANCE.md)). Signing adds
@@ -161,7 +161,7 @@ bitg can be listed in the Microsoft Store as a Win32 app using the MSI download 
   new submission with the new URL.
 - **Silent install:** the installer must not show UI when started by the Store. Installer parameters for Partner
   Center: `/qn /norestart` (the MSI supports this; `AUTOSTART`/`ADDKEYBOARD` keep their defaults).
-- **Privacy policy URL** (policy 10.5.1, mandatory for Win32 apps): `https://bitg.uz/maxfiylik/` — it must describe
+- **Privacy policy URL** (policy 10.5.2, mandatory for Win32 apps): `https://bitg.uz/maxfiylik/` — it must describe
   the update check and the feedback form first (see open items).
 - **Updates:** the "install and update only through the Store" rule (10.2.5) covers games and Xbox products and
   explicitly not 10.2.9 products, so the in-app update check may stay. It installs only a release MSI from
