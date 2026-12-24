@@ -6,7 +6,7 @@ Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar 
 ## 0.6.0 — 2026-12-24
 
 ### Yangi
-- **Eski matnni belgilab, probelni bosing.** Windows'da matn o'chmaydi, o'rnida yangi alifboga o'tadi. Hech narsani yoqish kerak emas, sozlamalarda o'chirsa bo'ladi.
+- **Eski matnni belgilab, probel yoki Enter bosing.** Windows'da matn o'chmaydi, o'rnida yangi alifboga o'tadi. Hech narsani yoqish kerak emas, sozlamalarda o'chirsa bo'ladi.
 - **Telegram va boshqa dasturlarda — Ctrl+Shift+Y.** Matnni belgilab shu tugmani bosing: hamma dasturda ishlaydi (terminaldan tashqari), nusxa olingan narsangiz joyida qoladi.
 
 ## 0.5.2 — 2026-12-24

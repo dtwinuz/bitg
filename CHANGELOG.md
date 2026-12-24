@@ -9,10 +9,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
 
 ### Qo'shildi
-- Windows: matn belgilab probel bosilsa, u o'rnida yangi alifboga o'giriladi (taklif #NQ597Y). Faqat o'zgargan harflar
+- Windows: matn belgilab probel yoki Enter bosilsa, u o'rnida yangi alifboga o'giriladi (taklif #NQ597Y). Faqat o'zgargan harflar
   almashadi, kursor oxiriga qo'yiladi. O'giriladigan so'z bo'lmasa, maydon maxfiy yoki faqat o'qiladigan bo'lsa —
-  oddiy probel. Matnini TSF'ga bermaydigan dasturlarda (Telegram Desktop) ishlamaydi: u yerda `Ctrl+Shift+Y`.
-  Sozlama: `select_space` (standart 1), «Belgilab, probel bilan o'girish».
+  tugma odatdagidek ishlaydi. Matnini TSF'ga bermaydigan dasturlarda (Telegram Desktop) ishlamaydi: u yerda `Ctrl+Shift+Y`.
+  Sozlama: `select_space` (standart 1), «Belgilab, probel yoki Enter bilan o'girish».
 
 ## [0.5.2] — 2026-12-24
 

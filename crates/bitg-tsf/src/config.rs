@@ -30,7 +30,7 @@
 //! Backspace + qayta yozish bilan almashtiriladi. `disabled_apps` — bitg umuman ishlamaydigan dasturlar
 //! (standart: terminallar, chunki u yerda parol va buyruqlar yoziladi). Bo'sh qiymat = hamma joyda.
 //!
-//! `select_space` — matn belgilab probel bosilsa, u o'chmaydi, o'rnida yangi alifboga o'giriladi.
+//! `select_space` — matn belgilab probel yoki Enter bosilsa, u o'chmaydi, o'rnida yangi alifboga o'giriladi.
 //! `hotkey` — tray ilovasining global tugmasi: belgilangan matnni yangi alifboga o'giradi (`hotkey_keys`).
 //! `hotkey_old_keys` — teskari yo'nalish (yangi → eski), bo'sh = o'chiq. IME bu kalitlarni ishlatmaydi.
 //!
@@ -60,7 +60,7 @@ pub struct Config {
     pub keymap: bool,
     /// `keymap::PRESETS` dan biri yoki `keymap::CUSTOM`.
     pub layout: String,
-    /// Belgilangan matnni probel bilan o'girish (IME, matnini TSF'ga beradigan dasturlarda).
+    /// Belgilangan matnni probel yoki Enter bilan o'girish (IME, matnini TSF'ga beradigan dasturlarda).
     pub select_space: bool,
     /// Belgilangan matnni o'girish tugmasi (tray ilovasi ushlaydi).
     pub hotkey: bool,

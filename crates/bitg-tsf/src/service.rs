@@ -8,7 +8,7 @@
 //! - o'girishdan keyin darhol Backspace — asl so'z qaytariladi (faqat shu safar; `undo_remember=1` bo'lsa
 //!   sozlamalardagi istisnolar ro'yxatiga yoziladi);
 //! - so'zdan keyin darhol Enter (chat dasturida xabarni yuboradi) — avval oxirgi so'z o'giriladi, keyin Enter;
-//! - matn belgilab probel bosilsa va unda o'giriladigan so'z bo'lsa — matn o'rnida o'giriladi (`select_space`).
+//! - matn belgilab probel yoki Enter bosilsa va unda o'giriladigan so'z bo'lsa — matn o'rnida o'giriladi (`select_space`).
 //!
 //! 1) Asosiy yo'l: fokusdagi matnning o'zgarishini kuzatadi (ITfTextEditSink). So'zdan keyin probel/Enter/Tab
 //!    yozilgani ko'rinsa (kursor oldidagi matn = oldingi matn + bo'shliq), so'zni asinxron tahrirda almashtiradi.
@@ -147,7 +147,7 @@ struct State {
     undone: Option<String>,
     /// `OnTestKeyDown` ushlagan Enter: `OnKeyDown` oxirgi so'zni o'giradi va Enter'ni qayta yuboradi.
     enter: Option<EnterFix>,
-    /// `OnTestKeyDown` ushlagan probel: belgilangan matn va uning o'girilgani.
+    /// `OnTestKeyDown` ushlagan probel yoki Enter: belgilangan matn va uning o'girilgani.
     select: Option<(String, String)>,
 }
 
@@ -759,8 +759,8 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
                 && (self.transitory_eat(ctx, vk, l).is_some()
                     || self.mapped(vk, l).is_some()
                     || self.undo_ready(vk)
-                    || self.enter_ready(vk)
-                    || self.select_ready(ctx, vk))
+                    || self.select_ready(ctx, vk)
+                    || self.enter_ready(vk))
             {
                 return Ok(true);
             }
@@ -821,17 +821,17 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
                 self.restore(ctx);
                 return Ok(true);
             }
+            if matches!(VIRTUAL_KEY(vk), VK_SPACE | VK_RETURN) {
+                let sel = self.state.borrow_mut().select.take();
+                if let Some((old, new)) = sel {
+                    self.convert_selection(ctx, old, new);
+                    return Ok(true);
+                }
+            }
             if VIRTUAL_KEY(vk) == VK_RETURN {
                 let fix = self.state.borrow_mut().enter.take();
                 if let Some(fix) = fix {
                     self.convert_before_enter(ctx, fix, l);
-                    return Ok(true);
-                }
-            }
-            if VIRTUAL_KEY(vk) == VK_SPACE {
-                let sel = self.state.borrow_mut().select.take();
-                if let Some((old, new)) = sel {
-                    self.convert_selection(ctx, old, new);
                     return Ok(true);
                 }
             }
@@ -1030,11 +1030,11 @@ impl TextService_Impl {
         true
     }
 
-    /// Matn belgilab probel bosildi va unda o'giriladigan so'z bor: probel ushlanadi (aks holda u belgilangan
-    /// matnni o'chiradi). O'zgaradigan narsa bo'lmasa — oddiy probel. Matnini bermaydigan dasturlarda
+    /// Matn belgilab probel yoki Enter bosildi va unda o'giriladigan so'z bor: tugma ushlanadi (aks holda u
+    /// belgilangan matnni o'chiradi). O'zgaradigan narsa bo'lmasa — oddiy tugma. Matnini bermaydigan dasturlarda
     /// (Telegram) belgi ko'rinmaydi: u yerda tray ilovasining tugmasi (Ctrl+Shift+Y) ishlaydi.
     fn select_ready(&self, ctx: &ITfContext, vk: u16) -> bool {
-        if VIRTUAL_KEY(vk) != VK_SPACE
+        if !matches!(VIRTUAL_KEY(vk), VK_SPACE | VK_RETURN)
             || held(VK_CONTROL)
             || held(VK_SHIFT)
             || held(VK_MENU)
@@ -1046,6 +1046,7 @@ impl TextService_Impl {
         let tid = {
             let mut st = self.state.borrow_mut();
             st.select = None;
+            st.enter = None;
             if st.sensitive == Some(true) || !st.refresh() || !st.cfg.select_space {
                 return false;
             }

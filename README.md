@@ -478,10 +478,10 @@ yozish» (`undo_remember`, standart holatda **o'chiq**). Istisnolar sahifasida q
 **Brendlar:** `crates/bitg-core/src/data/names.txt` — sh/ch li savdo belgilari (Photoshop, Chevrolet, Toshiba)
 o'zbek qo'shimchasi bilan ham o'girilmaydi. Kishi va joy nomlari ro'yxatda yo'q: ular o'zbek imlosida yoziladi.
 
-### Belgilangan matnni o'girish (probel yoki Ctrl+Shift+Y)
+### Belgilangan matnni o'girish (probel, Enter yoki Ctrl+Shift+Y)
 
-**Probel:** bitg klaviaturasi yoqiq bo'lsa, eski matnni belgilab probelni bosing — matn o'chmaydi, o'rnida yangi
-alifboga o'tadi, faqat o'zgargan harflar almashadi. O'giriladigan so'z bo'lmasa probel odatdagidek ishlaydi. Matnini
+**Probel yoki Enter:** bitg klaviaturasi yoqiq bo'lsa, eski matnni belgilab shu tugmani bosing — matn o'chmaydi, o'rnida yangi
+alifboga o'tadi, faqat o'zgargan harflar almashadi. O'giriladigan so'z bo'lmasa tugma odatdagidek ishlaydi. Matnini
 kiritish usuliga bermaydigan dasturlarda (Telegram Desktop, eski Win32 maydonlar) ishlamaydi — u yerda tugma bor.
 O'chirish: `select_space=0`.
 

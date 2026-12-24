@@ -203,6 +203,15 @@ if ($Ui -eq 'wpf') {
         { Check 'select+space: only the selection' 'bir şahar ikki shahar' },
         { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { TypeKeys ' ' }, $w,
         { Check 'select+space: nothing to convert, plain space' 'salom ' },
+        # Belgilab Enter: xuddi shunday, yangi qator yozilmaydi (AcceptsReturn yoqiq), keyingi Enter oddiy
+        { $tb.AcceptsReturn = $true; $tb.Text = 'eski shahar choy'; $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: converted in place' 'eski şahar çoy' },
+        { Tap $ENTER }, $w, { Check 'select+enter: second enter is plain' "eski şahar çoy`r`n" },
+        # Yozib, darhol belgilab Enter: oxirgi so'zni o'girish yo'li (enter_ready) aralashmaydi
+        { ClearBox }, { TypeKeys 'salom choy' }, $w, { $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: right after typing' 'salom çoy' },
+        { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: nothing to convert, plain enter' "salom`r`n" },
         { NewBox 'EmailSmtpAddress' }, $w, { Focus }, $w,
         { $tb.Text = 'shahar'; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
         { Check 'select+space: email field untouched' ' ' }, { ClearBox }, $w,
