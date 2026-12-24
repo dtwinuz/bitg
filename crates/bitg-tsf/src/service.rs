@@ -2,12 +2,13 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! TSF xizmati. Tugmani faqat ikki holatda ushlab qoladi (qolgani doim dasturga boradi):
+//! TSF xizmati. Tugmani faqat shu holatlarda ushlab qoladi (qolgani doim dasturga boradi):
 //! - klaviatura tartibi yoqilgan va tugmaga belgi qo'yilgan — belgi tahrir sessiyasida yoziladi
 //!   (IMM32 dasturlarida qisqa kompozitsiya bilan); AltGr qatlamlari — "preserved key" (o'ng Alt);
 //! - o'girishdan keyin darhol Backspace — asl so'z qaytariladi (faqat shu safar; `undo_remember=1` bo'lsa
 //!   sozlamalardagi istisnolar ro'yxatiga yoziladi);
-//! - so'zdan keyin darhol Enter (chat dasturida xabarni yuboradi) — avval oxirgi so'z o'giriladi, keyin Enter.
+//! - so'zdan keyin darhol Enter (chat dasturida xabarni yuboradi) — avval oxirgi so'z o'giriladi, keyin Enter;
+//! - matn belgilab probel bosilsa va unda o'giriladigan so'z bo'lsa — matn o'rnida o'giriladi (`select_space`).
 //!
 //! 1) Asosiy yo'l: fokusdagi matnning o'zgarishini kuzatadi (ITfTextEditSink). So'zdan keyin probel/Enter/Tab
 //!    yozilgani ko'rinsa (kursor oldidagi matn = oldingi matn + bo'shliq), so'zni asinxron tahrirda almashtiradi.
@@ -46,9 +47,10 @@ use windows::Win32::UI::TextServices::{
     ITfSource, ITfTextEditSink, ITfTextEditSink_Impl, ITfTextInputProcessor,
     ITfTextInputProcessor_Impl, ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl,
     ITfThreadMgr, ITfThreadMgrEventSink, ITfThreadMgrEventSink_Impl, TF_AE_END, TF_ANCHOR_END,
-    TF_DEFAULT_SELECTION, TF_E_SYNCHRONOUS, TF_ES_ASYNC, TF_ES_ASYNCDONTCARE, TF_ES_READ,
-    TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY, TF_MOD_RALT, TF_MOD_SHIFT, TF_PRESERVEDKEY,
-    TF_SELECTION, TF_SELECTIONSTYLE, TF_SS_TRANSITORY, TS_S_ASYNC,
+    TF_ANCHOR_START, TF_DEFAULT_SELECTION, TF_E_SYNCHRONOUS, TF_ES_ASYNC, TF_ES_ASYNCDONTCARE,
+    TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY, TF_MOD_RALT, TF_MOD_SHIFT,
+    TF_PRESERVEDKEY, TF_SD_READONLY, TF_SELECTION, TF_SELECTIONSTYLE, TF_SS_TRANSITORY,
+    TF_TF_MOVESTART, TS_S_ASYNC,
 };
 use windows::Win32::UI::WindowsAndMessaging::GetMessageExtraInfo;
 use windows_core::{BOOL, GUID, IUnknown, IUnknownImpl, Interface, Ref, Result, implement};
@@ -62,6 +64,8 @@ use crate::typed::Typed;
 /// Kursor oldidan o'qiladigan eng ko'p UTF-16 birlik.
 const LOOKBACK: i32 = 64;
 const NO_COOKIE: u32 = u32::MAX;
+/// Belgilangan matnning o'giriladigan eng katta uzunligi (UTF-16 birlik).
+const MAX_SELECTION: usize = 1 << 20;
 /// Qayta yuborilgan foydalanuvchi tugmasi (`dwExtraInfo`): ikkinchi marta ushlanmaydi, lekin kuzatiladi.
 const INJECT_TAG: usize = 0xB17B;
 /// Zaxira yo'l tahriri (Backspace + yangi matn): so'z kuzatuviga umuman kirmaydi. Sanagich o'rniga belgi —
@@ -143,6 +147,8 @@ struct State {
     undone: Option<String>,
     /// `OnTestKeyDown` ushlagan Enter: `OnKeyDown` oxirgi so'zni o'giradi va Enter'ni qayta yuboradi.
     enter: Option<EnterFix>,
+    /// `OnTestKeyDown` ushlagan probel: belgilangan matn va uning o'girilgani.
+    select: Option<(String, String)>,
 }
 
 /// Enter'dan oldin o'giriladigan oxirgi so'z.
@@ -290,6 +296,7 @@ impl Default for State {
             hold: None,
             undone: None,
             enter: None,
+            select: None,
         }
     }
 }
@@ -752,7 +759,8 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
                 && (self.transitory_eat(ctx, vk, l).is_some()
                     || self.mapped(vk, l).is_some()
                     || self.undo_ready(vk)
-                    || self.enter_ready(vk))
+                    || self.enter_ready(vk)
+                    || self.select_ready(ctx, vk))
             {
                 return Ok(true);
             }
@@ -817,6 +825,13 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
                 let fix = self.state.borrow_mut().enter.take();
                 if let Some(fix) = fix {
                     self.convert_before_enter(ctx, fix, l);
+                    return Ok(true);
+                }
+            }
+            if VIRTUAL_KEY(vk) == VK_SPACE {
+                let sel = self.state.borrow_mut().select.take();
+                if let Some((old, new)) = sel {
+                    self.convert_selection(ctx, old, new);
                     return Ok(true);
                 }
             }
@@ -1013,6 +1028,72 @@ impl TextService_Impl {
             EnterFix::Tsf
         });
         true
+    }
+
+    /// Matn belgilab probel bosildi va unda o'giriladigan so'z bor: probel ushlanadi (aks holda u belgilangan
+    /// matnni o'chiradi). O'zgaradigan narsa bo'lmasa — oddiy probel. Matnini bermaydigan dasturlarda
+    /// (Telegram) belgi ko'rinmaydi: u yerda tray ilovasining tugmasi (Ctrl+Shift+Y) ishlaydi.
+    fn select_ready(&self, ctx: &ITfContext, vk: u16) -> bool {
+        if VIRTUAL_KEY(vk) != VK_SPACE
+            || held(VK_CONTROL)
+            || held(VK_SHIFT)
+            || held(VK_MENU)
+            || held(VK_LWIN)
+            || held(VK_RWIN)
+        {
+            return false;
+        }
+        let tid = {
+            let mut st = self.state.borrow_mut();
+            st.select = None;
+            if st.sensitive == Some(true) || !st.refresh() || !st.cfg.select_space {
+                return false;
+            }
+            st.tid
+        };
+        if unsafe { ctx.GetStatus() }.is_ok_and(|s| s.dwDynamicFlags & TF_SD_READONLY != 0)
+            || keyboard_disabled(ctx)
+        {
+            return false;
+        }
+        let out = Rc::new(Cell::new(None));
+        let es: ITfEditSession = ReadSelection {
+            ctx: ctx.clone(),
+            out: out.clone(),
+        }
+        .into();
+        if unsafe { ctx.RequestEditSession(tid, &es, TF_ES_SYNC | TF_ES_READ) }.is_err() {
+            return false;
+        }
+        let Some(old) = out.take() else { return false };
+        let mut st = self.state.borrow_mut();
+        let new = bitg_core::convert(&old, &st.cfg.opts);
+        if plan::selection_edits(&old, &new).is_empty() {
+            return false;
+        }
+        st.select = Some((old, new));
+        true
+    }
+
+    fn convert_selection(&self, ctx: &ITfContext, old: String, new: String) {
+        let tid = {
+            let mut st = self.state.borrow_mut();
+            st.undo = None;
+            st.session.reset();
+            st.typed.lost("selection converted");
+            st.tid
+        };
+        let done = Rc::new(Cell::new(false));
+        let es: ITfEditSession = ReplaceSelection {
+            ctx: ctx.clone(),
+            old,
+            new,
+            done: done.clone(),
+        }
+        .into();
+        if run_session(ctx, tid, &es, &done) == Outcome::Failed {
+            log::write("selection: edit session failed, text kept");
+        }
     }
 
     fn convert_before_enter(&self, ctx: &ITfContext, fix: EnterFix, lparam: isize) {
@@ -1758,6 +1839,114 @@ impl ReplaceAtEnter_Impl {
         unsafe { target.SetText(ec, 0, &text)? };
         set_caret_after(&self.ctx, ec, &target)?;
         Ok("converted before Enter")
+    }
+}
+
+/// Bo'sh bo'lmagan belgi (bitta uzluksiz oraliq) va uning matni. Juda uzun matn — `None`.
+fn read_selection(ctx: &ITfContext, ec: u32) -> Result<Option<(ITfRange, Vec<u16>)>> {
+    let mut sel = [TF_SELECTION::default()];
+    let mut fetched = 0u32;
+    unsafe { ctx.GetSelection(ec, TF_DEFAULT_SELECTION, &mut sel, &mut fetched)? };
+    let [s] = sel;
+    let range = std::mem::ManuallyDrop::into_inner(s.range);
+    let Some(range) = range.filter(|_| fetched == 1) else {
+        return Ok(None);
+    };
+    if unsafe { range.IsEmpty(ec)? }.as_bool() {
+        return Ok(None);
+    }
+    let rest = unsafe { range.Clone()? };
+    let mut text = Vec::new();
+    let mut buf = vec![0u16; 4096];
+    loop {
+        let mut got = 0u32;
+        unsafe { rest.GetText(ec, TF_TF_MOVESTART, &mut buf, &mut got)? };
+        if got == 0 {
+            break;
+        }
+        text.extend_from_slice(&buf[..(got as usize).min(buf.len())]);
+        if text.len() > MAX_SELECTION {
+            log::write("selection: too long, not converted");
+            return Ok(None);
+        }
+    }
+    Ok((!text.is_empty()).then_some((range, text)))
+}
+
+/// Belgilangan matnni o'qiydi. Maxfiy maydonda (parol, PIN, email) hech narsa qaytarmaydi.
+#[implement(ITfEditSession)]
+struct ReadSelection {
+    ctx: ITfContext,
+    out: Rc<Cell<Option<String>>>,
+}
+
+impl ITfEditSession_Impl for ReadSelection_Impl {
+    fn DoEditSession(&self, ec: u32) -> Result<()> {
+        guard("read selection", || {
+            if let Some((range, text)) = read_selection(&self.ctx, ec)?
+                && !sensitive_scope(&self.ctx, ec, &range).0
+            {
+                self.out.set(String::from_utf16(&text).ok());
+            }
+            Ok(())
+        })
+    }
+}
+
+/// Belgilangan matnni o'rnida o'giradi: faqat o'zgargan harflar almashadi (qolgan matnning formati saqlanadi),
+/// kursor oxiriga qo'yiladi — ikkinchi probel matnni o'chirib yubormaydi.
+#[implement(ITfEditSession)]
+struct ReplaceSelection {
+    ctx: ITfContext,
+    old: String,
+    new: String,
+    done: Rc<Cell<bool>>,
+}
+
+impl ITfEditSession_Impl for ReplaceSelection_Impl {
+    fn DoEditSession(&self, ec: u32) -> Result<()> {
+        self.done.set(true);
+        guard("replace selection", || {
+            let r = self.run(ec)?;
+            log::write(r);
+            Ok(())
+        })
+    }
+}
+
+impl ReplaceSelection_Impl {
+    fn run(&self, ec: u32) -> Result<&'static str> {
+        let Some((sel, text)) = read_selection(&self.ctx, ec)? else {
+            return Ok("selection: gone");
+        };
+        if String::from_utf16(&text).ok().as_deref() != Some(self.old.as_str()) {
+            return Ok("selection: changed meanwhile");
+        }
+        // Avval hamma oraliq topiladi va matni tekshiriladi, keyin yoziladi: mos kelmasa hech narsa o'zgarmaydi.
+        let mut targets = Vec::new();
+        for e in plan::selection_edits(&self.old, &self.new) {
+            let r = unsafe { sel.Clone()? };
+            let (mut a, mut b) = (0i32, 0i32);
+            unsafe {
+                r.Collapse(ec, TF_ANCHOR_START)?;
+                r.ShiftEnd(ec, e.end as i32, &mut b, std::ptr::null())?;
+                r.ShiftStart(ec, e.start as i32, &mut a, std::ptr::null())?;
+            }
+            let want = &text[e.start..e.end];
+            let mut buf = vec![0u16; want.len() + 1];
+            let mut got = 0u32;
+            unsafe { r.GetText(ec, 0, &mut buf, &mut got)? };
+            if (a, b) != (e.start as i32, e.end as i32) || buf[..got as usize] != *want {
+                return Ok("selection: ranges do not match the text, kept");
+            }
+            targets.push((r, e.insert));
+        }
+        for (r, insert) in targets.iter().rev() {
+            let units: Vec<u16> = insert.encode_utf16().collect();
+            unsafe { r.SetText(ec, 0, &units)? };
+        }
+        set_caret_after(&self.ctx, ec, &sel)?;
+        Ok("selection: converted")
     }
 }
 

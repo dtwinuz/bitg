@@ -233,7 +233,7 @@ Log'larda yozgan matningiz yo'q: faqat dastur nomi, hodisa va xato kodi (`conver
 [Releases](https://github.com/dtwinuz/bitg/releases) dan paketni oling. IBus (Ubuntu, Debian GNOME standarti):
 
 ```bash
-sudo apt install ./bitg_0.5.2_amd64.deb      # IBus dvigateli + bitg CLI
+sudo apt install ./bitg_0.6.0_amd64.deb      # IBus dvigateli + bitg CLI
 ibus restart                                  # yoki tizimdan chiqib qayta kiring
 ```
 
@@ -249,7 +249,7 @@ sudo apt update && sudo apt install bitg     # Fcitx5: fcitx5-bitg
 ```
 
 So'ng **Sozlamalar → Klaviatura → Kiritish manbasi qo'shish → O'zbek → bitg** va **Super + Probel** bilan tanlang.
-Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.5.2_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
+Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.6.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
 qo'shing — bu qo'shimcha hozircha **sinov bosqichida**.
 
 | Nima | Qayerda |
@@ -338,7 +338,7 @@ sahifada va [Releases](https://github.com/dtwinuz/bitg/releases) da): bitta univ
 Baribir ochish**, yoki terminalda:
 
 ```bash
-sudo installer -pkg ~/Downloads/bitg-0.5.0-macos.pkg -target /
+sudo installer -pkg ~/Downloads/bitg-0.6.0-macos.pkg -target /
 ```
 
 bitg `/Library/Input Methods/bitg.app` ga yoziladi va kiritish manbalariga o'zi qo'shiladi (ko'rinmasa — tizimdan
@@ -478,7 +478,12 @@ yozish» (`undo_remember`, standart holatda **o'chiq**). Istisnolar sahifasida q
 **Brendlar:** `crates/bitg-core/src/data/names.txt` — sh/ch li savdo belgilari (Photoshop, Chevrolet, Toshiba)
 o'zbek qo'shimchasi bilan ham o'girilmaydi. Kishi va joy nomlari ro'yxatda yo'q: ular o'zbek imlosida yoziladi.
 
-### Belgilangan matnni o'girish (Ctrl+Shift+Y)
+### Belgilangan matnni o'girish (probel yoki Ctrl+Shift+Y)
+
+**Probel:** bitg klaviaturasi yoqiq bo'lsa, eski matnni belgilab probelni bosing — matn o'chmaydi, o'rnida yangi
+alifboga o'tadi, faqat o'zgargan harflar almashadi. O'giriladigan so'z bo'lmasa probel odatdagidek ishlaydi. Matnini
+kiritish usuliga bermaydigan dasturlarda (Telegram Desktop, eski Win32 maydonlar) ishlamaydi — u yerda tugma bor.
+O'chirish: `select_space=0`.
 
 Istalgan dasturda (bitg klaviaturasi tanlanmagan bo'lsa ham) matnni belgilab **Ctrl+Shift+Y** bosing — u o'sha
 joyda yangi alifboga o'tadi. Tugmani tray ilovasi ushlaydi: Ctrl+C bilan matn olinadi, sozlamalaringiz

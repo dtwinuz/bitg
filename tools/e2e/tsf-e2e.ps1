@@ -195,7 +195,17 @@ function NewBox([string]$scopeName) {
 }
 if ($Ui -eq 'wpf') {
     $steps += @(
+        # Belgilab probel: matn o'chmaydi, o'rnida o'giriladi; ikkinchi probel oddiy probel
+        { $tb.Text = "eski shahar choy, please check"; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: converted in place' 'eski şahar çoy, please check' },
+        { TypeKeys ' ' }, $w, { Check 'select+space: second space is plain' 'eski şahar çoy, please check ' },
+        { $tb.Text = "bir shahar ikki shahar"; $tb.Select(4, 6) }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: only the selection' 'bir şahar ikki shahar' },
+        { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: nothing to convert, plain space' 'salom ' },
         { NewBox 'EmailSmtpAddress' }, $w, { Focus }, $w,
+        { $tb.Text = 'shahar'; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: email field untouched' ' ' }, { ClearBox }, $w,
         { TypeKeys 'choy ' }, $w, { Check 'sensitive: email field untouched' 'choy ' },
         { NewBox '' }, $w, { Focus }, $w,
         { TypeKeys 'choy ' }, $w, { Check 'sensitive: plain field converts again' 'çoy ' }

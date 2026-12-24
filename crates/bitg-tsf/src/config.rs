@@ -17,6 +17,7 @@
 //! auto_convert=1
 //! keymap=0
 //! layout=tilmoch
+//! select_space=1
 //! hotkey=1
 //! hotkey_keys=ctrl+shift+y
 //! hotkey_old_keys=
@@ -29,6 +30,7 @@
 //! Backspace + qayta yozish bilan almashtiriladi. `disabled_apps` — bitg umuman ishlamaydigan dasturlar
 //! (standart: terminallar, chunki u yerda parol va buyruqlar yoziladi). Bo'sh qiymat = hamma joyda.
 //!
+//! `select_space` — matn belgilab probel bosilsa, u o'chmaydi, o'rnida yangi alifboga o'giriladi.
 //! `hotkey` — tray ilovasining global tugmasi: belgilangan matnni yangi alifboga o'giradi (`hotkey_keys`).
 //! `hotkey_old_keys` — teskari yo'nalish (yangi → eski), bo'sh = o'chiq. IME bu kalitlarni ishlatmaydi.
 //!
@@ -58,6 +60,8 @@ pub struct Config {
     pub keymap: bool,
     /// `keymap::PRESETS` dan biri yoki `keymap::CUSTOM`.
     pub layout: String,
+    /// Belgilangan matnni probel bilan o'girish (IME, matnini TSF'ga beradigan dasturlarda).
+    pub select_space: bool,
     /// Belgilangan matnni o'girish tugmasi (tray ilovasi ushlaydi).
     pub hotkey: bool,
     /// Tugmalar birikmasi, masalan `ctrl+shift+y` (kichik harflarda; tekshiruv tray ilovasida).
@@ -129,6 +133,7 @@ impl Default for Config {
             auto_convert: true,
             keymap: false,
             layout: keymap::DEFAULT_LAYOUT.into(),
+            select_space: true,
             hotkey: true,
             hotkey_keys: DEFAULT_HOTKEY.into(),
             hotkey_old_keys: String::new(),
@@ -181,6 +186,7 @@ pub fn parse(settings: &str, exceptions: &str) -> Config {
                     c.layout = v;
                 }
             }
+            "select_space" => c.select_space = flag(v).unwrap_or(c.select_space),
             "hotkey" => c.hotkey = flag(v).unwrap_or(c.hotkey),
             "hotkey_keys" => {
                 let v = keys_value(v);
@@ -257,7 +263,7 @@ pub fn to_ini(c: &Config) -> String {
         "# bitg sozlamalari. Sozlamalar oynasi yozadi; qo'lda tahrirlash ham mumkin.\n\
          enabled={}\nenglish_guard={}\ncyrillic={}\nrestore_apostrophes={}\ntutuq={}\n\
          undo_backspace={}\nundo_remember={}\nfallback={}\ndisabled_apps={}\nauto_convert={}\nkeymap={}\nlayout={}\n\
-         hotkey={}\nhotkey_keys={}\nhotkey_old_keys={}\nupdate_check={}\nwhats_new={}\nlast_seen={}\n",
+         select_space={}\nhotkey={}\nhotkey_keys={}\nhotkey_old_keys={}\nupdate_check={}\nwhats_new={}\nlast_seen={}\n",
         bit(c.enabled),
         bit(c.opts.english_guard),
         bit(c.opts.cyrillic),
@@ -270,6 +276,7 @@ pub fn to_ini(c: &Config) -> String {
         bit(c.auto_convert),
         bit(c.keymap),
         c.layout,
+        bit(c.select_space),
         bit(c.hotkey),
         keys_value(&c.hotkey_keys),
         keys_value(&c.hotkey_old_keys),
@@ -560,6 +567,14 @@ layout=Turkish",
         assert_eq!(c.resolve_keymap("").get(0x18, 2), Some('ö'));
         c.layout = "nope".into();
         assert_eq!(c.resolve_keymap(""), keymap::preset("tilmoch").unwrap());
+    }
+
+    #[test]
+    fn select_space_setting() {
+        assert!(parse("", "").select_space);
+        let c = parse("select_space=0", "");
+        assert!(!c.select_space);
+        assert!(!parse(&to_ini(&c), "").select_space);
     }
 
     #[test]

@@ -44,6 +44,83 @@ pub fn word_before_caret(before: &[u16], reached_start: bool) -> Option<Target> 
     })
 }
 
+/// Belgilangan matndagi bitta almashtirish: `[start, end)` — eski matndagi UTF-16 o'rni.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Edit {
+    pub start: usize,
+    pub end: usize,
+    pub insert: String,
+}
+
+/// `old` → `new` ni so'zma-so'z eng kichik almashtirishlarga bo'ladi: tegilmagan harflarning formati saqlanadi.
+/// So'zlar soni mos kelmasa — bitta umumiy almashtirish; matn ichida rasm yoki jadval belgisi (U+FFFC) bo'lsa
+/// umuman tegilmaydi.
+pub fn selection_edits(old: &str, new: &str) -> Vec<Edit> {
+    if old == new {
+        return Vec::new();
+    }
+    let runs = |s: &str| -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        let mut last = None;
+        for c in s.chars() {
+            let sp = c.is_whitespace();
+            if last != Some(sp) {
+                out.push(String::new());
+                last = Some(sp);
+            }
+            if let Some(r) = out.last_mut() {
+                r.push(c);
+            }
+        }
+        out
+    };
+    let len = |s: &str| s.encode_utf16().count();
+    let (a, b) = (runs(old), runs(new));
+    let space = |s: &str| s.starts_with(char::is_whitespace);
+    let aligned = a.len() == b.len()
+        && a.iter()
+            .zip(&b)
+            .all(|(x, y)| space(x) == space(y) && (!space(x) || x == y));
+    if !aligned {
+        if old.contains('\u{FFFC}') {
+            return Vec::new();
+        }
+        return vec![Edit {
+            start: 0,
+            end: len(old),
+            insert: new.to_string(),
+        }];
+    }
+    let mut out = Vec::new();
+    let mut at = 0;
+    for (x, y) in a.iter().zip(&b) {
+        if x != y {
+            let pre: usize = x
+                .chars()
+                .zip(y.chars())
+                .take_while(|(p, q)| p == q)
+                .map(|(p, _)| p.len_utf8())
+                .sum();
+            let (xr, yr) = (&x[pre..], &y[pre..]);
+            let suf: usize = xr
+                .chars()
+                .rev()
+                .zip(yr.chars().rev())
+                .take_while(|(p, q)| p == q)
+                .map(|(p, _)| p.len_utf8())
+                .sum();
+            let start = at + len(&x[..pre]);
+            out.push(Edit {
+                start,
+                end: start + len(&xr[..xr.len() - suf]),
+                insert: yr[..yr.len() - suf].to_string(),
+            });
+        }
+        at += len(x);
+    }
+    out
+}
+
 /// Maxfiy maydon turlari (Windows `InputScope` qiymatlari): parol, PIN va email aynan yozilganicha qoladi (#26).
 pub const SENSITIVE_INPUT_SCOPES: &[i32] = &[
     4,  // IS_EMAIL_USERNAME
@@ -71,6 +148,40 @@ mod tests {
         assert!(sensitive_input_scope(&[5]));
         assert!(!sensitive_input_scope(&[]));
         assert!(!sensitive_input_scope(&[0, 1, 50, 57, 61]));
+    }
+
+    fn apply(old: &str, edits: &[Edit]) -> String {
+        let mut t = u(old);
+        for e in edits.iter().rev() {
+            t.splice(e.start..e.end, e.insert.encode_utf16());
+        }
+        String::from_utf16(&t).unwrap()
+    }
+
+    #[test]
+    fn selection_edits_are_minimal_and_exact() {
+        for (old, new) in [
+            ("shahar choy", "şahar çoy"),
+            ("😀 o'zbek  tili\r\nbog'cha.", "😀 özbek  tili\r\nboğça."),
+            ("чой ичамиз", "çoy içamiz"),
+            ("a b", "a c d"),
+            ("chch", "ç"),
+        ] {
+            assert_eq!(apply(old, &selection_edits(old, new)), new, "{old}");
+        }
+        let e = selection_edits("salom shahar", "salom şahar");
+        assert_eq!(
+            e,
+            [Edit {
+                start: 6,
+                end: 8,
+                insert: "ş".into()
+            }]
+        );
+        assert!(selection_edits("salom", "salom").is_empty());
+        // rasm belgisi: so'zlar mos bo'lsa — faqat so'z almashadi, mos bo'lmasa — tegilmaydi
+        assert_eq!(selection_edits("\u{FFFC} choy", "\u{FFFC} çoy").len(), 1);
+        assert!(selection_edits("\u{FFFC} a", "\u{FFFC} b c").is_empty());
     }
 
     fn u(s: &str) -> Vec<u16> {
