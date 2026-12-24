@@ -195,23 +195,29 @@ function NewBox([string]$scopeName) {
 }
 if ($Ui -eq 'wpf') {
     $steps += @(
+        # ("shahar" bu yerda ishlatilmaydi: yuqorida istisnoga qo'shilgan)
         # Belgilab probel: matn o'chmaydi, o'rnida o'giriladi; ikkinchi probel oddiy probel
-        { $tb.Text = "eski shahar choy, please check"; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
-        { Check 'select+space: converted in place' 'eski şahar çoy, please check' },
-        { TypeKeys ' ' }, $w, { Check 'select+space: second space is plain' 'eski şahar çoy, please check ' },
-        { $tb.Text = "bir shahar ikki shahar"; $tb.Select(4, 6) }, $w, { TypeKeys ' ' }, $w,
-        { Check 'select+space: only the selection' 'bir şahar ikki shahar' },
+        { $tb.Text = "eski shamol choy, please check"; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: converted in place' 'eski şamol çoy, please check' },
+        { TypeKeys ' ' }, $w, { Check 'select+space: second space is plain' 'eski şamol çoy, please check ' },
+        { $tb.Text = "bir shamol ikki shamol"; $tb.Select(4, 6) }, $w, { TypeKeys ' ' }, $w,
+        { Check 'select+space: only the selection' 'bir şamol ikki shamol' },
         { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { TypeKeys ' ' }, $w,
         { Check 'select+space: nothing to convert, plain space' 'salom ' },
         # Belgilab Enter: xuddi shunday, yangi qator yozilmaydi (AcceptsReturn yoqiq), keyingi Enter oddiy
-        { $tb.AcceptsReturn = $true; $tb.Text = 'eski shahar choy'; $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
-        { Check 'select+enter: converted in place' 'eski şahar çoy' },
-        { Tap $ENTER }, $w, { Check 'select+enter: second enter is plain' "eski şahar çoy`r`n" },
+        { $tb.AcceptsReturn = $true; $tb.Text = 'eski shamol choy'; $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
+        { Check 'select+enter: converted in place' 'eski şamol çoy' },
+        { Tap $ENTER }, $w, { Check 'select+enter: second enter is plain' "eski şamol çoy`r`n" },
         # Yozib, darhol belgilab Enter: oxirgi so'zni o'girish yo'li (enter_ready) aralashmaydi
         { ClearBox }, { TypeKeys 'salom choy' }, $w, { $tb.SelectAll() }, $w, { Tap $ENTER }, $w,
         { Check 'select+enter: right after typing' 'salom çoy' },
         { $tb.Text = "salom dunyo"; $tb.Select(5, 6) }, $w, { Tap $ENTER }, $w,
         { Check 'select+enter: nothing to convert, plain enter' "salom`r`n" },
+        # So'z tuzatilib, keyin probel yoki Enter (kursor o'rni dasturdan o'qiladi)
+        { ClearBox }, { TypeKeys 'shaol' }, $w, { $tb.CaretIndex = 3 }, $w, { TypeKeys 'm' }, $w,
+        { $tb.CaretIndex = 6 }, $w, { TypeKeys ' ' }, $w, $w, { Check 'edited, space' 'şamol ' },
+        { ClearBox }, { TypeKeys 'shaol' }, $w, { $tb.CaretIndex = 3 }, $w, { TypeKeys 'm' }, $w,
+        { Tap $ENTER }, $w, $w, { Check 'edited, enter inside the word' "şam`r`nol" },
         { NewBox 'EmailSmtpAddress' }, $w, { Focus }, $w,
         { $tb.Text = 'shahar'; $tb.SelectAll() }, $w, { TypeKeys ' ' }, $w,
         { Check 'select+space: email field untouched' ' ' }, { ClearBox }, $w,

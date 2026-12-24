@@ -44,6 +44,32 @@ pub fn word_before_caret(before: &[u16], reached_start: bool) -> Option<Target> 
     })
 }
 
+/// Kursordan keyingi matnning joriy so'zga tegishli qismi (birinchi bo'sh joygacha). `cut` — matn shu yerda
+/// tugamagan, faqat o'qish chegarasi: so'z oxiri ko'rinmasa — bo'sh.
+pub fn word_tail(after: &[u16], cut: bool) -> &[u16] {
+    let space = |u: &u16| {
+        matches!(
+            *u,
+            0x20 | 0x09 | 0x0A | 0x0D | 0xA0 | 0x2009 | 0x202F | 0xFFFC
+        )
+    };
+    match after.iter().position(space) {
+        Some(i) => &after[..i],
+        None if cut => &[],
+        None => after,
+    }
+}
+
+/// So'z almashgandan keyin kursor uning oxiridan necha birlik chapda turishi kerak: `tail` — kursordan keyingi
+/// eski harflar; ularning `new` oxirida o'zgarmay qolgan qismi.
+pub fn caret_from_end(tail: &[u16], new: &[u16]) -> usize {
+    tail.iter()
+        .rev()
+        .zip(new.iter().rev())
+        .take_while(|(a, b)| a == b)
+        .count()
+}
+
 /// Belgilangan matndagi bitta almashtirish: `[start, end)` — eski matndagi UTF-16 o'rni.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Edit {
@@ -148,6 +174,17 @@ mod tests {
         assert!(sensitive_input_scope(&[5]));
         assert!(!sensitive_input_scope(&[]));
         assert!(!sensitive_input_scope(&[0, 1, 50, 57, 61]));
+    }
+
+    #[test]
+    fn caret_stays_inside_the_edited_word() {
+        assert_eq!(word_tail(&u("ar bor"), false), u("ar"));
+        assert_eq!(word_tail(&u("ar"), false), u("ar"));
+        assert!(word_tail(&u("ar"), true).is_empty());
+        assert!(word_tail(&u(" ar"), false).is_empty());
+        assert_eq!(caret_from_end(&u("ar"), &u("şahar")), 2);
+        assert_eq!(caret_from_end(&u("hahar"), &u("şahar")), 4);
+        assert_eq!(caret_from_end(&[], &u("çoy")), 0);
     }
 
     fn apply(old: &str, edits: &[Edit]) -> String {

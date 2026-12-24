@@ -14,6 +14,15 @@ Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
   tugma odatdagidek ishlaydi. Matnini TSF'ga bermaydigan dasturlarda (Telegram Desktop) ishlamaydi: u yerda `Ctrl+Shift+Y`.
   Sozlama: `select_space` (standart 1), «Belgilab, probel yoki Enter bilan o'girish».
 
+### Tuzatildi
+- Zaxira yo'l (Telegram Desktop): birinchi so'z o'girilmay qolardi — sichqoncha bilan yuborilgandan, hammasi Backspace
+  bilan o'chirilgandan, Ctrl/Alt/Win yoki Esc bosilgandan keyin. Endi so'z boshida dasturdan maydon bo'shligi
+  so'raladi (faqat uzunlik, `IMR_RECONVERTSTRING`), Ctrl/Alt/Win'ning o'zi esa so'zni bekor qilmaydi.
+- Zaxira yo'l: strelka, Home/End, Delete bilan tuzatilgan so'z ham, probeli o'chirilib davom ettirilgan so'z ham
+  probel va Enter'da o'giriladi. Boshi noma'lum bo'lak faqat o'zi butun o'zbekcha so'z bo'lsa o'giriladi.
+- Kursor so'z ichida turganda Enter butun so'zni o'giradi va kursor joyida qoladi. Probel va Enter'dan oldin matn
+  dasturdan qayta o'qiladi: kursor ko'chganini xabar qilmaydigan dasturda ham so'z topiladi.
+
 ## [0.5.2] — 2026-12-24
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). 0.5.1 tegi qo'yilgan, lekin reliz chiqmagan: GitHub'da macOS runner
