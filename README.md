@@ -233,7 +233,7 @@ Log'larda yozgan matningiz yo'q: faqat dastur nomi, hodisa va xato kodi (`conver
 [Releases](https://github.com/dtwinuz/bitg/releases) dan paketni oling. IBus (Ubuntu, Debian GNOME standarti):
 
 ```bash
-sudo apt install ./bitg_0.6.0_amd64.deb      # IBus dvigateli + bitg CLI
+sudo apt install ./bitg_0.7.0_amd64.deb      # IBus dvigateli + bitg CLI
 ibus restart                                  # yoki tizimdan chiqib qayta kiring
 ```
 
@@ -249,7 +249,7 @@ sudo apt update && sudo apt install bitg     # Fcitx5: fcitx5-bitg
 ```
 
 So'ng **Sozlamalar → Klaviatura → Kiritish manbasi qo'shish → O'zbek → bitg** va **Super + Probel** bilan tanlang.
-Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.6.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
+Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.7.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
 qo'shing — bu qo'shimcha hozircha **sinov bosqichida**.
 
 | Nima | Qayerda |
@@ -489,12 +489,14 @@ Istalgan dasturda (bitg klaviaturasi tanlanmagan bo'lsa ham) matnni belgilab **C
 joyda yangi alifboga o'tadi. Tugmani tray ilovasi ushlaydi: Ctrl+C bilan matn olinadi, sozlamalaringiz
 (istisnolar, inglizcha so'zlar, tutuq) bilan o'giriladi va Ctrl+V bilan joylanadi; clipboard'dagi avvalgi
 narsa keyin joyiga qaytariladi. Hech narsa belgilanmagan bo'lsa yoki matn o'zgarmasa — hech narsa qilinmaydi.
+**Kirill matn** ham shu tugma bilan bir qadamda yangi alifboga o'tadi (Ўзбекистон шаҳри → Özbekiston şahri), avval
+eski lotinga o'girish shart emas. Eski lotin kerak bo'lsa: Qoidalar → «Eski lotinga o'girish tugmasi».
 Terminallarda (Dasturlar ro'yxati) ishlamaydi, chunki u yerda Ctrl+C jarayonni to'xtatadi.
 
 Sozlamalar → **Qoidalar → Belgilangan matn**: yoqish/o'chirish va tugmalar (Ctrl+Shift+Y, Ctrl+Shift+B,
 Ctrl+Shift+F8). `settings.ini` da: `hotkey=1`, `hotkey_keys=ctrl+shift+y` (Ctrl, Alt yoki Win bilan istalgan
-harf, raqam yoki F1–F24), `hotkey_old_keys=` — teskari yo'nalish (yangi → eski lotin), standart holatda
-o'chiq. Tugma boshqa dasturda band bo'lsa, oynada shu haqda yoziladi.
+harf, raqam yoki F1–F24), `hotkey_old_keys=` — ikkinchi tugma, eski lotinga (yangi alifbodan yoki kirilldan),
+standart holatda o'chiq. Tugma boshqa dasturda band bo'lsa, oynada shu haqda yoziladi.
 
 ## Lug'at
 

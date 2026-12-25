@@ -66,6 +66,13 @@ pub fn normalize(text: &str) -> std::borrow::Cow<'_, str> {
             ('S', Some('\u{0327}')) => Some('Ş'),
             ('c', Some('\u{0327}')) => Some('ç'),
             ('C', Some('\u{0327}')) => Some('Ç'),
+            // PDF va macOS'dan nusxalangan kirill matn: й, ў, ё ikki belgidan iborat bo'lib keladi
+            ('и', Some('\u{0306}')) => Some('й'),
+            ('И', Some('\u{0306}')) => Some('Й'),
+            ('у', Some('\u{0306}')) => Some('ў'),
+            ('У', Some('\u{0306}')) => Some('Ў'),
+            ('е', Some('\u{0308}')) => Some('ё'),
+            ('Е', Some('\u{0308}')) => Some('Ё'),
             _ => None,
         };
         if let Some(ch) = combined {

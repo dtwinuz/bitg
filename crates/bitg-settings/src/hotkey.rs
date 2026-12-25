@@ -112,7 +112,7 @@ impl Combo {
     }
 }
 
-/// O'girish yo'nalishi: `New` — eski lotin/kirill → yangi alifbo; `Old` — yangi → eski (rasmiy).
+/// O'girish yo'nalishi: `New` — eski lotin/kirill → yangi alifbo; `Old` — yangi alifbo/kirill → eski (rasmiy).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
     New,
@@ -127,7 +127,8 @@ pub fn transform(text: &str, dir: Direction, c: &Config) -> Option<String> {
     }
     let out = match dir {
         Direction::New => bitg_core::convert(text, &c.opts),
-        Direction::Old => bitg_core::to_old(text, bitg_core::OldStyle::Official),
+        Direction::Old if c.opts.cyrillic => bitg_core::to_old(text, bitg_core::OldStyle::Official),
+        Direction::Old => bitg_core::reverse::to_old(text, bitg_core::OldStyle::Official),
     };
     (out != text).then_some(out)
 }
@@ -165,19 +166,27 @@ pub fn copied_without_selection(editor_data: &str) -> bool {
         .contains("\"isFromEmptySelection\":true")
 }
 
-/// Oyna uchun holat: `{"on": .., "label": "Ctrl+Shift+Y", "ok": ..}` (`ok` — ro'yxatdan o'tdi).
-pub fn status_json(c: &Config, registered: Option<bool>) -> serde_json::Value {
+/// Oyna uchun holat: `{"on": .., "label": "Ctrl+Shift+Y", "ok": ..}` (`ok` — ro'yxatdan o'tdi). `old_*` — eski
+/// lotinga o'giradigan ikkinchi tugma (`old_label` yo'q — o'chiq).
+pub fn status_json(
+    c: &Config,
+    registered: Option<bool>,
+    registered_old: Option<bool>,
+) -> serde_json::Value {
     let combo = parse(&c.hotkey_keys);
+    let old = parse(&c.hotkey_old_keys);
     serde_json::json!({
         "on": c.enabled && c.hotkey,
         "label": combo.map(|k| k.label()),
         "valid": combo.is_some(),
         "ok": registered.unwrap_or(false),
+        "old_label": old.map(|k| k.label()),
+        "old_ok": registered_old.unwrap_or(false),
     })
 }
 
 #[cfg(windows)]
-pub use win::{registered, start};
+pub use win::{registered, registered_old, start};
 
 #[cfg(windows)]
 mod win {
@@ -225,11 +234,21 @@ mod win {
 
     /// 0 — hali urinilmagan/o'chiq, 1 — ro'yxatdan o'tdi, 2 — band (boshqa dastur ushlagan) yoki noto'g'ri.
     static REGISTERED: AtomicU8 = AtomicU8::new(0);
+    static REGISTERED_OLD: AtomicU8 = AtomicU8::new(0);
     static LOG: Mutex<()> = Mutex::new(());
 
     /// Asosiy tugma holati oyna uchun: `None` — o'chiq.
     pub fn registered() -> Option<bool> {
-        match REGISTERED.load(Ordering::Relaxed) {
+        state_of(&REGISTERED)
+    }
+
+    /// Eski lotinga o'giradigan ikkinchi tugma holati: `None` — o'chiq.
+    pub fn registered_old() -> Option<bool> {
+        state_of(&REGISTERED_OLD)
+    }
+
+    fn state_of(s: &AtomicU8) -> Option<bool> {
+        match s.load(Ordering::Relaxed) {
             1 => Some(true),
             2 => Some(false),
             _ => None,
@@ -347,7 +366,13 @@ mod win {
                 let (w, valid) = wanted(&config::load());
                 if w != *current {
                     let ok_new = register(ID_NEW, w.new);
-                    register(ID_OLD, w.old);
+                    let ok_old = register(ID_OLD, w.old);
+                    let state_old = match (w.old.is_some(), ok_old) {
+                        (false, _) => 0,
+                        (true, true) => 1,
+                        (true, false) => 2,
+                    };
+                    REGISTERED_OLD.store(state_old, Ordering::Relaxed);
                     let state = match (w.new.is_some(), ok_new && valid) {
                         (false, true) => 0,
                         (true, true) => 1,
@@ -742,6 +767,16 @@ mod tests {
             transform("Özbekiston", Direction::Old, &c).as_deref(),
             Some("Oʻzbekiston")
         );
+        // Kirill: bir tugma — yangi alifboga, ikkinchisi — eski lotinga.
+        assert_eq!(
+            transform("Ўзбекистон шаҳри", Direction::New, &c).as_deref(),
+            Some("Özbekiston şahri")
+        );
+        assert_eq!(
+            transform("Ўзбекистон шаҳри", Direction::Old, &c).as_deref(),
+            Some("Oʻzbekiston shahri")
+        );
+        assert_eq!(transform("шаҳар", Direction::Old, &ru), None);
         // Qator oxirlari saqlanadi.
         assert_eq!(
             transform("shahar\r\nchoy", Direction::New, &c).as_deref(),
@@ -773,8 +808,18 @@ mod tests {
     #[test]
     fn status_reports_label() {
         let c = bitg_tsf::config::parse("hotkey_keys=ctrl+shift+b", "");
-        let v = status_json(&c, Some(true));
+        let v = status_json(&c, Some(true), None);
         assert_eq!(v["label"], "Ctrl+Shift+B");
+        assert_eq!(
+            (&v["old_label"], &v["old_ok"]),
+            (&Value::Null, &json!(false))
+        );
+        let both = bitg_tsf::config::parse("hotkey_old_keys=ctrl+shift+o", "");
+        let v2 = status_json(&both, Some(true), Some(true));
+        assert_eq!(
+            (&v2["old_label"], &v2["old_ok"]),
+            (&json!("Ctrl+Shift+O"), &json!(true))
+        );
         assert_eq!(
             (&v["on"], &v["ok"], &v["valid"]),
             (&json!(true), &json!(true), &json!(true))
@@ -782,12 +827,13 @@ mod tests {
         let off = status_json(
             &bitg_tsf::config::parse("enabled=0\nhotkey_keys=x", ""),
             None,
+            None,
         );
         assert_eq!(
             (&off["on"], &off["valid"], &off["ok"], &off["label"]),
             (&json!(false), &json!(false), &json!(false), &Value::Null)
         );
-        let no_hotkey = status_json(&bitg_tsf::config::parse("hotkey=0", ""), Some(false));
+        let no_hotkey = status_json(&bitg_tsf::config::parse("hotkey=0", ""), Some(false), None);
         assert_eq!(no_hotkey["on"], false);
     }
 
