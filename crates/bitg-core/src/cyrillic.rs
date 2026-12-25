@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! O'zbek kirill → 2026 lotin. Kirillda sh/ch va tutuq bo'yicha noaniqlik yo'q (ш ≠ сҳ), shuning uchun
-//! bu yo'nalish eng aniq: lug'atsiz, faqat kontekst qoidalari (е, ц, ъ).
+//! bu yo'nalish eng aniq: kontekst qoidalari (е, ц, ъ, ь) va imlosi boshqacha uchta o'zak (`stem_vowel`).
 
 use crate::chars::is_cyrillic;
 
@@ -54,6 +54,26 @@ fn single(c: char) -> Option<&'static str> {
     })
 }
 
+/// Lotin imlosida unlisi boshqacha yoziladigan o'zaklar: сентябрь → sentabr, октябрь → oktabr, бюджет → budjet.
+fn stem_vowel(chars: &[char], i: usize) -> Option<&'static str> {
+    const STEMS: &[(&str, &str, &str)] = &[
+        ("сент", "ябр", "a"),
+        ("окт", "ябр", "a"),
+        ("б", "юджет", "u"),
+    ];
+    let same = |from: usize, want: &str| {
+        want.chars().enumerate().all(|(k, w)| {
+            chars
+                .get(from + k)
+                .is_some_and(|c| c.to_lowercase().next() == Some(w))
+        })
+    };
+    STEMS.iter().find_map(|&(head, tail, vowel)| {
+        let start = i.checked_sub(head.chars().count())?;
+        (same(start, head) && same(i, tail)).then_some(vowel)
+    })
+}
+
 /// Matndagi kirill harflarni yangi lotinga o'giradi; boshqa belgilar o'zgarmaydi.
 pub fn to_new_latin(text: &str, tutuq: char) -> String {
     let chars: Vec<char> = text.chars().collect();
@@ -84,7 +104,23 @@ pub fn to_new_latin(text: &str, tutuq: char) -> String {
                     "s".into()
                 }
             }
-            'ъ' => tutuq.to_string(),
+            'ъ' => {
+                // Undosh + ъ + е/ё/ю/я — ruscha ajratish belgisi (объект → obyekt, съезд → syezd); ў dan keyin
+                // tutuq yozilmaydi (мўъжиза → möjiza). маъюс, масъул, санъат — tutuq qoladi.
+                let next = chars.get(i + 1).and_then(|n| n.to_lowercase().next());
+                let after_consonant = prev.is_some_and(|p| p.is_alphabetic() && !is_cyr_vowel(p));
+                let separator = after_consonant && matches!(next, Some('е' | 'ё' | 'ю' | 'я'));
+                if separator || matches!(prev, Some('ў' | 'Ў')) {
+                    String::new()
+                } else {
+                    tutuq.to_string()
+                }
+            }
+            // павильон → pavilyon, бульон → bulyon
+            'ь' if matches!(chars.get(i + 1), Some('о' | 'О')) => "y".into(),
+            'я' | 'ю' if stem_vowel(&chars, i).is_some() => {
+                stem_vowel(&chars, i).unwrap_or_default().into()
+            }
             other => match single(other) {
                 Some(s) => s.into(),
                 None => {
@@ -162,6 +198,40 @@ mod tests {
         assert_eq!(to_new_latin("ЯНГИ", T), "YANGI");
         assert_eq!(to_new_latin("Янги", T), "Yangi");
         assert_eq!(to_new_latin("ШАҲАР", T), "ŞAHAR");
+    }
+
+    #[test]
+    fn separators_follow_latin_spelling() {
+        for (cyr, lat) in [
+            ("объект", "obyekt"),
+            ("ОБЪЕКТ", "OBYEKT"),
+            ("субъектив", "subyektiv"),
+            ("съезд", "syezd"),
+            ("адъютант", "adyutant"),
+            ("инъекция", "inyeksiya"),
+            ("мўъжиза", "möjiza"),
+            ("МЎЪТАБАР", "MÖTABAR"),
+            ("павильон", "pavilyon"),
+            ("БУЛЬОН", "BULYON"),
+            ("компьютер", "kompyuter"),
+            // tutuq haqiqiy tovush: qoladi
+            ("маъюс", "ma\u{02BC}yus"),
+            ("масъул", "mas\u{02BC}ul"),
+            ("санъат", "san\u{02BC}at"),
+            ("жумъа", "jum\u{02BC}a"),
+            ("феъл", "fe\u{02BC}l"),
+        ] {
+            assert_eq!(to_new_latin(cyr, T), lat, "{cyr}");
+        }
+    }
+
+    #[test]
+    fn stems_with_their_own_spelling() {
+        assert_eq!(to_new_latin("5-сентябрдаги", T), "5-sentabrdagi");
+        assert_eq!(to_new_latin("СЕНТЯБРЬ", T), "SENTABR");
+        assert_eq!(to_new_latin("Октябрь", T), "Oktabr");
+        assert_eq!(to_new_latin("бюджетдан", T), "budjetdan");
+        assert_eq!(to_new_latin("ноябрь, бюро", T), "noyabr, byuro");
     }
 
     #[test]

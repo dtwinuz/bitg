@@ -630,9 +630,38 @@ fn convert_impl(text: &str, opts: &Options, want_alts: bool) -> (String, Vec<Wor
     (out, report)
 }
 
-/// Yangi alifbodan eski lotinga.
+/// Yangi alifbodan yoki kirilldan eski lotinga.
+///
+/// Matnda kirill bo'lsa, yangi harfi yo'q lotin so'zlar o'zgarmaydi: ular allaqachon eski yozuvda (`shahar`).
+///
+/// ```
+/// use bitg_core::{OldStyle, to_old};
+/// assert_eq!(to_old("Özbekiston şaharlari", OldStyle::Ascii), "O'zbekiston shaharlari");
+/// assert_eq!(to_old("Ўзбекистон шаҳарлари", OldStyle::Ascii), "O'zbekiston shaharlari");
+/// ```
 pub fn to_old(text: &str, style: OldStyle) -> String {
-    reverse::to_old(text, style)
+    if !cyrillic::has_cyrillic(text) {
+        return reverse::to_old(text, style);
+    }
+    let text = normalize(text);
+    let mut rest = text.as_ref();
+    let mut out = String::with_capacity(rest.len());
+    let in_word = |c: char| c.is_alphabetic() || is_apostrophe(c);
+    while let Some(first) = rest.chars().next() {
+        let word = in_word(first);
+        let end = rest.find(|c| in_word(c) != word).unwrap_or(rest.len());
+        let (part, tail) = rest.split_at(end);
+        if cyrillic::has_cyrillic(part) {
+            let new = cyrillic::to_new_latin(part, chars::DEFAULT_TUTUQ);
+            out.push_str(&reverse::to_old(&new, style));
+        } else if part.chars().any(chars::is_new_letter) {
+            out.push_str(&reverse::to_old(part, style));
+        } else {
+            out.push_str(part);
+        }
+        rest = tail;
+    }
+    out
 }
 
 /// Lotin (yangi yoki eski yozuv) → o'zbek kirill. Inglizcha so'z, havola, email va kod lotinda qoladi.

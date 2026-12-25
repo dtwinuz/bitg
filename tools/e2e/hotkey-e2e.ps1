@@ -45,6 +45,7 @@ $CTRL = 0x1D; $SHIFT = 0x2A; $Y = 0x15; $U = 0x16
 
 # Kutilgan matnlar (fayl ASCII qolsin deb belgi kodlari bilan): s, c va o' ning yangi va eski shakllari.
 $sh = [string][char]0x015F; $ch = [string][char]0x00E7; $Oo = [string][char]0x00D6; $okina = [string][char]0x02BB
+$cyr = -join (0x0448, 0x0430, 0x04B3, 0x0430, 0x0440 | ForEach-Object { [char]$_ })
 
 # --- Sozlamalar: tray ilovasi settings.ini ni sekundiga bir marta tekshiradi ---
 $cfgDir = Join-Path $env:APPDATA 'bitg'
@@ -126,7 +127,12 @@ $steps = @(
     # 5) Teskari yo'nalish (hotkey_old_keys): yangi -> eski
     { Settings @{ hotkey_old_keys = 'ctrl+shift+u' } }, $w, $w, $w, $w, $w,
     { Prepare "${Oo}zbekiston" 0 10 }, { Press $U; Release }, $w, $w, $w,
-    { Check 'reverse hotkey' "O${okina}zbekiston" }, { CheckClipboard 'reverse' }
+    { Check 'reverse hotkey' "O${okina}zbekiston" }, { CheckClipboard 'reverse' },
+    # 6) Kirill: asosiy tugma -> yangi alifbo, teskari tugma -> eski lotin
+    { Prepare $cyr 0 5 }, { Press $Y; Release }, $w, $w, $w,
+    { Check 'cyrillic to new' "${sh}ahar" }, { CheckClipboard 'cyrillic to new' },
+    { Prepare $cyr 0 5 }, { Press $U; Release }, $w, $w, $w,
+    { Check 'cyrillic to old' 'shahar' }, { CheckClipboard 'cyrillic to old' }
 )
 
 $script:k = 0

@@ -32,7 +32,7 @@
 //!
 //! `select_space` — matn belgilab probel yoki Enter bosilsa, u o'chmaydi, o'rnida yangi alifboga o'giriladi.
 //! `hotkey` — tray ilovasining global tugmasi: belgilangan matnni yangi alifboga o'giradi (`hotkey_keys`).
-//! `hotkey_old_keys` — teskari yo'nalish (yangi → eski), bo'sh = o'chiq. IME bu kalitlarni ishlatmaydi.
+//! `hotkey_old_keys` — eski lotinga (yangi alifbo yoki kirilldan), bo'sh = o'chiq. IME bu kalitlarni ishlatmaydi.
 //!
 //! `update_check` — tray ilovasi kuniga bir marta `bitg.uz/update/stable.json` ni o'qiydi. `whats_new` —
 //! yangilangandan keyin «Yangiliklar» bir marta ochiladi; `last_seen` — ko'rilgan oxirgi versiya.
