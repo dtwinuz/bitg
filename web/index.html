@@ -40,7 +40,7 @@
       <span>bitg</span>
     </a>
     <nav class="bg-nav" aria-label="Bo‘limlar">
-      <a href="#qanday">Qanday ishlaydi</a>
+      <a href="#belgilab">Kirilldan lotinga</a>
       <a href="/yangi-alifbo/">Yangi alifbo</a>
       <a href="/konvertor/">Konvertor</a>
       <a href="/savollar/">Savollar</a>
@@ -67,7 +67,7 @@
       <div class="bg-hero__copy">
         <p class="bg-hero__kicker"><span class="bg-dot" aria-hidden="true"></span>Kompyuter uchun yangi alifbo klaviaturasi</p>
         <h1 id="bg-h1">Eskicha yozing.<br>Yangicha chiqadi.</h1>
-        <p class="bg-hero__sub" data-no-conv>So‘z tugashi bilan o‘ → ö, sh → ş. Qayta o‘rganish shart emas.</p>
+        <p class="bg-hero__sub" data-no-conv>So‘z tugashi bilan o‘zi almashadi.</p>
         <div class="bg-hero__cta">
           <a class="bg-btn bg-btn--pri" href="#yuklash" id="bg-cta" data-label-mac="Mac uchun yuklab olish" data-label-linux="Linux uchun yuklab olish" data-label-phone="Telefonda qanday yoziladi" data-label-other="Yuklab olish">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
@@ -102,7 +102,6 @@
     <div class="bg-wrap">
       <header class="bg-sechead">
         <h2 id="bg-h-letters">Ikki belgi — bitta harf</h2>
-        <p>Bosing — qanday birlashishini ko‘ring.</p>
       </header>
       <div class="bg-letters" data-no-conv>
         <button type="button" class="bg-letter" data-from="o‘" data-to="ö" aria-label="o va tutuq belgisi ö bo'ladi"></button>
@@ -114,11 +113,28 @@
     </div>
   </section>
 
-  <section class="bg-sec bg-sec--tint" id="dasturlar" aria-labelledby="bg-h-apps">
+  <section class="bg-sec bg-sec--tint" id="belgilab" aria-labelledby="bg-h-hk">
+    <div class="bg-wrap">
+      <header class="bg-sechead">
+        <h2 id="bg-h-hk">Kirill matnni belgilang, tugmani bosing</h2>
+      </header>
+      <div class="bg-hk" id="bg-hk">
+        <div class="bg-win bg-hk__win" data-no-conv>
+          <div class="bg-win__bar"><i></i><i></i><i></i><span>Hujjat.docx</span></div>
+          <p class="bg-hk__txt"><span id="bg-hk-txt" lang="uz-Cyrl">Шаҳарда чой ичамиз</span></p>
+        </div>
+        <div class="bg-hk__row">
+          <button type="button" class="bg-hk__b" data-hk="new" aria-pressed="false"><span class="bg-hk__keys" data-no-conv><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Y</kbd></span><b>Yangi lotin</b></button>
+          <button type="button" class="bg-hk__b" data-hk="old" aria-pressed="false"><span class="bg-hk__keys" data-no-conv><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></span><b>Eski lotin</b></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-sec" id="dasturlar" aria-labelledby="bg-h-apps">
     <div class="bg-wrap">
       <header class="bg-sechead">
         <h2 id="bg-h-apps">Qaysi dasturda yozsangiz ham</h2>
-        <p>bitg — Windows, Linux va Mac kiritish usuli. Alohida oyna yo‘q.</p>
       </header>
       <div class="bg-apps" data-no-conv>
         <div class="bg-apps__tabs" role="tablist" aria-label="Dastur turlari">
@@ -133,11 +149,10 @@
     </div>
   </section>
 
-  <section class="bg-sec" id="himoya" aria-labelledby="bg-h-guard">
+  <section class="bg-sec bg-sec--tint" id="himoya" aria-labelledby="bg-h-guard">
     <div class="bg-wrap bg-split">
       <header class="bg-sechead bg-sechead--side">
         <h2 id="bg-h-guard">Keraksiz joyga tegmaydi</h2>
-        <p>Har so‘z alohida tekshiriladi.</p>
         <ul class="bg-legend" data-no-conv>
           <li><span class="bg-chip bg-chip--c">ş</span><span data-conv>o‘girildi</span><b data-count="c">0</b></li>
           <li><span class="bg-chip bg-chip--e">EN</span><span data-conv>inglizcha</span><b data-count="e">0</b></li>
@@ -151,7 +166,7 @@
     </div>
   </section>
 
-  <section class="bg-sec bg-sec--tint" id="ortga" aria-labelledby="bg-h-undo">
+  <section class="bg-sec" id="ortga" aria-labelledby="bg-h-undo">
     <div class="bg-wrap bg-split bg-split--rev">
       <div class="bg-undo" id="bg-undo" data-no-conv>
         <div class="bg-win bg-win--note">
@@ -168,11 +183,11 @@
     </div>
   </section>
 
-  <section class="bg-sec" id="klaviatura" aria-labelledby="bg-h-kb">
+  <section class="bg-sec bg-sec--tint" id="klaviatura" aria-labelledby="bg-h-kb">
     <div class="bg-wrap">
       <header class="bg-sechead">
         <h2 id="bg-h-kb">Harfni bitta tugma bilan</h2>
-        <p>Tartibni tanlang va klaviaturangizda bosib ko‘ring.</p>
+        <p>Tartibni tanlang, bosib ko‘ring.</p>
       </header>
       <div class="bg-layout" data-no-conv>
         <div class="bg-layout__bar">
@@ -194,11 +209,11 @@
     </div>
   </section>
 
-  <section class="bg-sec bg-sec--tint" id="sinov" aria-labelledby="bg-h-try">
+  <section class="bg-sec" id="sinov" aria-labelledby="bg-h-try">
     <div class="bg-wrap">
       <header class="bg-sechead">
-        <h2 id="bg-h-try">O‘z matningiz bilan sinab ko‘ring</h2>
-        <p><svg class="bg-inl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/></svg>bitg yadrosi brauzeringizda ishlaydi — matn hech qayerga yuborilmaydi.</p>
+        <h2 id="bg-h-try">Sinab ko‘ring</h2>
+        <p><svg class="bg-inl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/></svg>Matn brauzerdan chiqmaydi.</p>
       </header>
       <div class="bg-try" id="bg-try" data-no-conv>
         <div class="bg-try__bar">
@@ -235,62 +250,59 @@
     </div>
   </section>
 
-  <section class="bg-sec bg-proof" id="raqamlar" aria-labelledby="bg-h-proof">
+  <section class="bg-sec bg-sec--tint bg-proof" id="raqamlar" aria-labelledby="bg-h-proof">
     <div class="bg-wrap">
       <header class="bg-sechead">
         <h2 id="bg-h-proof">Raqamlarda</h2>
-        <p>Hammasi ochiq: kod, o‘lchov to‘plami va har ishning dalili.</p>
       </header>
       <ul class="bg-proof__row">
-        <li><b data-no-conv>2,7 µs</b><span>bir so‘zni o‘girish — tugmalar orasidagi vaqtdan ≈37&#8239;000 marta qisqa</span></li>
-        <li><b data-no-conv>98,87 %</b><span>o‘zbekcha gaplar to‘g‘ri, inglizchaning 99,73 % i o‘zgarmaydi</span></li>
-        <li><b data-no-conv>1,1 MB</b><span>xotira; internet va tashqi bog‘liqlik yo‘q</span></li>
-        <li><b data-no-conv>{{ishlarTotal}}</b><span>ish 7 kunda: 6 reliz, Windows, Linux, macOS, sayt va do‘konlar</span></li>
+        <li><b data-no-conv>2,7 µs</b><span>bir so‘zni o‘girish</span></li>
+        <li><b data-no-conv>98,87 %</b><span>o‘zbekcha gaplar to‘g‘ri</span></li>
+        <li><b data-no-conv>1,1 MB</b><span>xotira</span></li>
+        <li><b data-no-conv>99,73 %</b><span>inglizcha gapga tegmaydi</span></li>
       </ul>
-      <p class="bg-proof__more"><a class="bg-btn bg-btn--sm" href="/qilingan-ishlar/">Qilingan ishlar: to‘liq ro‘yxat va jurnal →</a></p>
+      <p class="bg-proof__more"><a class="bg-btn bg-btn--sm" href="/sifat/">Qanday o‘lchangan →</a> <a class="bg-btn bg-btn--sm" href="/qilingan-ishlar/">Qilingan ishlar →</a></p>
     </div>
   </section>
 
   <section class="bg-sec" id="yuklash" aria-labelledby="bg-h-dl">
     <div class="bg-wrap">
       <header class="bg-sechead">
-        <h2 id="bg-h-dl">O‘rnating — bir daqiqa</h2>
-        <p><span>Keyin bitg’ni tanlang: <b>Win + Probel</b> (Windows), <b>Super + Probel</b> (Linux) yoki <b>Control + Probel</b> (Mac)</span></p>
+        <h2 id="bg-h-dl">Bir daqiqada o‘rnating</h2>
+        <p class="bg-pickkeys" data-no-conv><span><kbd>Win</kbd><kbd>Probel</kbd></span><span data-conv>bilan bitg’ni tanlaysiz</span></p>
       </header>
       <div class="bg-plat">
         <a class="bg-plat__card bg-plat__card--main" id="bg-dl" href="{{msiUrl}}" download data-dl="win" data-os="win" data-file="{{msiUrl}}" data-page="/yuklab-olish/">
           <span class="bg-plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.6"/><path d="M8.5 20h7M12 16.5V20"/></svg></span>
           <span class="bg-plat__name">Windows 10 / 11</span>
-          <span class="bg-plat__sub" id="bg-dl-sub">x64 · MSI o‘rnatuvchi · {{msiSizeUz}} MB</span>
+          <span class="bg-plat__sub" id="bg-dl-sub">{{msiSizeUz}} MB</span>
           <span class="bg-btn bg-btn--pri bg-plat__go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Yuklab olish</span>
-        </a>
-        <a class="bg-plat__card" href="https://github.com/dtwinuz/bitg#readme" data-os="cli">
-          <span class="bg-plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="1.6"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></svg></span>
-          <span class="bg-plat__name">Buyruq qatori</span>
-          <span class="bg-plat__sub">fayl va matnni o‘girish</span>
-          <span class="bg-btn bg-btn--sm bg-plat__go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>GitHub</span>
         </a>
         <a class="bg-plat__card" href="/yuklab-olish/#linux" data-os="linux" data-file="{{debUrl}}" data-page="/yuklab-olish/#linux">
           <span class="bg-plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-2.4 0-3.6 2-3.6 4.6 0 1.6-.4 2.8-1.6 4.4C5.4 14.4 4.5 16 5 18c.4 1.7 2.4 2.5 7 2.5s6.6-.8 7-2.5c.5-2-.4-3.6-1.8-5.5-1.2-1.6-1.6-2.8-1.6-4.4 0-2.6-1.2-4.6-3.6-4.6z"/><circle cx="10.4" cy="8.4" r=".7"/><circle cx="13.6" cy="8.4" r=".7"/></svg></span>
-          <span class="bg-plat__name">Linux · Ubuntu</span>
-          <span class="bg-plat__sub">Ubuntu, Debian · .deb · {{debSizeUz}}</span>
+          <span class="bg-plat__name">Ubuntu, Debian</span>
+          <span class="bg-plat__sub">{{debSizeUz}}</span>
           <span class="bg-btn bg-btn--sm bg-plat__go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Yuklab olish</span>
         </a>
         <a class="bg-plat__card" href="/yuklab-olish/#mac" data-os="mac" data-file="{{macUrl}}" data-page="/yuklab-olish/#mac">
           <span class="bg-plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="1.6"/><path d="M2 19.5h20"/></svg></span>
           <span class="bg-plat__name">Mac · sinov</span>
-          <span class="bg-plat__sub">Apple M va Intel · .pkg · {{macSizeUz}}</span>
+          <span class="bg-plat__sub">M va Intel · {{macSizeUz}}</span>
           <span class="bg-btn bg-btn--sm bg-plat__go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Yuklab olish</span>
         </a>
         <a class="bg-plat__card" href="/yangi-harflarni-yozish/#telefon" data-os="phone">
           <span class="bg-plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg></span>
           <span class="bg-plat__name">iPhone · Android</span>
-          <span class="bg-plat__sub">tavsiya: Tilmoch klaviaturasi</span>
+          <span class="bg-plat__sub">Tilmoch klaviaturasi</span>
           <span class="bg-btn bg-btn--sm bg-plat__go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Qanday yoqiladi</span>
         </a>
       </div>
-      <p class="bg-note-sm" id="bg-dl-note">O‘rnatuvchi hozircha imzosiz: SmartScreen oynasida «Batafsil» → «Baribir ishga tushirish». SHA-256, tizim talablari va ommaviy o‘rnatish: <a href="/yuklab-olish/">yuklab olish sahifasi</a>.</p>
-      <p class="bg-note-sm bg-note-ext"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>Dastur o‘rnatib bo‘lmaydimi? Brauzer kengaytmasi: <a href="https://chromewebstore.google.com/detail/fmjgmkfdoldedmbdahcfembamephbgpg" rel="noopener">Chrome Web Store</a> va <a href="https://microsoftedge.microsoft.com/addons/detail/gpmpfpbghbabliginmegioeglofeooee" rel="noopener">Edge Add-ons</a>. Barcha yo‘llar: <a href="/yangi-alifbo-kompyuter/">kompyuterda yangi alifboda yozish</a>.</p>
+      <div class="bg-more">
+        <a href="https://chromewebstore.google.com/detail/fmjgmkfdoldedmbdahcfembamephbgpg" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>Chrome</a>
+        <a href="https://microsoftedge.microsoft.com/addons/detail/gpmpfpbghbabliginmegioeglofeooee" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>Edge</a>
+        <a href="https://github.com/dtwinuz/bitg#readme" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Buyruq qatori</a>
+        <details class="bg-help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3zM12 10v4.5M12 17v.1"/></svg>Ochilmasa</summary><p id="bg-dl-note">O‘rnatuvchi hozircha imzosiz: SmartScreen oynasida «Batafsil» → «Baribir ishga tushirish». SHA-256, tizim talablari va ommaviy o‘rnatish: <a href="/yuklab-olish/">yuklab olish sahifasi</a>.</p></details>
+      </div>
       <template data-os-tpl="mac">Mac o‘rnatuvchisi hozircha Apple imzosiz: macOS ochmasa, «Tizim sozlamalari → Maxfiylik va xavfsizlik» da «Baribir ochish» ni bosing. Bitta fayl Apple M va Intel’da ishlaydi. Qadamlar va SHA-256: <a href="/yuklab-olish/#mac">yuklab olish sahifasi</a>.</template>
       <template data-os-tpl="linux">Ubuntu 22.04+ va Debian 12+ (IBus). Terminal orqali yangilanib turadigan <a href="/yuklab-olish/#apt">apt ombori</a> ham bor. KDE / Fcitx5 va SHA-256: <a href="/yuklab-olish/#linux">yuklab olish sahifasi</a>.</template>
       <template data-os-tpl="phone">Telefonda bitg o‘rnatilmaydi — <a href="/yangi-harflarni-yozish/#telefon">Tilmoch klaviaturasi</a> yoki <a href="/konvertor/">onlayn konvertor</a>. Kompyuterga o‘rnatmoqchimisiz? <button type="button" class="bg-linkbtn" data-share="https://bitg.uz/yuklab-olish/" data-done="Havola nusxalandi"><span>Havolani kompyuterga yuborish</span></button></template>

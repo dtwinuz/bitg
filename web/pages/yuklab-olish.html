@@ -2,109 +2,88 @@
 {
  "slug": "/yuklab-olish/",
  "lang": "uz",
+ "fold": null,
  "alt": "download",
  "title": "bitg yuklab olish — Windows, Linux va Mac uchun bepul · bitg",
  "description": "bitg’ni Windows (MSI), Linux (Ubuntu/Debian .deb) va Mac (.pkg) uchun yuklab oling: hajm, SHA-256 va o‘rnatish qadamlari. Bepul, ochiq kod, internetsiz.",
- "h1": "bitg’ni yuklab olish: Windows, Linux va Mac",
+ "h1": "bitg’ni yuklab oling",
  "crumb": "Yuklab olish",
  "card": "Windows MSI, Linux .deb va Mac .pkg, SHA-256, o‘rnatish va o‘chirish.",
- "lead": "Bitta fayl, bir daqiqa: o‘rnating, <kbd>Win</kbd> + <kbd>Probel</kbd> bilan bitg’ni tanlang va odatdagidek yozavering — so‘z tugashi bilan yangi alifboga o‘tadi.",
+ "lead": "Bepul. Internetsiz ishlaydi. Bir daqiqada o‘rnatiladi.",
  "updated": "2026-11-12",
  "schema": ["SoftwareApplication"],
  "dl": true,
  "links": ["/klaviatura/windows/", "/konvertor/", "/xavfsizmi/", "/maxfiylik/", "/savollar/"]
 }
 ---
-      <div data-os-slot></div>
-      <template data-os-tpl="hint-mac"><p class="dc-note dc-note--you"><b>Mac’dan kirdingiz.</b> Mac uchun o‘rnatuvchi (Apple M va Intel, bitta fayl): <a href="#mac">Mac bo‘limiga o‘tish ↓</a></p></template>
-      <template data-os-tpl="hint-linux"><p class="dc-note dc-note--you"><b>Linux’dan kirdingiz.</b> Ubuntu va Debian uchun <a href="#linux">.deb paket</a> yoki o‘zi yangilanib turadigan <a href="#apt">apt ombori ↓</a></p></template>
-      <template data-os-tpl="hint-phone"><p class="dc-note dc-note--you"><b>Telefondan kirdingiz.</b> bitg kompyuter uchun; telefonda <a href="/yangi-harflarni-yozish/#telefon">Tilmoch klaviaturasi</a> qulay. Kompyuterda ochish uchun: <button type="button" class="bg-linkbtn" data-share="https://bitg.uz/yuklab-olish/" data-done="Havola nusxalandi"><span>havolani yuborish</span></button></p></template>
-      <div class="dc-dl" id="yuklash">
-        <div class="dc-dl__top">
-          <div>
-            <div class="dc-dl__name">bitg {{version}} · Windows 10 / 11</div>
-            <p class="dc-dl__meta" data-no-conv>x64 · MSI · {{msiSizeUz}} MB · beta</p>
-          </div>
-          <a class="bg-btn bg-btn--pri" href="{{msiUrl}}" download data-dl="win">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-            Yuklab olish
-          </a>
-        </div>
-        <div class="dc-dl__sha">
-          <span>SHA-256 (faylni tekshirish uchun):</span>
-          <code id="dc-sha" data-no-conv>{{sha256}}</code>
-        </div>
+      <div class="dl-pick" role="tablist">
+        <a class="dl-os is-on" role="tab" aria-selected="true" aria-controls="windows" href="#windows" data-pick="win">[[i:win]]<span>Windows</span></a>
+        <a class="dl-os" role="tab" aria-selected="false" aria-controls="linux" href="#linux" data-pick="linux">[[i:linux]]<span>Linux</span></a>
+        <a class="dl-os" role="tab" aria-selected="false" aria-controls="mac" href="#mac" data-pick="mac">[[i:mac]]<span>Mac</span></a>
+        <a class="dl-os" role="tab" aria-selected="false" aria-controls="telefon" href="#telefon" data-pick="phone">[[i:phone]]<span>Telefon</span></a>
       </div>
-      <p class="dc-note"><b>Linux yoki Mac’dasizmi?</b> Ubuntu va Debian uchun <a href="#linux">.deb paket</a>, Mac uchun <a href="#mac">.pkg o‘rnatuvchi</a> pastda. Boshqa yo‘l: <a href="https://github.com/dtwinuz/bitg/releases">GitHub Releases</a> sahifasida ham shu fayllar va <code>.sha256</code> turadi. Manba kodi ochiq — o‘zingiz qurishingiz ham mumkin.</p>
-
-      <h2 id="buyruq">Terminalda bitta buyruq bilan</h2>
-      <p>Paket menejeri o‘rnatadi, keyingi versiyalarni ham o‘zi olib keladi va fayl SHA-256’ini o‘zi tekshiradi.</p>
-      {{pkgChannels}}
-      <h3 id="scoop">Scoop</h3>
-      <p><a href="https://scoop.sh">Scoop</a> ishlatsangiz, bucket’ni bir marta qo‘shing — keyin <code data-no-conv>scoop update bitg</code> yangi versiyani olib keladi. Scoop relizdagi shu MSI’ni yuklab, SHA-256’ini tekshiradi va o‘rnatadi, shuning uchun Windows bir marta administrator ruxsatini so‘raydi.</p>
+      <section class="dl-pane is-on" id="windows" data-pane="win" aria-label="Windows">
+        <div class="dl-card">
+          <span class="dc-ico dc-ico--big">[[i:win]]</span>
+          <div class="dl-card__t"><b>Windows 10 / 11</b><span data-no-conv>{{version}} · x64 · {{msiSizeUz}} MB</span></div>
+          <a class="bg-btn bg-btn--pri dl-card__go" href="{{msiUrl}}" download data-dl="win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Yuklab olish</a>
+        </div>
+        <ol class="dl-steps">
+          <li><span class="dl-steps__pic" aria-hidden="true"><span class="dl-file">MSI</span><i class="dl-ptr"></i></span><b>Oching</b><span>faylni ikki marta bosing</span></li>
+          <li><span class="dl-steps__pic" aria-hidden="true"><span class="dl-app"><i></i><i></i><i></i><em>ö</em></span></span><b>bitg ochiladi</b><span>klaviatura o‘zi qo‘shiladi</span></li>
+          <li><span class="dl-steps__pic" aria-hidden="true"><kbd>Win</kbd> <i class="dl-plus">+</i> <kbd>Probel</kbd></span><b>bitg’ni tanlang</b><span>endi eskicha yozing</span></li>
+        </ol>
+        <details class="dc-sec" id="ogohlantirish" data-ico="warn"><summary><h2>Windows ogohlantirsa</h2></summary><div class="dc-sec__body">
+          <div class="dl-warn" aria-hidden="true"><b>Windows kompyuteringizni himoya qildi</b><span class="dl-warn__a">Batafsil</span><i>→</i><span class="dl-warn__b">Baribir ishga tushirish</span></div>
+          <p>Beta o‘rnatuvchi hozircha raqamli imzosiz, shuning uchun SmartScreen ogohlantiradi. <a href="/xavfsizmi/">Soxta ilovani qanday ajratish</a>.</p>
+        </div></details>
+        <details class="dc-sec" id="buyruq" data-ico="terminal"><summary><h2>Bitta buyruq bilan</h2></summary><div class="dc-sec__body">
+          {{pkgWin}}
+          <h3 id="scoop">Scoop</h3>
+          <p><a href="https://scoop.sh">Scoop</a> ishlatsangiz, bucket’ni bir marta qo‘shing — keyin <code data-no-conv>scoop update bitg</code> yangi versiyani olib keladi. Scoop relizdagi shu MSI’ni yuklab, SHA-256’ini tekshiradi va o‘rnatadi, shuning uchun Windows bir marta administrator ruxsatini so‘raydi.</p>
       <pre><code data-no-conv>scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket
 scoop install dtwinuz/bitg</code></pre>
-
-      <h2>O‘rnatish: 3 qadam</h2>
-      <ol class="dc-steps">
-        <li><b>Faylni oching.</b> Yuklangan <code data-no-conv>{{msiName}}</code> ni ikki marta bosing. O‘rnatuvchi barcha foydalanuvchilar uchun ishlaydi.</li>
-        <li><b>bitg o‘zi ochiladi.</b> O‘rnatish oxirida bitg ishga tushadi va klaviaturani «O‘zbek (lotin)» tiliga o‘zi qo‘shadi.</li>
-        <li><b>Klaviaturani tanlang.</b> <kbd>Win</kbd> + <kbd>Probel</kbd> bosib, ro‘yxatdan «bitg» ni tanlang. Endi istalgan dasturda eskicha yozing — <span data-no-conv>«o‘zbek» → «özbek»</span>.</li>
-      </ol>
-      <p>Yangilash ham shu yo‘l bilan: yangi MSI’ni oching. Ochiq dasturlarni (Chrome, Telegram) yopish va kompyuterni qayta yuklash shart emas.</p>
-
-      <h2>«Windows kompyuteringizni himoya qildi» oynasi chiqsa</h2>
-      <div class="dc-answer"><p>Beta o‘rnatuvchi hozircha raqamli imzosiz, shuning uchun SmartScreen notanish nashriyotchi haqida ogohlantiradi. Oynada <b>«Batafsil»</b> → <b>«Baribir ishga tushirish»</b> ni bosing.</p></div>
-      <p>Fayl aynan biznikimi — tekshirish oson. PowerShell’da:</p>
-      <pre><code data-no-conv>Get-FileHash .\{{msiName}} -Algorithm SHA256</code></pre>
-      <p>Chiqqan qiymat yuqoridagi SHA-256 bilan bir xil bo‘lishi kerak. Bir belgi farq qilsa ham faylni ochmang va bizga <a href="https://t.me/bitguzbot?start=fikr">Telegram</a> orqali yozing.</p>
-      <p>bitg faqat bitg.uz va GitHub’dan tarqatiladi, telefon ilovasi yo‘q. Telegram’da yuborilgan «yangi alifbo klaviaturasi» fayllaridan ehtiyot bo‘ling — <a href="/xavfsizmi/">soxta ilovani qanday ajratish</a>.</p>
-
-      <h2>Tizim talablari</h2>
-      <div class="dc-table"><table>
-        <tr><th>Nima</th><th>Talab</th></tr>
-        <tr><td>Windows</td><td>Windows 10 yoki 11, 64-bit (x64)</td></tr>
-        <tr><td>Hajm</td><td><span data-no-conv>{{msiSizeUz}} MB</span> o‘rnatuvchi</td></tr>
-        <tr><td>Internet</td><td>Kerak emas: o‘girish kompyuterning o‘zida bo‘ladi</td></tr>
-        <tr><td>Administrator</td><td>O‘rnatish uchun kerak (dastur <code>C:\Program Files\bitg\</code> ga yoziladi)</td></tr>
-      </table></div>
-
-      <h2>Qaysi dasturlarda ishlaydi?</h2>
-      <p>bitg — Windows kiritish usuli (TSF). Word, Chrome va Edge, zamonaviy Windows ilovalarida to‘liq ishlaydi. Telegram Desktop kabi Qt dasturlarida zaxira yo‘l bilan ishlaydi. Terminallarda (Windows Terminal, PuTTY) standart holatda o‘chiq — u yerda buyruq va parol yoziladi; xohlasangiz sozlamalardan yoqasiz. Batafsil: <a href="/klaviatura/windows/">Windows klaviaturasi</a>.</p>
-
-      <h2>Kompaniyada ommaviy o‘rnatish</h2>
-      <p>GPO, Intune, SCCM yoki PDQ orqali jim o‘rnatish:</p>
+        </div></details>
+        <details class="dc-sec" data-ico="shield"><summary><h2>Faylni tekshirish</h2></summary><div class="dc-sec__body">
+          <div class="dc-dl__sha"><span>SHA-256</span><code data-no-conv>{{sha256}}</code></div>
+          <pre><code data-no-conv>Get-FileHash .\{{msiName}} -Algorithm SHA256</code></pre>
+          <p>Bir belgi farq qilsa ham faylni ochmang, <a href="https://t.me/bitguzbot?start=fikr">bizga yozing</a>. Hamma fayllar <a href="https://github.com/dtwinuz/bitg/releases">GitHub Releases</a> da ham bor.</p>
+        </div></details>
+        <details class="dc-sec" data-ico="win"><summary><h2>Qaysi dasturlarda ishlaydi</h2></summary><div class="dc-sec__body">
+          <ul class="dl-chips"><li>[[i:doc]]Word</li><li>[[i:globe]]Chrome, Edge</li><li>[[i:chat]]Telegram</li><li class="is-off">[[i:terminal]]Terminal: standart holatda o‘chiq</li></ul>
+          <p>Telegram Desktop kabi Qt dasturlarida zaxira yo‘l bilan ishlaydi. Terminalda sozlamalardan yoqasiz. <a href="/klaviatura/windows/">Batafsil</a>.</p>
+        </div></details>
+        <details class="dc-sec" data-ico="check"><summary><h2>Tizim talablari</h2></summary><div class="dc-sec__body">
+          <ul class="dl-chips"><li>[[i:win]]Windows 10 yoki 11, 64-bit</li><li>[[i:box]]{{msiSizeUz}} MB</li><li>[[i:globe]]Internet kerak emas</li><li>[[i:shield]]O‘rnatishda administrator</li></ul>
+        </div></details>
+        <details class="dc-sec" data-ico="people"><summary><h2>Kompaniyada ommaviy o‘rnatish</h2></summary><div class="dc-sec__body">
+          <p>GPO, Intune, SCCM yoki PDQ orqali jim o‘rnatish:</p>
       <pre><code data-no-conv>msiexec /i {{msiName}} /qn /l*v bitg-install.log
 msiexec /i {{msiName}} /qn AUTOSTART=0 ADDKEYBOARD=0
 msiexec /x {{msiName}} /qn</code></pre>
       <p><code>AUTOSTART=0</code> — tray ilovasi Windows bilan ishga tushmaydi, <code>ADDKEYBOARD=0</code> — klaviatura foydalanuvchining tillar ro‘yxatiga avtomatik qo‘shilmaydi. Qaytish kodlari standart: <code>0</code> muvaffaqiyat, <code>3010</code> qayta yuklash tavsiya etiladi, <code>1603</code> xato (sababi logda).</p>
-
-      <h2>O‘chirish</h2>
-      <p>Sozlamalar → Ilovalar → bitg → O‘chirish (yoki <code>msiexec /x</code>). Dastur ochiq oynalarda yuklangan bo‘lsa, o‘chirish bir daqiqagacha cho‘zilishi mumkin — qayta yuklash kerak emas. Shaxsiy sozlamalar (<code>%APPDATA%\bitg</code>) saqlanib qoladi.</p>
-
-      <h2 id="linux">Linux (Ubuntu, Debian)</h2>
-      <div class="dc-dl">
-        <div class="dc-dl__top">
-          <div>
-            <div class="dc-dl__name">bitg {{version}} · Linux (IBus)</div>
-            <p class="dc-dl__meta" data-no-conv>amd64 · .deb · {{debSizeUz}} · Ubuntu 22.04+, Debian 12+</p>
-          </div>
-          <a class="bg-btn bg-btn--pri" href="{{debUrl}}" download data-dl="linux">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-            Yuklab olish
-          </a>
+        </div></details>
+        <details class="dc-sec" data-ico="trash"><summary><h2>Yangilash va o‘chirish</h2></summary><div class="dc-sec__body">
+          <p>Yangilash: ilovada «Yangiliklar» sahifasi yoki yangi MSI. Ochiq dasturlarni yopish shart emas.</p>
+          <p>Sozlamalar → Ilovalar → bitg → O‘chirish (yoki <code>msiexec /x</code>). Dastur ochiq oynalarda yuklangan bo‘lsa, o‘chirish bir daqiqagacha cho‘zilishi mumkin — qayta yuklash kerak emas. Shaxsiy sozlamalar (<code>%APPDATA%\bitg</code>) saqlanib qoladi.</p>
+        </div></details>
+      </section>
+      <section class="dl-pane" id="linux" data-pane="linux" aria-label="Linux">
+        <div class="dl-card">
+          <span class="dc-ico dc-ico--big">[[i:linux]]</span>
+          <div class="dl-card__t"><b>Ubuntu, Debian</b><span data-no-conv>{{version}} · .deb · {{debSizeUz}} · Ubuntu 22.04+, Debian 12+</span></div>
+          <a class="bg-btn bg-btn--pri dl-card__go" href="{{debUrl}}" download data-dl="linux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Yuklab olish</a>
         </div>
-        <div class="dc-dl__sha">
-          <span>SHA-256:</span>
-          <code data-no-conv>{{debSha}}</code>
-        </div>
-      </div>
-      <p>Ubuntu va GNOME’da standart kiritish tizimi — IBus. Terminalda:</p>
-      <pre><code data-no-conv>sudo apt install ./{{debName}}
-ibus restart</code></pre>
-      <p>So‘ng <b>Sozlamalar → Klaviatura → Kiritish manbasi qo‘shish → O‘zbek → bitg</b> va <kbd>Super</kbd> + <kbd>Probel</kbd> bilan tanlang. Matnni bermaydigan dasturlarda so‘z yozilayotganda tagi chizilgan ko‘rinadi va probel bosilganda yangi alifboda yoziladi. Parol maydonlari va terminallarda bitg o‘chiq turadi.</p>
-      <h3 id="apt">apt ombori: o‘zi yangilanib turadi</h3>
-      <p>Bir marta ulang — keyingi versiyalar <code data-no-conv>sudo apt upgrade</code> bilan keladi. Paketlar bizning kalitimiz bilan imzolangan; apt imzosi mos kelmagan faylni o‘rnatmaydi.</p>
+        <ol class="dl-steps">
+          <li><span class="dl-steps__pic" aria-hidden="true"><span class="dl-file">DEB</span><i class="dl-ptr"></i></span><b>O‘rnating</b><span><code data-no-conv>sudo apt install ./{{debName}}</code></span></li>
+          <li><span class="dl-steps__pic" aria-hidden="true"><kbd>ibus restart</kbd></span><b>IBus’ni yangilang</b><span>terminalda bir marta</span></li>
+          <li><span class="dl-steps__pic" aria-hidden="true"><kbd>Super</kbd> <i class="dl-plus">+</i> <kbd>Probel</kbd></span><b>bitg’ni tanlang</b><span>endi eskicha yozing</span></li>
+        </ol>
+        <details class="dc-sec" data-ico="terminal"><summary><h2>Bitta buyruq bilan</h2></summary><div class="dc-sec__body">
+          {{pkgLinux}}
+        </div></details>
+        <details class="dc-sec" id="apt" data-ico="down"><summary><h2>apt: o‘zi yangilanib turadi</h2></summary><div class="dc-sec__body">
+          <p>Bir marta ulang — keyingi versiyalar <code data-no-conv>sudo apt upgrade</code> bilan keladi. Paketlar bizning kalitimiz bilan imzolangan; apt imzosi mos kelmagan faylni o‘rnatmaydi.</p>
       <pre><code data-no-conv>sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://bitg.uz/apt/bitg.gpg | sudo tee /etc/apt/keyrings/bitg.gpg >/dev/null
 echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bitg.gpg] https://bitg.uz/apt stable main" \
@@ -112,50 +91,68 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bitg.gpg] https://bitg.uz/apt 
 sudo apt update && sudo apt install bitg
 ibus restart</code></pre>
       <p>Fcitx5 uchun oxirgi qatorda <code data-no-conv>sudo apt install fcitx5-bitg</code>. Kalit izi (fingerprint): <code data-no-conv>{{aptFingerprint}}</code>. Omborni olib tashlash: <code data-no-conv>sudo rm /etc/apt/sources.list.d/bitg.list /etc/apt/keyrings/bitg.gpg</code>.</p>
-      <p><b>Fcitx5</b> (KDE va boshqalar) ishlatsangiz: <a href="{{fcitxUrl}}" download data-dl="fcitx" data-no-conv>{{fcitxName}}</a> ({{fcitxSizeUz}}) ni o‘rnatib, <code data-no-conv>fcitx5-configtool</code> da «bitg» ni qo‘shing. Bu qo‘shimcha hozircha sinov bosqichida — muammo bo‘lsa <a href="https://t.me/bitguzbot?start=fikr">Telegram</a>’da yozing.</p>
-      <p>O‘chirish: <code data-no-conv>sudo apt remove bitg</code>. Sozlamalar <code data-no-conv>~/.config/bitg</code> da saqlanib qoladi.</p>
-      {{pacmanSection}}
-
-      <h2 id="mac">Mac (sinov)</h2>
-      <div class="dc-dl">
-        <div class="dc-dl__top">
-          <div>
-            <div class="dc-dl__name">bitg {{version}} · macOS</div>
-            <p class="dc-dl__meta" data-no-conv>Apple M va Intel · .pkg · {{macSizeUz}} · macOS 11+ · sinov</p>
-          </div>
-          <a class="bg-btn bg-btn--pri" href="{{macUrl}}" download data-dl="mac">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
-            Yuklab olish
-          </a>
+        </div></details>
+        {{pacmanSection}}
+        <details class="dc-sec" data-ico="key"><summary><h2>KDE va Fcitx5</h2></summary><div class="dc-sec__body">
+          <p><b>Fcitx5</b> (KDE va boshqalar) ishlatsangiz: <a href="{{fcitxUrl}}" download data-dl="fcitx" data-no-conv>{{fcitxName}}</a> ({{fcitxSizeUz}}) ni o‘rnatib, <code data-no-conv>fcitx5-configtool</code> da «bitg» ni qo‘shing. Bu qo‘shimcha hozircha sinov bosqichida — muammo bo‘lsa <a href="https://t.me/bitguzbot?start=fikr">Telegram</a>’da yozing.</p>
+        </div></details>
+        <details class="dc-sec" data-ico="help"><summary><h2>Klaviatura ro‘yxatda ko‘rinmasa</h2></summary><div class="dc-sec__body">
+          <p>So‘ng <b>Sozlamalar → Klaviatura → Kiritish manbasi qo‘shish → O‘zbek → bitg</b> va <kbd>Super</kbd> + <kbd>Probel</kbd> bilan tanlang. Matnni bermaydigan dasturlarda so‘z yozilayotganda tagi chizilgan ko‘rinadi va probel bosilganda yangi alifboda yoziladi. Parol maydonlari va terminallarda bitg o‘chiq turadi.</p>
+        </div></details>
+        <details class="dc-sec" data-ico="shield"><summary><h2>Faylni tekshirish va o‘chirish</h2></summary><div class="dc-sec__body">
+          <div class="dc-dl__sha"><span>SHA-256</span><code data-no-conv>{{debSha}}</code></div>
+          <p>O‘chirish: <code data-no-conv>sudo apt remove bitg</code>. Sozlamalar <code data-no-conv>~/.config/bitg</code> da saqlanib qoladi.</p>
+        </div></details>
+      </section>
+      <section class="dl-pane" id="mac" data-pane="mac" aria-label="Mac">
+        <div class="dl-card">
+          <span class="dc-ico dc-ico--big">[[i:mac]]</span>
+          <div class="dl-card__t"><b>Mac · sinov</b><span data-no-conv>{{macName}} · M va Intel · {{macSizeUz}} · macOS 11+</span></div>
+          <a class="bg-btn bg-btn--pri dl-card__go" href="{{macUrl}}" download data-dl="mac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Yuklab olish</a>
         </div>
-        <div class="dc-dl__sha">
-          <span>SHA-256:</span>
-          <code data-no-conv>{{macSha}}</code>
-        </div>
-      </div>
-      <p>Bitta fayl hamma Mac’lar uchun: yangi (Apple M1, M2, M3, M4) va eski (Intel) protsessorlarda ishlaydi — qaysi Mac ekanini bilish shart emas.</p>
-      <p><b>Eng oson yo‘l — Terminal.</b> Terminal’ni oching (Launchpad → «Terminal») va shu qatorni qo‘ying. U faylni yuklaydi, SHA-256 ni tekshiradi va Mac parolingizni so‘rab o‘rnatadi — ogohlantirish oynasisiz.</p>
-      <pre><code data-no-conv>curl -fsSL https://bitg.uz/mac.sh | sh</code></pre>
-      <p class="dc-note"><b>Nega Terminal?</b> O‘rnatuvchi hozircha Apple imzosiz (Apple imzosi pullik dastur). Brauzerdan yuklangan imzosiz faylni macOS «tekshirib bo‘lmadi» deb to‘xtatadi. Terminal (curl) yuklagan faylga bu belgi qo‘yilmaydi, shuning uchun o‘rnatish to‘g‘ridan-to‘g‘ri ishlaydi. Fayl xavfsizligi SHA-256 bilan tekshiriladi.</p>
-      <p>Yoki faylni o‘zingiz yuklab, qo‘lda:</p>
-      <ol class="dc-steps">
+        <div class="dl-best"><b>[[i:terminal]]Eng oson yo‘l: Terminal</b>
+        <pre><code data-no-conv>curl -fsSL https://bitg.uz/mac.sh | sh</code></pre></div>
+        <ol class="dl-steps">
+          <li><span class="dl-steps__pic" aria-hidden="true"><span class="dl-app dl-app--term"><i></i><i></i><i></i><em>&gt;_</em></span></span><b>Terminal’ni oching</b><span>yuqoridagi qatorni qo‘ying</span></li>
+          <li><span class="dl-steps__pic" aria-hidden="true"><kbd>••••</kbd></span><b>Parolni kiriting</b><span>Mac paroli, o‘rnatish uchun</span></li>
+          <li><span class="dl-steps__pic" aria-hidden="true"><kbd>Control</kbd> <i class="dl-plus">+</i> <kbd>Probel</kbd></span><b>bitg’ni tanlang</b><span>endi eskicha yozing</span></li>
+        </ol>
+        <details class="dc-sec" data-ico="down"><summary><h2>Faylni qo‘lda o‘rnatish</h2></summary><div class="dc-sec__body">
+          <ol class="dc-steps">
         <li><b>Faylni oching.</b> macOS «tekshirib bo‘lmadi» deb ochmaydi: «Tizim sozlamalari → Maxfiylik va xavfsizlik» ga o‘ting, pastda «Baribir ochish» ni bosing va parolni kiriting.</li>
         <li><b>O‘rnating.</b> bitg <code data-no-conv>/Library/Input Methods</code> ga yoziladi va kiritish manbalariga o‘zi qo‘shiladi. Menyu satridagi ro‘yxatda ko‘rinmasa, tizimdan chiqib qayta kiring.</li>
         <li><b>Tanlang.</b> <kbd>Control</kbd> + <kbd>Probel</kbd> (yoki 🌐 tugmasi) bilan «bitg» ni tanlang va eskicha yozing. Ro‘yxatda bo‘lmasa: Tizim sozlamalari → Klaviatura → Kiritish manbalari → Tahrirlash → «+», qidiruvga «bitg» yozing.</li>
       </ol>
-      <p id="brew"><a href="https://brew.sh">Homebrew</a> bilan bitta buyruq: o‘rnatadi, keyin <code data-no-conv>brew upgrade</code> bilan yangilanadi.</p>
-      <pre><code data-no-conv>brew install --cask dtwinuz/tap/bitg</code></pre>
-      <p>Yuklab olingan faylni Terminal’da tekshirib o‘rnatish (ogohlantirish oynasisiz):</p>
-      <pre><code data-no-conv>shasum -a 256 ~/Downloads/{{macName}}
+        </div></details>
+        <details class="dc-sec" data-ico="help"><summary><h2>Nega Terminal?</h2></summary><div class="dc-sec__body">
+          <p class="dc-note"><b>Nega Terminal?</b> O‘rnatuvchi hozircha Apple imzosiz (Apple imzosi pullik dastur). Brauzerdan yuklangan imzosiz faylni macOS «tekshirib bo‘lmadi» deb to‘xtatadi. Terminal (curl) yuklagan faylga bu belgi qo‘yilmaydi, shuning uchun o‘rnatish to‘g‘ridan-to‘g‘ri ishlaydi. Fayl xavfsizligi SHA-256 bilan tekshiriladi.</p>
+        </div></details>
+        <details class="dc-sec" id="brew" data-ico="terminal"><summary><h2>Homebrew</h2></summary><div class="dc-sec__body">
+          {{pkgMac}}
+        </div></details>
+        <details class="dc-sec" data-ico="shield"><summary><h2>Faylni tekshirish</h2></summary><div class="dc-sec__body">
+          <div class="dc-dl__sha"><span>SHA-256</span><code data-no-conv>{{macSha}}</code></div>
+          <pre><code data-no-conv>shasum -a 256 ~/Downloads/{{macName}}
 sudo installer -pkg ~/Downloads/{{macName}} -target /</code></pre>
-      <p>Mac versiyasi yangi va hali ko‘p dasturlarda sinalmagan. Biror dasturda harf ikki marta yozilsa, yo‘qolsa yoki so‘z o‘girilmasa — dastur nomi bilan <a href="https://t.me/bitguzbot?start=fikr">Telegram</a>’da yozing. Terminal, iTerm, Warp va boshqa terminallarda bitg o‘chiq turadi. bitg tanlanganda menyu satridagi kiritish menyusida: bitg’ni yoqish/o‘chirish, uni bitta dasturda o‘chirish, istisno so‘zlar ro‘yxati. O‘chirish: <code data-no-conv>sudo rm -rf "/Library/Input Methods/bitg.app"</code>, so‘ng qayta kiring; sozlamalar <code data-no-conv>~/Library/Application Support/bitg</code> da qoladi.</p>
-
-      <h2>Boshqa qurilmalar</h2>
-      <div class="dc-table"><table>
-        <tr><th>Qurilma</th><th>Holat</th></tr>
-        <tr><td>Windows 10 / 11</td><td class="dc-yes">Hozir</td></tr>
-        <tr><td>Linux (IBus; Fcitx5 — sinov)</td><td class="dc-yes">Hozir — <a href="#linux">.deb</a></td></tr>
-        <tr><td>Buyruq qatori (fayl va matnni o‘girish)</td><td class="dc-yes">Hozir — <a href="https://github.com/dtwinuz/bitg#readme">GitHub</a></td></tr>
-        <tr><td>iPhone, Android</td><td class="dc-yes">Tavsiya — <a href="/yangi-harflarni-yozish/#telefon">Tilmoch klaviaturasi</a></td></tr>
-        <tr><td>Mac (macOS 11+, Apple M va Intel)</td><td class="dc-yes">Sinov — <a href="#mac">.pkg</a></td></tr>
-      </table></div>
+        </div></details>
+        <details class="dc-sec" data-ico="info"><summary><h2>Sinov holati va o‘chirish</h2></summary><div class="dc-sec__body">
+          <p>Mac versiyasi yangi va hali ko‘p dasturlarda sinalmagan. Biror dasturda harf ikki marta yozilsa, yo‘qolsa yoki so‘z o‘girilmasa — dastur nomi bilan <a href="https://t.me/bitguzbot?start=fikr">Telegram</a>’da yozing. Terminal, iTerm, Warp va boshqa terminallarda bitg o‘chiq turadi. bitg tanlanganda menyu satridagi kiritish menyusida: bitg’ni yoqish/o‘chirish, uni bitta dasturda o‘chirish, istisno so‘zlar ro‘yxati. O‘chirish: <code data-no-conv>sudo rm -rf "/Library/Input Methods/bitg.app"</code>, so‘ng qayta kiring; sozlamalar <code data-no-conv>~/Library/Application Support/bitg</code> da qoladi.</p>
+        </div></details>
+      </section>
+      <section class="dl-pane" id="telefon" data-pane="phone" aria-label="Telefon">
+        <div class="dl-card">
+          <span class="dc-ico dc-ico--big">[[i:phone]]</span>
+          <div class="dl-card__t"><b>Tilmoch klaviaturasi</b><span>bitg kompyuter uchun, telefonda shuni tavsiya qilamiz</span></div>
+          <a class="bg-btn bg-btn--pri dl-card__go" href="/yangi-harflarni-yozish/#telefon">Qanday yoqiladi</a>
+        </div>
+        <div class="dl-links">
+          <a href="/konvertor/">[[i:swap]]Onlayn konvertor</a>
+          <a href="https://t.me/bitguzbot" rel="noopener">[[i:chat]]Telegram bot</a>
+          <button type="button" data-share="https://bitg.uz/yuklab-olish/" data-done="Havola nusxalandi">[[i:mac]]<span>Kompyuterga yuborish</span></button>
+        </div>
+      </section>
+      <div class="dl-links dl-links--more">
+        <a href="https://chromewebstore.google.com/detail/fmjgmkfdoldedmbdahcfembamephbgpg" rel="noopener">[[i:globe]]Chrome kengaytmasi</a>
+        <a href="https://microsoftedge.microsoft.com/addons/detail/gpmpfpbghbabliginmegioeglofeooee" rel="noopener">[[i:globe]]Edge kengaytmasi</a>
+        <a href="https://github.com/dtwinuz/bitg#readme" rel="noopener">[[i:code]]Buyruq qatori</a>
+      </div>

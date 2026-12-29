@@ -40,7 +40,7 @@ CONFIG = {
 # tugmasi o'rniga holat yoziladi (ishlamaydigan buyruqni foydalanuvchiga bermaymiz). Qabul qilingach True qiling.
 CHANNELS = [
     {"os": "Windows", "tool": "winget", "cmd": "winget install bitg", "live": False,
-     "soon": "tekshiruvda", "url": "https://github.com/microsoft/winget-pkgs/pull/478645"},
+     "soon": "0.7 tekshiruvda", "url": "https://github.com/microsoft/winget-pkgs/pull/520696"},
     {"os": "Windows", "tool": "Chocolatey", "cmd": "choco install bitg", "live": False,
      "soon": "tez orada", "url": "https://github.com/dtwinuz/bitg/tree/main/packaging/chocolatey"},
     {"os": "Windows", "tool": "Scoop", "cmd": "scoop install dtwinuz/bitg", "live": True,
@@ -149,6 +149,124 @@ ICON_GH = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 19c-4 1.2-
 ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
 
+# ---------- ikonkalar (24x24, chiziqli) va yopiladigan bo'limlar ----------
+ICONS = {
+    "win": '<rect x="3" y="4.5" width="18" height="12" rx="1.6"/><path d="M8.5 20h7M12 16.5V20"/>',
+    "linux": '<path d="M12 3.5c-2.4 0-3.6 2-3.6 4.6 0 1.6-.4 2.8-1.6 4.4C5.4 14.4 4.5 16 5 18c.4 1.7 2.4 2.5 7 2.5s6.6-.8 7-2.5c.5-2-.4-3.6-1.8-5.5-1.2-1.6-1.6-2.8-1.6-4.4 0-2.6-1.2-4.6-3.6-4.6z"/><circle cx="10.4" cy="8.4" r=".7"/><circle cx="13.6" cy="8.4" r=".7"/>',
+    "mac": '<rect x="4" y="4.5" width="16" height="11" rx="1.6"/><path d="M2 19h20"/>',
+    "phone": '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/>',
+    "terminal": '<rect x="3" y="4.5" width="18" height="15" rx="1.6"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/>',
+    "shield": '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/>',
+    "lock": '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    "help": '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.1.8-1.1 1.7M12 16.6v.1"/>',
+    "globe": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',
+    "key": '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M8 14h8"/>',
+    "swap": '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+    "date": '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    "law": '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/>',
+    "id": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 5.4-1.5 6 0M14.5 10H18M14.5 14H18"/>',
+    "school": '<path d="M12 5l9.5 4.5L12 14 2.5 9.5zM6.5 11.5V16c1.6 2 9.4 2 11 0v-4.5"/>',
+    "chat": '<path d="M4 5h16v11H9l-5 4z"/>',
+    "code": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+    "chart": '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+    "table": '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
+    "doc": '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+    "people": '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-5 10.4-5 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.4c1.8.7 2.8 2.2 3 4.6"/>',
+    "heart": '<path d="M12 20S4 15 4 9.300A4.2 4.2 0 0 1 12 7.500a4.2 4.2 0 0 1 8 1.800C20 15 12 20 12 20z"/>',
+    "check": '<path d="M4 12.5l5 5L20 6.5"/>',
+    "warn": '<path d="M12 4l9 15.500H3zM12 10v4.500M12 17v.1"/>',
+    "undo": '<path d="M9 7L4 12l5 5M4.5 12H15a5 5 0 0 1 0 10"/>',
+    "letters": '<path d="M3 18L7.5 6 12 18M4.6 14h5.8"/><circle cx="17" cy="15" r="3"/><path d="M15.7 9h.1M18.3 9h.1"/>',
+    "spark": '<path d="M12 3.500l1.9 5.6 5.6 1.9-5.6 1.900L12 18.500l-1.9-5.600L4.5 11l5.6-1.900z"/>',
+    "box": '<path d="M12 3.500l8 4.200v8.600l-8 4.2-8-4.200V7.700zM4 7.700l8 4.3 8-4.300M12 12v8.5"/>',
+    "trash": '<path d="M4.5 7h15M9.5 7V4.500h5V7M6.5 7l1 13h9l1-13"/>',
+    "down": '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',
+    "info": '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
+}
+# sarlavha -> ikonka: birinchi mos kelgani (uz, ru, en); topilmasa — "info"
+ICON_RULES = [(re.compile(p, re.I), i) for p, i in [
+    (r"^(tezlik|natija|speed)", "chart"),
+    (r"imzo|himoya qildi|soxta|xavfsiz|haqiqiy|verify|signing|protected|security|ruxsatlar|shield", "shield"),
+    (r"maxfiy|saqla|yubor|ketadi|privacy|stored|uploaded|anywhere|сохраня|parol|litsenz|licen[sc]e", "lock"),
+    (r"o‘chirish|uninstall", "trash"),
+    (r"buyruq|compose|terminal|arch|command", "terminal"),
+    (r"pasport|hujjat|pul|паспорт|деньг|passport", "id"),
+    (r"maktab|o‘qitil|школ|school", "school"),
+    (r"telefon|iphone|android|samsung|gboard|bosib turish|tilmoch|phone", "phone"),
+    (r"brauzer|kengaytma|browser|extension|sayt|website|le chat|gemini|google", "globe"),
+    (r"telegram|chatgpt|claude|mcp|bog‘lan|savol bo‘lsa|muammo|contact|xabar|xato topdingiz|feedback", "chat"),
+    (r"windows", "win"), (r"linux|ubuntu|fcitx|ibus", "linux"), (r"mac", "mac"),
+    (r"qachon|sana|2031|1995|birinchi o‘zgarish|kuchga|дат|когда|when|hozirdan", "date"),
+    (r"qonun|modda|hukumat|закон|кабинет|terms|shart|kafolat|warranty|acceptable|foydalanish", "law"),
+    (r"klaviatura|tartib|tugma|raskladk|расклад|раскладк|keyman|layout|печатать|yozish|yozaman|yoziladi", "key"),
+    (r"o‘gir|konvert|kirill|qaytar|конверт|перев|convert|apostrofsiz|apostrophe|апостроф|nima qiladi|what it", "swap"),
+    (r"harf|ng |alifbo|unicode|sh har|apostrof va|tutuq|алфавит|букв|тутук|alphabet", "letters"),
+    (r"jadval|taqqos|qiyos|farq|saralash|tur —|table|compare", "table"),
+    (r"natija|o‘lchov|aniqlik|tezlik|to‘plam|usul|accuracy|sifat", "chart"),
+    (r"dastur|developer|разработ|ochiq kod|kod|code|vosita|platforms", "code"),
+    (r"kim |jamoa|homiy|tashkilot|kompaniya|organi[sz]ation", "people"),
+    (r"yordam|qo‘llab|moliya", "heart"),
+    (r"o‘rnat|yukla|install|download|установ|открыть|открыт|open", "down"),
+    (r"word|excel|misol|example|log fayl|manba|matn", "doc"),
+    (r"qisqa javob|short|qaysi|что выбрать|quick|tanlash", "spark"),
+    (r"\?|savol", "help"),
+]]
+PAGE_ICON = {"/ai/": "spark", "/en/ai/": "spark", "/haqida/": "heart", "/homiylar/": "heart", "/fikr/": "chat",
+             "/sifat/": "chart", "/qiyoslash/": "table", "/standart/": "code", "/savollar/": "help",
+             "/xavfsizmi/": "shield", "/kod-imzosi/": "shield", "/maxfiylik/": "lock", "/en/privacy/": "lock",
+             "/shartlar/": "law", "/en/terms/": "law", "/konvertor/": "swap", "/en/converter/": "swap",
+             "/ru/konverter/": "swap", "/yuklab-olish/": "down", "/en/download/": "down", "/klaviatura/": "key",
+             "/ru/raskladka/": "key", "/klaviatura/windows/": "win", "/klaviatura/mac/": "mac",
+             "/klaviatura/linux/": "linux", "/klaviatura/android/": "phone", "/klaviatura/iphone/": "phone",
+             "/yangi-alifbo/": "letters", "/ru/novyy-uzbekskiy-alfavit/": "letters",
+             "/eski-va-yangi-alifbo-farqi/": "table", "/kirilldan-yangi-alifboga/": "swap",
+             "/yangi-alifbo-qachon/": "date", "/yangi-alifbo-qonuni/": "law", "/ru/zakon/": "law",
+             "/yangi-alifbo-kompyuter/": "win", "/yangi-harflarni-yozish/": "key", "/": "letters", "/ru/": "letters",
+             "/en/": "letters", "/qilingan-ishlar/": "check"}
+
+
+def icon(name):
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
+
+
+def icon_for(title):
+    t = strip_tags(title)
+    return next((i for rx, i in ICON_RULES if rx.search(t)), "info")
+
+
+def fold_sections(body, mode):
+    """Maqola bo'limlari -> <details>: sahifa ochilganda sarlavhalar ro'yxati, matn bosilganda. Matn HTML'da qoladi
+    (qidiruv tizimi va Ctrl+F uchun). mode "h2" — <h2> bo'limlari (birinchisi ochiq), "h3" — savollar (<h3>)."""
+    tag = mode
+    parts = re.split(rf"(?m)^(?=      <(?:h2|{tag})\b|      <div class=\"dc-cta\")", body)
+    res, first = [], True
+    for p in parts:
+        m = re.match(rf"      <{tag}([^>]*)>(.*?)</{tag}>\n?(.*)\Z", p, re.S)
+        if not m:
+            res.append(p)
+            continue
+        attrs, title, rest = m[1], m[2], m[3]
+        sid = re.search(r'\sid="([^"]+)"', attrs)
+        attrs = re.sub(r'\sid="[^"]+"', "", attrs)
+        res.append(f'      <details class="dc-sec"{f" id={chr(34)}{sid[1]}{chr(34)}" if sid else ""}{" open" if first and tag == "h2" else ""}>'
+                   f'<summary><{tag}{attrs}>{title}</{tag}></summary>\n      <div class="dc-sec__body">\n{rest.rstrip()}\n      </div></details>\n')
+        first = False
+    return "".join(res)
+
+
+def decorate(body):
+    """<details class="dc-sec"> sarlavhasiga ikonka va strelka; data-ico="nom" — aniq ikonka; [[i:nom]] — ikonka."""
+    def rep(m):
+        head, title = m[1], m[2]
+        d = re.search(r'\sdata-ico="([a-z]+)"', head)
+        name = d[1] if d else icon_for(title)
+        head = re.sub(r'\sdata-ico="[a-z]+"', "", head)
+        return (f'{head}<summary><span class="dc-ico">{icon(name)}</span>{title}'
+                '<svg class="dc-sec__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></summary>')
+    body = re.sub(r'(<details class="dc-sec"[^>]*>)<summary>(.*?)</summary>', rep, body, flags=re.S)
+    return re.sub(r"\[\[i:([a-z]+)\]\]", lambda m: icon(m[1]), body)
+
+
 def read_page(path):
     raw = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     m = re.match(r"---json\n(.*?)\n---\n(.*)\Z", raw, re.S)
@@ -193,7 +311,8 @@ def strip_tags(s):
 def faq_items(body):
     """<h2 data-faq>Savol</h2> dan keyingi birinchi <p> — javob."""
     return [(strip_tags(m.group(1)), strip_tags(m.group(2)))
-            for m in re.finditer(r"<h[23][^>]*\bdata-faq\b[^>]*>(.*?)</h[23]>\s*<p[^>]*>(.*?)</p>", body, re.S)]
+            for m in re.finditer(r"<h[23][^>]*\bdata-faq\b[^>]*>(.*?)</h[23]>\s*"
+                                 r"(?:</summary>\s*<div class=\"dc-sec__body\">\s*)?<p[^>]*>(.*?)</p>", body, re.S)]
 
 
 def og_path(slug):
@@ -308,6 +427,11 @@ def render(meta, ctx, by_slug, alt_groups):
                  for i, (s, n) in enumerate(crumbs)]
         crumbs_html = f'<nav class="dc-crumbs" aria-label="{ui["crumbs"]}"><ol>{"".join(items)}</ol></nav>'
 
+    if meta.get("fold", "h2") and not meta.get("full"):
+        body = fold_sections(body, meta.get("fold", "h2"))
+    body = decorate(body)
+    ico_html = (f'<span class="dc-ico dc-ico--page">{icon(PAGE_ICON[slug])}</span>' if slug in PAGE_ICON else "")
+
     lead_html = f'<p class="dc-lead">{subst(meta["lead"], ctx)}</p>' if meta.get("lead") else ""
 
     src_html = ""
@@ -324,8 +448,8 @@ def render(meta, ctx, by_slug, alt_groups):
     rel_html = ""
     if rel:
         cards = "".join(
-            f'<a class="dc-rel__card" href="{s}"><b>{esc(strip_tags(subst(by_slug[s]["h1"], ctx)))}</b>'
-            f'<span>{esc(subst(by_slug[s].get("card", by_slug[s]["description"]), ctx))}</span></a>' for s in rel)
+            f'<a class="dc-rel__card" href="{s}"><span class="dc-ico">{icon(PAGE_ICON.get(s, "doc"))}</span>'
+            f'<b>{esc(strip_tags(subst(by_slug[s].get("crumb") or by_slug[s]["h1"], ctx)))}</b></a>' for s in rel)
         rel_html = (f'<section class="dc-rel" aria-labelledby="dc-rel-h"><h2 id="dc-rel-h">{ui["related"]}</h2>'
                     f'<div class="dc-rel__grid">{cards}</div></section>')
 
@@ -437,7 +561,7 @@ def render(meta, ctx, by_slug, alt_groups):
   <div class="bg-wrap">
     <article class="{article_cls}">
       {crumbs_html}
-      <h1>{h1}</h1>
+      <div class="dc-title">{ico_html}<h1>{h1}</h1></div>
       {lead_html}
 {body}
       {upd}
@@ -592,20 +716,22 @@ def version_assets(text, v):
 def pacman_section(fpr_spaced):
     """bitg.uz/arch ko'rsatmasi ({{pacmanSection}}); ombor yig'ilmagan bo'lsa bo'sh (ishlamaydigan buyruq berilmaydi)."""
     fpr = fpr_spaced.replace(" ", "")
-    return f'''<h3 id="pacman">Arch Linux: pacman ombori</h3>
+    return f'''<details class="dc-sec" id="pacman" data-ico="terminal"><summary><h3>Arch Linux: pacman</h3></summary><div class="dc-sec__body">
       <p>Arch, Manjaro va EndeavourOS uchun. Bir marta ulang — keyingi versiyalar <code data-no-conv>sudo pacman -Syu</code> bilan keladi. Paket va ombor bazasi bizning kalitimiz bilan imzolangan; pacman imzosi mos kelmagan faylni o‘rnatmaydi.</p>
       <pre><code data-no-conv>curl -fsSL https://bitg.uz/arch/bitg.asc | sudo pacman-key --add -
 sudo pacman-key --lsign-key {fpr}
 printf '\\n[bitg]\\nServer = https://bitg.uz/arch/$arch\\n' | sudo tee -a /etc/pacman.conf
 sudo pacman -Sy bitg
 ibus restart</code></pre>
-      <p>Fcitx5 uchun: <code data-no-conv>sudo pacman -S fcitx5-bitg</code>. Kalit apt ombori bilan bir xil, izi: <code data-no-conv>{fpr_spaced}</code>. Omborni olib tashlash: <code data-no-conv>/etc/pacman.conf</code> dan <code data-no-conv>[bitg]</code> bo‘limini o‘chiring va <code data-no-conv>sudo pacman-key --delete {fpr}</code>.</p>'''
+      <p>Fcitx5 uchun: <code data-no-conv>sudo pacman -S fcitx5-bitg</code>. Kalit apt ombori bilan bir xil, izi: <code data-no-conv>{fpr_spaced}</code>. Omborni olib tashlash: <code data-no-conv>/etc/pacman.conf</code> dan <code data-no-conv>[bitg]</code> bo‘limini o‘chiring va <code data-no-conv>sudo pacman-key --delete {fpr}</code>.</p></div></details>'''
 
 
-def channels_html(arch_repo=False):
-    """CHANNELS -> yuklab olish sahifasidagi «bitta buyruq» ro'yxati ({{pkgChannels}})."""
+def channels_html(oses, arch_repo=False):
+    """CHANNELS -> yuklab olish sahifasida shu tizimning «bitta buyruq» ro'yxati ({{pkgWin}}, {{pkgMac}}, {{pkgLinux}})."""
     rows = []
     for c in CHANNELS:
+        if c["os"] not in oses:
+            continue
         if c.get("arch_repo"):
             # ombor hali yo'q: #pacman bo'limi ham chiqmaydi, holat havolasi relizlar sahifasiga
             c = dict(c, live=arch_repo, url=c["url"] if arch_repo else RELEASES)
@@ -817,9 +943,9 @@ def ishlar_ctx(data):
                        f'<span class="nt-st nt-st--{it["status"]}">{ISH_STATUS[it["status"]]}</span>'
                        f'<p>{e(it.get("detail_uz", ""))}</p>'
                        f'<span class="nt-it__meta"><span class="nt-cat">{e(cats[it["category"]])}</span>{proof}</span></li>')
-        groups.append(f'<section class="nt-day" aria-label="{dd.day}-{UZ_MONTHS[dd.month - 1]}">'
-                      f'<h3 class="nt-day__h">{dd.day}-{UZ_MONTHS[dd.month - 1]}<small>{UZ_WEEK[dd.weekday()]} · {len(its)} ta</small></h3>'
-                      f'<ul class="nt-items">{"".join(lis)}</ul></section>')
+        groups.append(f'<details class="nt-day"><summary>{icon("date")}'
+                      f'<h3 class="nt-day__h">{dd.day}-{UZ_MONTHS[dd.month - 1]}<small>{UZ_WEEK[dd.weekday()]} · {len(its)} ta</small></h3></summary>'
+                      f'<ul class="nt-items">{"".join(lis)}</ul></details>')
     out["ishlarLog"] = tools + '<div class="nt-log">' + "".join(groups) + '<p class="nt-empty" hidden>Bu filtr bo‘yicha ish topilmadi.</p></div>'
     out["ishlarTotal"] = len(items)
     out["ishlarLive"] = sum(1 for i in items if i["status"] == "live")
@@ -844,6 +970,10 @@ def selftest():
                                 "sha256": hashlib.sha256(b"abc").hexdigest()}, m
         assert m["date"] == "2026-11-14" and m["page"].endswith("/tag/v0.4.0")
         assert update_manifest("0.9.0", Path(t) / "bitg-0.9.0-x64.msi", news, "2026-01-01") is None
+        folded = fold_sections('      <p>a</p>\n      <h2 id="x">Linux</h2>\n      <p>b</p>\n      <h2>C</h2>\n      <p>d</p>\n'
+                               '      <div class="dc-cta">\n          <h2>E</h2>\n      </div>\n', "h2")
+        assert folded.count("<details") == 2 and folded.count(" open") == 1 and 'id="x" open' in folded, folded
+        assert folded.index("</details>\n      <div class=\"dc-cta\"") and decorate(folded).count("dc-ico") == 2
         olds = [Path(t) / "older" / f"bitg-{n}-x64.msi" for n in ("0.9.0", "0.10.0", "0.4.0")]
         olds[0].parent.mkdir()
         for o in olds:
@@ -898,7 +1028,9 @@ def main():
         "version": version,
         "daysLeft": max((dt.date.fromisoformat(CONFIG["lawDate"]) - today).days, 0),
         "buildDate": today.isoformat(),
-        "pkgChannels": channels_html(arch_repo),
+        "pkgWin": channels_html(("Windows",)),
+        "pkgMac": channels_html(("macOS",)),
+        "pkgLinux": channels_html(("Ubuntu, Debian", "Arch Linux"), arch_repo),
     })
     ctx["pacmanSection"] = pacman_section(ctx["aptFingerprint"]) if arch_repo else ""
     ctx.update(ishlar_ctx(json.loads(ISHLAR.read_text(encoding="utf-8"))))

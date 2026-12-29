@@ -323,7 +323,7 @@
    "name": "winget",
    "note": "Windows Package Manager",
    "url": "https://github.com/microsoft/winget-pkgs/pull/478645",
-   "status": "review"
+   "status": "live"
   },
   {
    "name": "Chocolatey",
@@ -592,9 +592,9 @@
   {
    "date": "2026-11-12",
    "category": "stores",
-   "status": "review",
+   "status": "live",
    "title_uz": "winget (Windows Package Manager) ga ariza",
-   "detail_uz": "microsoft/winget-pkgs ga yangi paket: barcha tekshiruvlar o‘tgan, moderator tasdig‘i kutilmoqda.",
+   "detail_uz": "microsoft/winget-pkgs ga yangi paket qabul qilindi (0.3.0).",
    "proof_url": "https://github.com/microsoft/winget-pkgs/pull/478645",
    "proof_label": "winget-pkgs PR #478645"
   },
