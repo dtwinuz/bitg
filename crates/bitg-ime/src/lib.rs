@@ -78,8 +78,9 @@ pub struct Engine {
     /// Dastur surrounding text "beraman" desa ham bo'sh qaytaradi — shu fokusda preedit'ga o'tamiz.
     surround_broken: bool,
     undo: Option<Undo>,
-    /// Shu seansda Backspace bilan qaytarilgan so'zlar (`fold_key`).
-    learned: Vec<String>,
+    /// Backspace bilan qaytarilgan so'z (`fold_key`): u keyingi safar tugaganda bir marta o'girilmaydi.
+    /// Yashirin ro'yxat yo'q — doimiy istisno faqat `undo_remember=1` bilan (sozlamalarda ko'rinadi).
+    undone: Option<String>,
     /// Parol, PIN, terminal maydoni: hech narsaga tegilmaydi.
     suspended: bool,
 }
@@ -106,7 +107,7 @@ impl Engine {
             in_preedit: false,
             surround_broken: false,
             undo: None,
-            learned: Vec::new(),
+            undone: None,
             suspended: false,
         }
     }
@@ -250,6 +251,8 @@ impl Engine {
         self.undo = None;
         let word = take(&mut self.word);
         let preedit = take(&mut self.in_preedit);
+        // Qaytarilgan so'z belgisi faqat shu so'z chegarasigacha yashaydi.
+        let undone = self.undone.take();
         if word.is_empty() {
             return Out::pass();
         }
@@ -268,8 +271,9 @@ impl Engine {
                 None => false,
             }
         };
-        let conv = if ok {
-            let opts = self.cfg.settings.options(&self.learned);
+        let skip = undone.is_some_and(|k| k == fold_key(split_edges(&word).core));
+        let conv = if ok && !skip {
+            let opts = self.cfg.settings.options(&[]);
             self.session.complete_word(&word, &opts).map(|e| e.insert)
         } else {
             self.session.reset();
@@ -340,12 +344,13 @@ impl Engine {
     fn learn(&mut self, original: &str) {
         let core = split_edges(original).core;
         let key = fold_key(core);
-        if key.is_empty() || self.learned.contains(&key) {
+        if key.is_empty() {
             return;
         }
-        self.learned.push(key);
         if self.cfg.settings.undo_remember {
             let _ = self.cfg.remember(core);
+        } else {
+            self.undone = Some(key);
         }
     }
 }

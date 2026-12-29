@@ -135,7 +135,7 @@ def backspace_undo(bus):
     a.typ("\b")
     check("restored", a.text, "choy")
     a.typ(" choy ")
-    check("learned", a.text, "choy choy ")
+    check("only that time", a.text, "choy çoy ")
     a.close()
 
 

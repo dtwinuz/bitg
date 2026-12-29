@@ -20,12 +20,44 @@
 	root * /www/current
 	encode zstd gzip
 
+	# redesign.bitg.uz (dtwin edge shu hostni ham shu konteynerga yuboradi): bosh sahifa = web/redesign/,
+	# qolgan yo'llar (bitg_core.wasm, stats.json, /redesign/* fayllari) umumiy. Sinov dizayni qidiruvga kirmaydi.
+	@redesign host redesign.bitg.uz
+	header @redesign X-Robots-Tag "noindex, nofollow"
+	@redesignRoot {
+		host redesign.bitg.uz
+		path / /index.html
+	}
+	rewrite @redesignRoot /redesign/index.html
+	# jonli demo (tools/site/build.py redesign_demo): haqiqiy sozlamalar oynasi + yadro
+	@redesignDemoBare {
+		host redesign.bitg.uz
+		path /demo
+	}
+	redir @redesignDemoBare /demo/ 308
+	@redesignDemo {
+		host redesign.bitg.uz
+		path /demo/ /demo/index.html
+	}
+	rewrite @redesignDemo /redesign/demo/index.html
+
 	# tools/site/build.py css/js manzillariga, page.js/app.js wasm'ga ?v=<sha> qo'shadi — uzoq kesh xavfsiz
 	@code path /*.js /*.css /*.wasm /fonts/*
 	header @code Cache-Control "public, max-age=31536000, immutable"
 
-	@meta path /icon.svg /og.png /og/* /apple-touch-icon.png /logo-512.png /robots.txt /sitemap.xml /llms.txt
+	# service worker va PWA manifesti: yangi versiya darhol olinsin (@code dan keyin turishi shart)
+	@sw path /sw.js /konvertor.webmanifest
+	header @sw Cache-Control "no-cache"
+
+	@meta path /icon.svg /icon-192.png /og.png /og/* /apple-touch-icon.png /logo-512.png /robots.txt /sitemap.xml /llms.txt
 	header @meta Cache-Control "public, max-age=86400"
+
+	# Mac o'rnatish skripti: har relizda SHA-256 o'zgaradi
+	@macsh path /mac.sh
+	header @macsh {
+		Cache-Control "no-cache"
+		Content-Type "text/plain; charset=utf-8"
+	}
 
 	@dl path /download/*
 	header @dl {

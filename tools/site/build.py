@@ -45,6 +45,8 @@ CHANNELS = [
      "soon": "tez orada", "url": "https://github.com/dtwinuz/bitg/tree/main/packaging/chocolatey"},
     {"os": "Windows", "tool": "Scoop", "cmd": "scoop install dtwinuz/bitg", "live": True,
      "note": "bucket’ni bir marta qo‘shing", "url": "#scoop"},
+    {"os": "macOS", "tool": "Terminal", "cmd": "curl -fsSL https://bitg.uz/mac.sh | sh", "live": True,
+     "url": "#mac"},
     {"os": "macOS", "tool": "Homebrew", "cmd": "brew install --cask dtwinuz/tap/bitg", "live": True,
      "url": "#brew"},
     {"os": "Ubuntu, Debian", "tool": "apt", "cmd": "sudo apt install bitg", "live": True,
@@ -96,37 +98,41 @@ UI = {
                         ("/qiyoslash/", "Vositalarni taqqoslash"), ("https://github.com/dtwinuz/bitg", "Manba kodi")]),
             ("Alifbo", [("/yangi-alifbo/", "Yangi o‘zbek alifbosi"), ("/yangi-alifbo-qonuni/", "Alifbo qonuni"),
                         ("/yangi-harflarni-yozish/", "Ş, Ç, Ğ, Ö yozish"), ("/konvertor/", "Onlayn konvertor")]),
-            ("Loyiha", [("/haqida/", "bitg haqida"), ("/maxfiylik/", "Maxfiylik"), ("/xavfsizmi/", "Xavfsizmi?"), ("/savollar/", "Savol-javob"),
-                        ("https://t.me/bitguz", "Telegram kanal")]),
+            ("Loyiha", [("/haqida/", "bitg haqida"), ("/qilingan-ishlar/", "Qilingan ishlar"),("/maxfiylik/", "Maxfiylik"), ("/xavfsizmi/", "Xavfsizmi?"), ("/savollar/", "Savol-javob"),
+                        ("/homiylar/", "Qo‘llab-quvvatlash"), ("https://t.me/bitguz", "Telegram kanal")]),
             ("Til", [("/ru/", "Русский"), ("/en/", "English")]),
         ],
         "foot_lic": "MIT yoki Apache-2.0 · ochiq kod",
+        "foot_sup": "Qo‘llab-quvvatlovchi",
     },
     "ru": {
         "skip": "Перейти к основному тексту", "home": "главная", "nav": "Разделы",
         "theme": "Сменить тему", "gh": "Исходный код на GitHub", "dl": "Скачать", "crumbs": "Навигация",
         "updated": "Обновлено", "sources": "Источники", "related": "Связанные страницы", "langs": "Язык",
-        "nav_items": [("/ru/novyy-uzbekskiy-alfavit/", "Новый алфавит"), ("/konvertor/", "Конвертер")],
+        "nav_items": [("/ru/novyy-uzbekskiy-alfavit/", "Новый алфавит"), ("/ru/konverter/", "Конвертер"),
+                      ("/ru/raskladka/", "Раскладка"), ("/ru/zakon/", "Закон")],
         "foot_cols": [
-            ("bitg", [("/ru/", "О программе"), ("/yuklab-olish/", "Скачать для Windows"),
+            ("bitg", [("/ru/", "О программе"), ("/yuklab-olish/", "Скачать для Windows"), ("/ru/raskladka/", "Раскладка"),
                       ("https://github.com/dtwinuz/bitg", "Исходный код")]),
             ("Алфавит", [("/ru/novyy-uzbekskiy-alfavit/", "Новый узбекский алфавит"),
-                         ("/konvertor/", "Онлайн-конвертер")]),
+                         ("/ru/zakon/", "Закон об алфавите"), ("/ru/konverter/", "Онлайн-конвертер")]),
             ("Язык", [("/", "Oʻzbekcha"), ("/en/", "English"), ("https://t.me/bitguz", "Telegram")]),
         ],
         "foot_lic": "MIT или Apache-2.0 · открытый код",
+        "foot_sup": "При поддержке",
     },
     "en": {
         "skip": "Skip to main content", "home": "home", "nav": "Sections",
         "theme": "Toggle theme", "gh": "Source code on GitHub", "dl": "Download", "crumbs": "Breadcrumb",
         "updated": "Updated", "sources": "Sources", "related": "Related pages", "langs": "Language",
-        "nav_items": [("/konvertor/", "Converter")],
+        "nav_items": [("/en/converter/", "Converter"), ("/en/download/", "Download"), ("/en/ai/", "AI tools")],
         "foot_cols": [
-            ("bitg", [("/en/", "About bitg"), ("/yuklab-olish/", "Download for Windows"),
+            ("bitg", [("/en/", "About bitg"), ("/en/download/", "Download"), ("/en/converter/", "Converter"),
                       ("https://github.com/dtwinuz/bitg", "Source code")]),
             ("Language", [("/", "Oʻzbekcha"), ("/ru/", "Русский"), ("https://t.me/bitguz", "Telegram")]),
         ],
         "foot_lic": "MIT or Apache-2.0 · open source",
+        "foot_sup": "Supported by",
     },
 }
 
@@ -176,6 +182,9 @@ def subst(text, ctx):
 def esc(s):
     return html.escape(s, quote=True)
 
+
+# sarlavhadagi "Yuklab olish" tugmasi qaysi sahifaga olib boradi
+DL_PAGE = {"uz": "/yuklab-olish/", "ru": "/yuklab-olish/", "en": "/en/download/"}
 
 def strip_tags(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
@@ -346,9 +355,22 @@ def render(meta, ctx, by_slug, alt_groups):
     # dl.js: tizimni aniqlash va rahmat sahifasi (yuklab olish sahifalari)
     dl_js = '<script src="/dl.js" defer></script>\n' if meta.get("dl") else ""
     robots = '<meta name="robots" content="noindex">\n' if meta.get("noindex") else ""
-    article_cls = "dc-article" + (" dc-article--wide" if meta.get("wide") else "")
-    dl_btn = "" if slug == "/yuklab-olish/" else \
-        f'<a class="bg-btn bg-btn--pri bg-btn--sm bg-hide-sm" href="/yuklab-olish/">{ui["dl"]}</a>'
+    # pwa: konvertorni ilova qilib o'rnatish (PWA / Microsoft Store MSIX) — web/pwa.js + web/sw.js
+    if meta.get("pwa"):
+        robots += '<link rel="manifest" href="/konvertor.webmanifest">\n'
+        dl_js += '<script src="/pwa.js" defer></script>\n'
+    # assets: sahifaga xos web/<nom>.css va web/<nom>.js (masalan /qilingan-ishlar/ -> "ishlar")
+    page_css = ""
+    if meta.get("assets"):
+        name = meta["assets"]
+        if not re.fullmatch(r"[a-z0-9-]+", name) or not (WEB / f"{name}.css").exists() or not (WEB / f"{name}.js").exists():
+            fail(f"{meta['src']}: assets '{name}' uchun web/{name}.css va web/{name}.js kerak")
+        page_css = f'<link rel="stylesheet" href="/{name}.css">\n'
+        dl_js += f'<script src="/{name}.js" defer></script>\n'
+    article_cls = "dc-article" + (" dc-article--full" if meta.get("full") else
+                                  " dc-article--wide" if meta.get("wide") else "")
+    dl_btn = "" if slug == DL_PAGE[lang] else \
+        f'<a class="bg-btn bg-btn--pri bg-btn--sm bg-hide-sm" href="{DL_PAGE[lang]}">{ui["dl"]}</a>'
     home = HOME[lang]
     og_type = "website" if slug in HOME.values() else "article"
 
@@ -378,7 +400,7 @@ def render(meta, ctx, by_slug, alt_groups):
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/doc.css">
-<script src="/theme.js"></script>
+{page_css}<script src="/theme.js"></script>
 <script type="application/ld+json">
 {jsonld(meta, by_slug, ctx)}
 </script>
@@ -427,6 +449,7 @@ def render(meta, ctx, by_slug, alt_groups):
       <a class="bg-brand" href="{home}" aria-label="bitg">{BRAND_SVG}<span>bitg</span></a>
       <span class="bg-foot__txt">{ui["foot_lic"]} · <a href="https://github.com/dtwinuz/bitg" data-no-conv>github.com/dtwinuz/bitg</a></span>
       <span class="bg-foot__txt">Telegram: <a href="https://t.me/bitguz" rel="noopener" data-no-conv>@bitguz</a> · bot: <a href="https://t.me/bitguzbot" rel="noopener" data-no-conv>@bitguzbot</a></span>
+      <span class="bg-foot__txt">{ui["foot_sup"]}: <a href="https://wonmor.io" rel="noopener" data-no-conv>wonmortech</a></span>
     </div>
   </div>
 </footer>
@@ -435,6 +458,123 @@ def render(meta, ctx, by_slug, alt_groups):
 {dl_js}</body>
 </html>
 """
+
+
+REDESIGN_SHOTS = {f"{n}.jpg": ROOT / "docs" / "screenshots" / f"{n}.jpg" for n in
+                  ("home", "try", "text", "rules", "keyboard", "apps", "dictionary", "news", "feedback")}
+REDESIGN_SHOTS["ext-popup.png"] = ROOT / "extension" / "store-assets" / "shot-1-popup.png"
+REDESIGN_SHOTS["ext-selection.png"] = ROOT / "extension" / "store-assets" / "shot-2-selection.png"
+
+
+def redesign(out, v):
+    """redesign.bitg.uz (web/redesign/, deploy/Caddyfile host qoidasi): __V__ -> kesh versiyasi, haqiqiy
+    skrinshotlar docs/ va extension/ dan nusxalanadi (repoda ikki marta saqlanmaydi)."""
+    page = out / "redesign" / "index.html"
+    if not page.exists():
+        return
+    page.write_text(page.read_text(encoding="utf-8").replace("__V__", v or "dev"), encoding="utf-8", newline="\n")
+    shots = out / "redesign" / "shots"
+    shots.mkdir(exist_ok=True)
+    for name, src in REDESIGN_SHOTS.items():
+        if not src.exists():
+            raise SystemExit(f"build: redesign skrinshoti yo'q: {src.relative_to(ROOT)}")
+        shutil.copyfile(src, shots / name)
+
+
+def _demo_plain(s):
+    return re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s).replace("**", "").replace("`", "").strip()
+
+
+def _demo_news(md):
+    """demo/build.mjs news() bilan bir xil: NEWS.md -> updates.rs news_json tuzilmasi."""
+    versions = []
+    for line in md.splitlines():
+        if line.startswith("## "):
+            v, _, d = line[3:].partition("—")
+            versions.append({"version": v.strip(), "date": d.strip(), "groups": []})
+        elif line.startswith("### ") and versions:
+            title = line[4:].strip()
+            kind = {"yangi": "new", "yaxshilandi": "better", "tuzatildi": "fixed"}.get(title.lower(), "other")
+            versions[-1]["groups"].append({"kind": kind, "title": title, "items": []})
+        elif line.startswith("- ") and versions and versions[-1]["groups"]:
+            m = re.match(r"^\*\*(.+?)\*\*(.*)$", line[2:])
+            item = {"lead": _demo_plain(m[1]), "text": _demo_plain(m[2])} if m else {"lead": "", "text": _demo_plain(line[2:])}
+            versions[-1]["groups"][-1]["items"].append(item)
+    return versions
+
+
+def redesign_demo(out, v):
+    """redesign.bitg.uz/demo/: demo/build.mjs dagi brauzer demosi (haqiqiy sozlamalar oynasi + mock IPC + haqiqiy
+    yadro), lekin sayt CSP'siga mos: inline <style>/<script>/style="" alohida fayllarga chiqariladi.
+    Oyna manbasi (crates/bitg-settings/src/ui.html) o'zgarmaydi."""
+    dest = out / "redesign" / "demo"
+    if not (out / "redesign").exists():
+        return
+    ui = (ROOT / "crates" / "bitg-settings" / "src" / "ui.html").read_text(encoding="utf-8")
+    if ui.count("<style>") != 1 or ui.count("<script>") != 1:
+        raise SystemExit("build: ui.html da bitta <style> va bitta <script> kutilgan")
+    head, rest = ui.split("<style>")
+    css, rest = rest.split("</style>")
+    body, rest = rest.split("<script>")
+    js, tail = rest.split("</script>")
+
+    # style="..." -> .dm-sN klassi (CSP style-src 'self' inline atributni bloklaydi)
+    rules = {}
+
+    def unstyle(m):
+        tag, attrs = m[1], m[2]
+        sm = re.search(r'\sstyle="([^"]*)"', attrs)
+        decl = sm[1].strip().rstrip(";")
+        cls = rules.setdefault(decl, f"dm-s{len(rules) + 1}")
+        attrs = attrs[:sm.start()] + attrs[sm.end():]
+        if re.search(r'\sclass="', attrs):
+            attrs = re.sub(r'\sclass="([^"]*)"', lambda c: f' class="{c[1]} {cls}"', attrs, count=1)
+        else:
+            attrs += f' class="{cls}"'
+        return f"<{tag}{attrs}>"
+
+    body = re.sub(r"<([a-zA-Z][a-zA-Z0-9]*)(\s[^>]*?\sstyle=\"[^\"]*\"[^>]*)>", unstyle, body)
+    body = re.sub(r"<([a-zA-Z][a-zA-Z0-9]*)(\sstyle=\"[^\"]*\"[^>]*)>", unstyle, body)
+    if re.search(r"\sstyle=\"|\son[a-z]+=", body):
+        raise SystemExit("build: ui.html da CSP'ga mos kelmaydigan inline atribut qoldi")
+    css += "\n/* redesign demo: ui.html dagi style=\"\" atributlari */\n"
+    css += "".join(f".{c}{{{d}}}\n" for d, c in rules.items())
+
+    cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    fixture = json.loads((ROOT / "demo" / "fixtures" / "layouts.json").read_text(encoding="utf-8"))
+    data = {
+        "version": re.search(r'^version = "(.+)"', cargo, re.M)[1],
+        "layouts": fixture["layouts"],
+        "default_apps": fixture["default_apps"],
+        "news": _demo_news((ROOT / "NEWS.md").read_text(encoding="utf-8")),
+    }
+    ipc = (ROOT / "demo" / "mock-ipc.js").read_text(encoding="utf-8")
+    if ipc.count('fetch("bitg_core.wasm")') != 2:
+        raise SystemExit("build: demo/mock-ipc.js da wasm yo'li o'zgargan")
+    ipc = ipc.replace('fetch("bitg_core.wasm")', 'fetch("/bitg_core.wasm")')
+
+    q = f"?v={v or 'dev'}"
+    head = head.replace("<title>bitg</title>", f"""<title>bitg demo · sozlamalar oynasi</title>
+<meta name="description" content="bitg sozlamalar oynasi brauzerda: haqiqiy yadro, namuna ma'lumotlar.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/redesign/demo/ui.css{q}">
+<link rel="stylesheet" href="/redesign/demo/demo.css{q}">""")
+    pill = """<div class="demo-pill" role="note">Demo · namuna ma'lumotlar, qayta yuklanganda tiklanadi
+  <a href="/">Bosh sahifa</a><a href="https://bitg.uz/yuklab-olish/">Yuklab olish</a></div>
+<div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+"""
+    scripts = (f'<script src="/redesign/demo/data.js{q}"></script>\n'
+               f'<script src="/redesign/demo/mock-ipc.js{q}"></script>\n'
+               f'<script src="/redesign/demo/ui.js{q}"></script>\n')
+    dest.mkdir(parents=True, exist_ok=True)
+    w = lambda name, text: (dest / name).write_text(text, encoding="utf-8", newline="\n")
+    w("index.html", head + body + scripts + pill + tail.lstrip("\n"))
+    w("ui.css", css.strip("\n") + "\n")
+    w("ui.js", js.strip("\n") + "\n")
+    w("data.js", "window.__BITG_DEMO__ = " + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + ";\n")
+    w("mock-ipc.js", ipc)
+    shutil.copyfile(ROOT / "demo" / "demo.css", dest / "demo.css")
 
 
 def version_assets(text, v):
@@ -538,6 +678,137 @@ def update_manifest(version, msi, news_text, today):
     }
 
 
+# ---------- /qilingan-ishlar/: tools/site/ishlar.json -> {{ishlar*}} bo'laklari ----------
+ISHLAR = ROOT / "tools" / "site" / "ishlar.json"
+ISH_STATUS = {"live": "Jonli", "review": "Ko‘rib chiqilmoqda", "waiting": "Kutilmoqda", "ready": "Tayyor"}
+UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+UZ_WEEK = ["dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba", "yakshanba"]
+
+
+def num_uz(v, dec=0):
+    s = f"{v:,.{dec}f}".replace(",", " ").replace(".", ",")
+    return s
+
+
+def ishlar_ctx(data):
+    """ishlar.json -> HTML bo'laklari. Har raqam JSON'dagi manba bilan; inline style yo'q (CSP)."""
+    e = html.escape
+    out = {}
+
+    # KPI qatori
+    li = []
+    for k in data["kpi"]:
+        dec = k.get("dec", 0)
+        lbl = e(k["label"])
+        if k.get("href"):
+            lbl = f'<a href="{e(k["href"])}" rel="noopener">{lbl}</a>'
+        li.append(f'<li><span class="nt-kpi__v"><span data-count="{k["v"]}" data-dec="{dec}">{num_uz(k["v"], dec)}</span>'
+                  f'<small>{e(k.get("unit", ""))}</small></span><span class="nt-kpi__l">{lbl}</span></li>')
+    out["ishlarKpi"] = '<ul class="nt-kpi">' + "".join(li) + "</ul>"
+
+    # aniqlik halqalari (pathLength=100: stroke-dashoffset = 100 - foiz)
+    li = []
+    for r in data["rings"]:
+        off = f"{100 - r['v']:.2f}"
+        li.append(f'<li><svg class="nt-ring" viewBox="0 0 92 92" aria-hidden="true"><circle class="nt-ring__bg" cx="46" cy="46" r="40"/>'
+                  f'<circle class="nt-ring__fg" cx="46" cy="46" r="40" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{off}" data-off="{off}"/></svg>'
+                  f'<div><b><span data-count="{r["v"]}" data-dec="2">{num_uz(r["v"], 2)}</span> %</b><span>{e(r["label"])}</span></div></li>')
+    out["ishlarRings"] = '<ul class="nt-rings" data-anim>' + "".join(li) + "</ul>"
+
+    # resurs ustunlari (logarifmik emas: qiymat / maksimum)
+    blocks = []
+    for b in data["bars"]:
+        mx = max(r["v"] for r in b["rows"])
+        rows = []
+        for r in b["rows"]:
+            w = max(r["v"] / mx * 100, 0.6)
+            cls = "nt-bars__row is-us" if r.get("us") else "nt-bars__row"
+            rows.append(f'<div class="{cls}"><span class="nt-bars__name" data-no-conv>{e(r["name"])}<small>{e(r.get("note", ""))}</small></span>'
+                        f'<svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><rect class="nt-grow nt-grow--x" x="0" y="2" height="10" rx="2" width="{w:.2f}"/></svg>'
+                        f'<span class="nt-bars__val">{e(r["label"])}</span></div>')
+        blocks.append(f'<div class="nt-bars" data-anim><h3>{e(b["title"])}</h3>' + "".join(rows) + "</div>")
+    out["ishlarBars"] = "".join(blocks)
+
+    # 7 kunlik jurnal: commit ustuni + PR ustuni + reliz belgilari
+    days = data["days"]
+    W, H, top, base = 1000, 300, 108, 250  # tepada 3 tagacha reliz belgisi uchun joy
+    mx = max(max(d["commits"], d["prs"]) for d in days)
+    col = W / len(days)
+    bw = min(34, col * 0.28)
+    parts = [f'<line class="nt-d__base" x1="0" y1="{base}" x2="{W}" y2="{base}"/>']
+    for i, d in enumerate(days):
+        cx = col * i + col / 2
+        for j, (key, cls) in enumerate((("commits", "nt-d__bar"), ("prs", "nt-d__bar nt-d__bar--pr"))):
+            h = d[key] / mx * (base - top)
+            x = cx - bw - 3 if j == 0 else cx + 3
+            if d[key]:
+                parts.append(f'<rect class="{cls} nt-grow nt-grow--y" x="{x:.1f}" y="{base - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3"/>')
+            parts.append(f'<text class="nt-d__num nt-fade" x="{x + bw / 2:.1f}" y="{base - h - 8:.1f}" text-anchor="middle">{d[key]}</text>')
+        dd = dt.date.fromisoformat(d["date"])
+        parts.append(f'<text class="nt-d__day" x="{cx:.1f}" y="{base + 24}" text-anchor="middle">{dd.day} {UZ_MONTHS[dd.month - 1][:3]}</text>')
+        for k, tag in enumerate(d.get("releases", [])):
+            y = 10 + k * 26
+            parts.append(f'<g class="nt-d__pin nt-fade"><line x1="{cx:.1f}" y1="{y + 20}" x2="{cx:.1f}" y2="{base}"/>'
+                         f'<rect x="{cx - 30:.1f}" y="{y}" width="60" height="20" rx="4"/>'
+                         f'<text x="{cx:.1f}" y="{y + 14}" text-anchor="middle">{e(tag)}</text></g>')
+    tc, tp = sum(d["commits"] for d in days), sum(d["prs"] for d in days)
+    out["ishlarDays"] = (f'<figure class="nt-days" data-anim><svg viewBox="0 0 {W} {H}" role="img" aria-label="'
+                         f'{len(days)} kunda {tc} commit va {tp} ta birlashtirilgan PR; kunma-kun ustunlar">' + "".join(parts) + "</svg></figure>")
+
+    # qayerda bor
+    li = []
+    for c in data["channels"]:
+        name = e(c["name"])
+        name = f'<a href="{e(c["url"])}" rel="noopener">{name}</a>' if c.get("url") else f'<span class="nt-ch__n">{name}</span>'
+        li.append(f'<li><span>{name}<small>{e(c.get("note", ""))}</small></span>'
+                  f'<span class="nt-st nt-st--{c["status"]}">{ISH_STATUS[c["status"]]}</span></li>')
+    out["ishlarChannels"] = '<ul class="nt-ch">' + "".join(li) + "</ul>"
+    cnt = {s: sum(1 for c in data["channels"] if c["status"] == s) for s in ISH_STATUS}
+    out["ishlarChLive"], out["ishlarChReview"], out["ishlarChWait"] = cnt["live"], cnt["review"], cnt["waiting"] + cnt["ready"]
+
+    # to'liq ro'yxat: kun bo'yicha guruh, filtr tugmalari
+    items = sorted(data["items"], key=lambda x: x["date"])
+    cats = data["cats"]
+    for it in items:
+        if it["category"] not in cats or it["status"] not in ISH_STATUS:
+            fail(f"ishlar.json: noma'lum category/status: {it}")
+    by_day = {}
+    for it in items:
+        by_day.setdefault(it["date"], []).append(it)
+    chips = [f'<button type="button" class="nt-chip" data-f="cat" data-v="all" aria-pressed="true">Hammasi <span>{len(items)}</span></button>']
+    for k, name in cats.items():
+        n = sum(1 for i in items if i["category"] == k)
+        if n:
+            chips.append(f'<button type="button" class="nt-chip" data-f="cat" data-v="{k}" aria-pressed="false">{e(name)} <span>{n}</span></button>')
+    stc = [f'<button type="button" class="nt-chip" data-f="st" data-v="all" aria-pressed="true">Har qanday holat</button>']
+    for k, name in ISH_STATUS.items():
+        n = sum(1 for i in items if i["status"] == k)
+        if n:
+            stc.append(f'<button type="button" class="nt-chip" data-f="st" data-v="{k}" aria-pressed="false">{name} <span>{n}</span></button>')
+    tools = (f'<div class="nt-tools" hidden><div class="nt-tools__row" role="group" aria-label="Yo‘nalish">{"".join(chips)}</div>'
+             f'<div class="nt-tools__row"><input class="nt-search" type="search" placeholder="Qidirish: Keyman, Linux, reliz…" aria-label="Ro‘yxatdan qidirish">'
+             f'<span role="group" aria-label="Holat">{"".join(stc)}</span>'
+             f'<span class="nt-count" aria-live="polite" data-tpl="{{n}} ta ish">{len(items)} ta ish</span></div></div>')
+    groups = []
+    for day, its in sorted(by_day.items(), reverse=True):
+        dd = dt.date.fromisoformat(day)
+        lis = []
+        for it in its:
+            proof = (f'<a href="{e(it["proof_url"])}" rel="noopener" data-no-conv>{e(it.get("proof_label") or "Dalil")}</a>'
+                     if it.get("proof_url") else "")
+            lis.append(f'<li class="nt-it" data-cat="{it["category"]}" data-st="{it["status"]}"><h3>{e(it["title_uz"])}</h3>'
+                       f'<span class="nt-st nt-st--{it["status"]}">{ISH_STATUS[it["status"]]}</span>'
+                       f'<p>{e(it.get("detail_uz", ""))}</p>'
+                       f'<span class="nt-it__meta"><span class="nt-cat">{e(cats[it["category"]])}</span>{proof}</span></li>')
+        groups.append(f'<section class="nt-day" aria-label="{dd.day}-{UZ_MONTHS[dd.month - 1]}">'
+                      f'<h3 class="nt-day__h">{dd.day}-{UZ_MONTHS[dd.month - 1]}<small>{UZ_WEEK[dd.weekday()]} · {len(its)} ta</small></h3>'
+                      f'<ul class="nt-items">{"".join(lis)}</ul></section>')
+    out["ishlarLog"] = tools + '<div class="nt-log">' + "".join(groups) + '<p class="nt-empty" hidden>Bu filtr bo‘yicha ish topilmadi.</p></div>'
+    out["ishlarTotal"] = len(items)
+    out["ishlarLive"] = sum(1 for i in items if i["status"] == "live")
+    return out
+
+
 def selftest():
     news = ("# x\n\n## 0.4.0 — 2026-11-14\n\n### Yangi\n- **Lug'at.** `a=b` [sayt](https://bitg.uz) bor.\n"
             + "".join(f"- n{i}\n" for i in range(8)) + "\n## 0.3.1 — 2026-11-13\n- eski\n## 0.3.0\n- **Bir.** ikki\n")
@@ -563,6 +834,13 @@ def selftest():
         msi9.write_bytes(b"x")
         m = update_manifest("0.9.0", msi9, news, "2026-01-01")
         assert m["notes"] == [] and m["date"] == "2026-01-01"
+    # ishlar.json: haqiqiy fayl xatosiz chiziladi, har band ro'yxatda, inline style yo'q (CSP)
+    data = json.loads(ISHLAR.read_text(encoding="utf-8"))
+    c = ishlar_ctx(data)
+    assert c["ishlarLog"].count('class="nt-it"') == len(data["items"]) == c["ishlarTotal"], "ishlar: band soni"
+    assert all((i.get("proof_url") or "https://").startswith("https://") for i in data["items"]), "ishlar: havola https emas"
+    assert not any('style="' in v for v in c.values() if isinstance(v, str)), "ishlar: inline style (CSP)"
+    assert num_uz(1234.5, 1) == "1 234,5" and num_uz(98.87, 2) == "98,87"
     print("build selftest: OK")
 
 
@@ -573,6 +851,7 @@ def main():
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--v", default="", help="kesh versiyasi (git sha qisqa)")
     ap.add_argument("--msi", type=Path, default=None)
+    ap.add_argument("--mac-pkg", type=Path, default=None, help="Mac .pkg (standart: MSI yonidagi shu versiya)")
     ap.add_argument("--today", default=None, help="kunlar hisobi uchun sana (standart: bugun)")
     ap.add_argument("--arch-repo", default="0", choices=("0", "1"), help="1 — bitg.uz/arch pacman ombori yig'ilgan")
     a = ap.parse_args()
@@ -585,7 +864,7 @@ def main():
     ctx.update(msi_info(msi))
     ctx.update(pkg_info(msi.parent / f"bitg_{version}_amd64.deb", "deb"))
     ctx.update(pkg_info(msi.parent / f"fcitx5-bitg_{version}_amd64.deb", "fcitx"))
-    ctx.update(pkg_info(msi.parent / f"bitg-{version}-macos.pkg", "mac"))
+    ctx.update(pkg_info(a.mac_pkg or msi.parent / f"bitg-{version}-macos.pkg", "mac"))
     fpr = (ROOT / "deploy" / "apt" / "fingerprint.txt").read_text(encoding="utf-8").strip().upper()
     if not re.fullmatch(r"[0-9A-F]{40}", fpr):
         fail("deploy/apt/fingerprint.txt: 40 belgili barmoq izi emas")
@@ -597,6 +876,7 @@ def main():
         "pkgChannels": channels_html(arch_repo),
     })
     ctx["pacmanSection"] = pacman_section(ctx["aptFingerprint"]) if arch_repo else ""
+    ctx.update(ishlar_ctx(json.loads(ISHLAR.read_text(encoding="utf-8"))))
     for lg in ("Uz", "Ru", "En"):
         ctx["lawDate" + lg] = human_date(CONFIG["lawDate"], lg.lower())
         ctx["signedDate" + lg] = human_date(CONFIG["signedDate"], lg.lower())
@@ -632,6 +912,8 @@ def main():
         dst = out / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, dst)
+    redesign(out, a.v)
+    redesign_demo(out, a.v)
 
     for p in pages:
         text = version_assets(render(p, ctx, by_slug, alt_groups), a.v)
@@ -661,6 +943,11 @@ def main():
         print(f"build: update/stable.json {version} ({len(manifest['notes'])} qayd)")
     else:
         print(f"build: update/stable.json yozilmadi ({msi.name} reliz nomi bitg-{version}-x64.msi emas)")
+    # Mac o'rnatish skripti (curl | sh): versiya va SHA-256 shu relizdan, skript faylni tekshirib o'rnatadi.
+    mac_sh = (ROOT / "tools" / "site" / "mac.sh").read_text(encoding="utf-8")
+    mac_sh = mac_sh.replace("{{macName}}", ctx["macName"]).replace("{{macSha}}", ctx["macSha"])
+    (out / "mac.sh").write_text(mac_sh, encoding="utf-8", newline="\n")
+    print(f"build: mac.sh {ctx['macName']}")
     print(f"build: {len(pages)} sahifa + bosh sahifa, sitemap {len(listed)} URL -> {out}")
 
 

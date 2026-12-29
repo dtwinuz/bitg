@@ -149,9 +149,22 @@ fn backspace_right_after_restores_and_learns() {
     // davom etgan harflar shu so'zga qo'shiladi — o'girilmaydi
     app.typ(&mut e, "lar ");
     assert_eq!(app.text, "choylar ");
-    // qaytarilgan so'z shu seansda boshqa o'girilmaydi, boshqalari o'giriladi
+    // yashirin ro'yxat yo'q: keyingi safar o'sha so'z yana o'giriladi
     app.typ(&mut e, "choy shahar ");
-    assert_eq!(app.text, "choylar choy şahar ");
+    assert_eq!(app.text, "choylar çoy şahar ");
+}
+
+#[test]
+fn undone_word_kept_on_next_space_only_once() {
+    let mut e = engine();
+    let mut app = App::direct();
+    app.typ(&mut e, "choy \u{8} ");
+    assert_eq!(
+        app.text, "choy ",
+        "qaytarilgan so'z darhol keyingi probelda o'girilmaydi"
+    );
+    app.typ(&mut e, "choy ");
+    assert_eq!(app.text, "choy çoy ");
 }
 
 #[test]

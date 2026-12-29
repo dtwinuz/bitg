@@ -3,6 +3,46 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.7.0 — 2026-12-25
+
+### Yangi
+- **Kirill matn bir qadamda yangi alifboga.** Kirillcha matnni belgilab Ctrl+Shift+Y bosing: avval boshqa saytda lotinga o'girish shart emas.
+- **Kirilldan eski lotinga ham.** Qoidalar → «Eski lotinga o'girish tugmasi» ni yoqing (masalan, Ctrl+Shift+O) yoki «Matnni o'girish» sahifasida «Eski lotinga» ni tanlang.
+
+### Tuzatildi
+- **Kirilldan o'girish imlosi aniqroq.** объект → obyekt, мўъжиза → möjiza, сентябрь → sentabr, бюджет → budjet, павильон → pavilyon.
+- **PDF'dan olingan kirill matn.** й, ў, ё harflari buzilmay o'giriladi.
+
+## 0.6.0 — 2026-12-24
+
+### Yangi
+- **Eski matnni belgilab, probel yoki Enter bosing.** Windows'da matn o'chmaydi, o'rnida yangi alifboga o'tadi. Hech narsani yoqish kerak emas, sozlamalarda o'chirsa bo'ladi.
+- **Telegram va boshqa dasturlarda — Ctrl+Shift+Y.** Matnni belgilab shu tugmani bosing: hamma dasturda ishlaydi (terminaldan tashqari), nusxa olingan narsangiz joyida qoladi.
+
+### Tuzatildi
+- **Birinchi so'z endi tashlab ketilmaydi.** Telegram kabi dasturlarda xabar yuborilgandan yoki matn o'chirilgandan keyingi birinchi so'z o'girilmay qolardi.
+- **So'zni tuzatsangiz ham o'giriladi.** Strelka, Home, End, Delete yoki Backspace bilan tuzatib, keyin probel yoki Enter bosing.
+
+## 0.5.2 — 2026-12-24
+
+### Tuzatildi
+- **Enter bosilganda ham o'giriladi.** Windows'da oxirgi so'zdan keyin probel shart emas: Telegram'da Enter bossangiz, xabar o'girilib ketadi. Hech narsani yoqish kerak emas.
+- **Backspace faqat shu safar qaytaradi.** Qaytarilgan so'z keyingi safar yana odatdagidek o'giriladi.
+
+## 0.5.0 — 2026-11-17
+
+### Yangi
+- **Yangi klaviatura tartibi (taklif).** Senatda ko'rsatilgan maket asosida: `[` → Ö, `]` → Ğ, `;` → Ş, `'` → Ç, `\` → ʼ. Rasmiy standart hali chiqmagan, shuning uchun sozlamalarda «Taklif (rasmiy emas)» deb turibdi.
+- **Arch Linux ombori.** Arch, Manjaro va EndeavourOS uchun bitg.uz/arch: bir marta ulanadi, keyin `pacman -Syu` bilan yangilanadi.
+- **Yangilanishni o'rnatishda tanlash.** O'rnatuvchida «Yangilanishlarni avtomatik tekshirish» belgisi bor; tashkilot administratori uni o'chirib qo'yishi mumkin.
+- **Ubuntu paneli: lug'at muharriri.** Yuqori paneldagi bitg menyusidan istisnolar va lug'atni tahrirlaysiz.
+
+### Tuzatildi
+- **Yolg'iz xorijiy ism.** «Jordan keldi.» endi «Jördan» bo'lmaydi, «Michael Jordan» ham o'zgarmaydi.
+- **Katta harfli so'zlar.** OʻZBEKISTON, GʻALABA kabi ʻ bilan yozilgan katta harfli so'zlar endi o'giriladi.
+- **Brendlar.** Marshall, Shokz, Chigo, Shein, Bershka, Shiseido, Chirey, Changhe, Tchibo yozilganidek qoladi.
+- **Parol maydonlari.** Matn bermaydigan dasturlarda maydon parolga aylansa, bitg so'zni o'girmaydi va yig'ilgan harflarni darhol unutadi.
+
 ## 0.4.0 — 2026-11-13
 
 ### Yangi

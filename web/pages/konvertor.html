@@ -2,6 +2,8 @@
 {
  "slug": "/konvertor/",
  "lang": "uz",
+ "alt": "converter",
+ "pwa": true,
  "title": "Matnni yangi alifboga o‘girish — onlayn konvertor · bitg",
  "description": "Eski lotin yoki kirill matnni yangi o‘zbek alifbosiga (ö ğ ş ç) bir zumda o‘giring. Inglizcha so‘z va havolalarga tegmaydi, matn brauzerdan chiqmaydi.",
  "h1": "Matnni yangi alifboga o‘girish — onlayn konvertor",
@@ -12,14 +14,14 @@
  "wasm": true,
  "wide": true,
  "schema": ["Article"],
- "links": ["/yangi-alifbo/", "/yuklab-olish/", "/yangi-harflarni-yozish/", "/qiyoslash/"]
+ "links": ["/yangi-alifbo/", "/yuklab-olish/", "/yangi-alifbo-kompyuter/", "/sifat/", "/qiyoslash/", "/kirilldan-yangi-alifboga/"]
 }
 ---
       <div class="dc-cv" id="dc-cv" data-no-conv data-load="yadro yuklanmoqda…" data-ready="tayyor · internetsiz" data-fail="yadro yuklanmadi — sahifani yangilang" data-copied="Nusxalandi">
         <div class="dc-cv__bar">
           <div class="bg-seg" role="group" aria-label="Yo‘nalish">
             <button type="button" class="bg-seg__b" data-dir="new" aria-pressed="true">Eski / kirill → Yangi</button>
-            <button type="button" class="bg-seg__b" data-dir="old" aria-pressed="false">Yangi → Eski</button>
+            <button type="button" class="bg-seg__b" data-dir="old" aria-pressed="false">Yangi / kirill → Eski</button>
             <button type="button" class="bg-seg__b" data-dir="cyr" aria-pressed="false">Lotin → Kirill</button>
           </div>
           <div class="bg-try__samples" aria-label="Misollar">
@@ -67,10 +69,10 @@
       <p>Ha. Kirill matn yangi lotinga eng aniq yo‘l bilan o‘tadi, chunki kirillda <span data-no-conv>ш</span>, <span data-no-conv>ч</span>, <span data-no-conv>ў</span>, <span data-no-conv>ғ</span> alohida harf — taxmin kerak emas. «Kirillni o‘girish» belgisini olib tashlasangiz, kirill so‘zlar o‘zgarmay qoladi.</p>
 
       <h2>Yangi alifbodan eskisiga qaytarish mumkinmi?</h2>
-      <p>Ha, «Yangi → Eski» yo‘nalishi bor: <span data-no-conv>Özbekiston şaharlari → Oʻzbekiston shaharlari</span>. Bu o‘tish davrida eski imlodagi saytlar va hujjatlar uchun kerak bo‘ladi. «Lotin → Kirill» esa eski yoki yangi lotin matnni o‘zbek kirilliga o‘giradi.</p>
+      <p>Ha, «Yangi / kirill → Eski» yo‘nalishi bor: <span data-no-conv>Özbekiston şaharlari → Oʻzbekiston shaharlari</span>. Kirill matn ham shu yo‘nalishda eski lotinga o‘tadi. Bu o‘tish davrida eski imlodagi saytlar va hujjatlar uchun kerak bo‘ladi. «Lotin → Kirill» esa eski yoki yangi lotin matnni o‘zbek kirilliga o‘giradi.</p>
 
       <h2>Apostrofsiz yozilgan matn-chi?</h2>
-      <p>Ko‘pchilik telefonda <span data-no-conv>«ozbek», «togri»</span> deb yozadi. «Apostrofni tiklash» yoqiq bo‘lsa, bitg so‘z lug‘atda aniq bo‘lgan holda <span data-no-conv>ozbek → özbek</span> qiladi. Ikki ma’noli so‘zlarda (<span data-no-conv>qol / qo‘l, oz / o‘z</span>) taxmin qilmaydi. O‘lchovimizda apostrofsiz gaplarning 81,3 % i to‘liq to‘g‘ri chiqadi — bu yerda natijani ko‘z bilan tekshirib oling.</p>
+      <p>Ko‘pchilik telefonda <span data-no-conv>«ozbek», «togri»</span> deb yozadi. «Apostrofni tiklash» yoqiq bo‘lsa, bitg so‘z lug‘atda aniq bo‘lgan holda <span data-no-conv>ozbek → özbek</span> qiladi. Ikki ma’noli so‘zlarda (<span data-no-conv>qol / qo‘l, oz / o‘z</span>) taxmin qilmaydi. O‘lchovimizda apostrofsiz gaplarning 81,2 % i to‘liq to‘g‘ri chiqadi (<a href="/sifat/">o‘lchov</a>) — bu yerda natijani ko‘z bilan tekshirib oling.</p>
 
       <h2>Matnim xavfsizmi?</h2>
       <p>Ha. Sahifa bitg yadrosini (Rust → WebAssembly) bir marta yuklab oladi va o‘girish shu kompyuterda bo‘ladi. Matn serverga yuborilmaydi va saqlanmaydi — buni brauzerning «Tarmoq» oynasida tekshirishingiz mumkin. Batafsil: <a href="/maxfiylik/">maxfiylik</a>.</p>

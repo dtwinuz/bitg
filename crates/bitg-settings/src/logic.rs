@@ -28,6 +28,7 @@ pub fn settings_json(c: &Config) -> Value {
         "auto_convert": c.auto_convert,
         "keymap": c.keymap,
         "layout": c.layout,
+        "select_space": c.select_space,
         "hotkey": c.hotkey,
         "hotkey_keys": c.hotkey_keys,
         "hotkey_old_keys": c.hotkey_old_keys,
@@ -95,6 +96,7 @@ pub fn config_from(settings: &Value, exceptions: &[String]) -> Config {
     c.undo_remember = b("undo_remember", c.undo_remember);
     c.auto_convert = b("auto_convert", c.auto_convert);
     c.keymap = b("keymap", c.keymap);
+    c.select_space = b("select_space", c.select_space);
     c.hotkey = b("hotkey", c.hotkey);
     c.update_check = b("update_check", c.update_check);
     c.whats_new = b("whats_new", c.whats_new);
@@ -537,6 +539,13 @@ mod tests {
         assert!(c.enabled);
         assert_eq!(c.opts.tutuq, '\u{02BC}');
         assert_eq!(c.disabled_apps, vec!["foo.exe"]);
+    }
+
+    #[test]
+    fn select_space_round_trip() {
+        assert!(config_from(&json!({}), &[]).select_space);
+        let c = config_from(&json!({"select_space": false}), &[]);
+        assert_eq!(settings_json(&c)["select_space"], false);
     }
 
     #[test]

@@ -45,7 +45,7 @@ case "$VER" in
 esac
 DIST="$STAGE/dist"
 MSI="$DIST/bitg-$VER-x64.msi"
-PKGS="$DIST/bitg_${VER}_amd64.deb $DIST/fcitx5-bitg_${VER}_amd64.deb $DIST/bitg-${VER}-macos.pkg"
+PKGS="$DIST/bitg_${VER}_amd64.deb $DIST/fcitx5-bitg_${VER}_amd64.deb"
 # Arch paketlari 0.4.1 dan boshlab relizda (build.yml `arch`); oldingi relizlarda pacman ombori yig'ilmaydi
 ARCH_PKGS="$DIST/bitg-${VER}-1-x86_64.pkg.tar.zst $DIST/fcitx5-bitg-${VER}-1-x86_64.pkg.tar.zst"
 case "$VER" in
@@ -55,12 +55,28 @@ esac
 gh release download "v$VER" -R dtwinuz/bitg -D "$DIST" -p '*.msi' -p '*.msi.sha256' -p '*.deb' -p '*.deb.sha256' \
   -p '*.pkg' -p '*.pkg.sha256' -p '*.pkg.tar.zst' -p '*.pkg.tar.zst.sha256' \
   || fail "GitHub Release v$VER yuklanmadi (gh auth status?)"
+# Mac paketi bu relizda bo'lmasa (RELEASE_SKIP_MAC) — u bor bo'lgan oxirgi reliznikini tarqatamiz.
+MAC_VER="$VER"
+if [ ! -f "$DIST/bitg-$VER-macos.pkg" ]; then
+  MAC_VER="$(gh release list -R dtwinuz/bitg --exclude-drafts --exclude-pre-releases -L 20 --json tagName --jq '.[].tagName' \
+    | while read -r t; do
+        if gh release view "$t" -R dtwinuz/bitg --json assets --jq '.assets[].name' </dev/null | grep -qx "bitg-${t#v}-macos.pkg"; then
+          echo "${t#v}"; break
+        fi
+      done || true)"
+  [ -n "$MAC_VER" ] || fail "Mac paketi bor reliz topilmadi"
+  gh release download "v$MAC_VER" -R dtwinuz/bitg -D "$DIST" -p "bitg-$MAC_VER-macos.pkg*" || fail "Mac paketi v$MAC_VER yuklanmadi"
+  echo "Mac paketi: v$VER da yo'q, v$MAC_VER tarqatiladi"
+fi
+MAC="$DIST/bitg-$MAC_VER-macos.pkg"
+PKGS="$PKGS $MAC"
 for d in $MSI $PKGS; do
-  [ -f "$d" ] || fail "$(basename "$d") Release v$VER da yo'q"
+  ref="v$VER"; [ "$d" != "$MAC" ] || ref="v$MAC_VER"
+  [ -f "$d" ] || fail "$(basename "$d") Release $ref da yo'q"
   [ "$(sha256sum < "$d" | cut -d' ' -f1)" = "$(tr -d '\r' < "$d.sha256" | cut -d' ' -f1)" ] || fail "$d sha256 mos emas"
   gh attestation verify "$d" -R dtwinuz/bitg --signer-workflow "dtwinuz/bitg/.github/workflows/$SIGNER" \
-    --source-ref "refs/tags/v$VER" --deny-self-hosted-runners >/dev/null \
-    || fail "$(basename "$d"): attestatsiya tekshiruvi o'tmadi ($SIGNER v$VER qurmagan)"
+    --source-ref "refs/tags/$ref" --deny-self-hosted-runners >/dev/null \
+    || fail "$(basename "$d"): attestatsiya tekshiruvi o'tmadi ($SIGNER $ref qurmagan)"
 done
 echo "reliz fayllari tekshirildi: attestatsiya ($SIGNER, v$VER)"
 
@@ -68,7 +84,7 @@ SITE="$STAGE/out/site"
 # css/js uzoq keshlanadi: har deployda manzil yangilansin (?v=<sha8>)
 V="${SHA:0:8}"
 # sahifalar web/pages/ dan yig'iladi: shablon, sitemap, 404, JSON-LD (tools/site/build.py)
-"${PYTHON:-python}" -I "$STAGE/src/tools/site/build.py" --out "$SITE" --v "$V" --msi "$MSI" --arch-repo "$ARCH_REPO" \
+"${PYTHON:-python}" -I "$STAGE/src/tools/site/build.py" --out "$SITE" --v "$V" --msi "$MSI" --mac-pkg "$MAC" --arch-repo "$ARCH_REPO" \
   || fail "sayt yig'ilmadi (tools/site/build.py)"
 mkdir -p "$SITE/download"
 cp "$WASM" "$SITE/bitg_core.wasm"

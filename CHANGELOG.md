@@ -5,6 +5,87 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 ## [Unreleased]
 
 ### Qo'shildi
+- **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin
+  `scoop install dtwinuz/bitg`. Bucket relizdagi MSI'ni SHA-256 va attestation bilan tekshirib o'zi yangilanadi.
+- **Kanallar monitori** (`channels` workflow, `tools/release/channels.py`): har kuni bitg.uz, apt, pacman, Homebrew,
+  Scoop, crates.io, Chocolatey, winget va AUR so'nggi relizga yetganini tekshiradi; ortda qolgan kanal uchun issue
+  ochadi va hammasi joyiga tushgach yopadi.
+- **Linux: Fedora/openSUSE `.rpm` va Nix**: `packaging/rpm/bitg.spec` (`bitg` + `fcitx5-bitg`, vendored crate'lar
+  bilan oflayn yig'ish, `make-srpm.sh`) va `flake.nix` + `packaging/nix` (nixpkgs uslubidagi retseptlar). CI'da
+  Fedora va Tumbleweed'da yig'iladi, `rpmlint`, o'rnatib-o'chirib sinaladi; `nix flake check`. COPR, OBS va
+  nixpkgs'da hali e'lon qilinmagan.
+
+## [0.7.0] — 2026-12-25
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+
+### Qo'shildi
+- Kirill → eski lotin: `to_old` (tugma, «Matnni o'girish», `bitg old`, `bitg file --old`, sayt, kengaytma, MCP) kirill
+  matnni ham o'giradi. Aralash matnda eski lotin so'zlar o'zgarmaydi. `cyrillic=0` bo'lsa tugma kirillga tegmaydi.
+- Windows, Qoidalar: «Eski lotinga o'girish tugmasi» (`hotkey_old_keys`) endi oynada tanlanadi, standart — o'chiq.
+  Tugma boshqa dasturda band bo'lsa, shu yerda yoziladi.
+
+### Tuzatildi
+- Kirill → lotin imlosi: объект → obyekt, съезд → syezd, адъютант → adyutant (oldin obʼyekt, sʼyezd); мўъжиза → möjiza
+  (ö dan keyin tutuq yozilmaydi); павильон → pavilyon, бульон → bulyon (oldin pavilon, bulon); сентябрь → sentabr,
+  октябрь → oktabr, бюджет → budjet. маъюс, масъул kabi so'zlarda tutuq qoladi.
+- PDF va macOS'dan nusxalangan kirill matnda й, ў, ё ikki belgidan iborat bo'lsa ham to'g'ri o'giriladi.
+
+## [0.6.0] — 2026-12-24
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+
+### Qo'shildi
+- Windows: matn belgilab probel yoki Enter bosilsa, u o'rnida yangi alifboga o'giriladi (taklif #NQ597Y). Faqat o'zgargan harflar
+  almashadi, kursor oxiriga qo'yiladi. O'giriladigan so'z bo'lmasa, maydon maxfiy yoki faqat o'qiladigan bo'lsa —
+  tugma odatdagidek ishlaydi. Matnini TSF'ga bermaydigan dasturlarda (Telegram Desktop) ishlamaydi: u yerda `Ctrl+Shift+Y`.
+  Sozlama: `select_space` (standart 1), «Belgilab, probel yoki Enter bilan o'girish».
+
+### Tuzatildi
+- Zaxira yo'l (Telegram Desktop): birinchi so'z o'girilmay qolardi — sichqoncha bilan yuborilgandan, hammasi Backspace
+  bilan o'chirilgandan, Ctrl/Alt/Win yoki Esc bosilgandan keyin. Endi so'z boshida dasturdan maydon bo'shligi
+  so'raladi (faqat uzunlik, `IMR_RECONVERTSTRING`), Ctrl/Alt/Win'ning o'zi esa so'zni bekor qilmaydi.
+- Zaxira yo'l: strelka, Home/End, Delete bilan tuzatilgan so'z ham, probeli o'chirilib davom ettirilgan so'z ham
+  probel va Enter'da o'giriladi. Boshi noma'lum bo'lak faqat o'zi butun o'zbekcha so'z bo'lsa o'giriladi.
+- Kursor so'z ichida turganda Enter butun so'zni o'giradi va kursor joyida qoladi. Probel va Enter'dan oldin matn
+  dasturdan qayta o'qiladi: kursor ko'chganini xabar qilmaydigan dasturda ham so'z topiladi.
+
+## [0.5.2] — 2026-12-24
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). 0.5.1 tegi qo'yilgan, lekin reliz chiqmagan: GitHub'da macOS runner
+topilmadi. Bu relizda Mac paketi yo'q, Mac uchun 0.5.0 qoladi.
+
+### Qo'shildi
+- macOS (sinov): Terminal orqali o'rnatish — `curl -fsSL https://bitg.uz/mac.sh | sh`; paket SHA-256 bilan tekshiriladi.
+
+### Xavfsizlik
+- Bog'liqliklar yangilandi: `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659), `url` 2.5.9
+  (RUSTSEC-2026-0592), `cookie` 0.18.3 (GHSA-8wcq-xq25-7fhm).
+
+### Tuzatildi
+- Windows: oxirgi so'zdan keyin probelsiz Enter bosilsa ham so'z o'giriladi — Telegram kabi dasturlarda xabar
+  o'girilib ketadi. Parol maydonida Enter hech narsani o'zgartirmaydi.
+- Backspace bilan qaytarilgan so'z faqat shu safar o'girilmaydi (oldin dastur yopilguncha o'girilmay qolardi).
+- Sayt: «Yangi» rejimida eski→yangi harf juftligi namunalari (O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç va чой → çoy)
+  almashtirgich tomonidan o‘zi ham o‘girilmasin — `data-no-conv` bilan himoyalandi (`/savollar/`, `/yangi-alifbo/`,
+  `/yangi-alifbo-qonuni/`, `/yangi-alifbo-kompyuter/`); aks holda `O‘ → Ö` ekranda `Ö → Ö` ko‘rinardi.
+
+## [0.5.0] — 2026-11-17
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+
+### Qo'shildi
+- **«Taklif» klaviatura tartibi (rasmiy emas)** ([#106](https://github.com/dtwinuz/bitg/pull/106)): Senatda
+  (10.09.2026) Davlat tilini rivojlantirish departamenti ko'rsatgan «ma'qul variant» maketi asosida: `[` → Ö, `]` → Ğ,
+  `;` → Ş, `'` → Ç, `\` → tutuq (U+02BC). Ko'chgan `[ ] \ ; '` belgilari AltGr / AltGr+Shift'da. Rasmiy texnik
+  standart hali chiqmagani uchun sozlamalarda «Taklif (rasmiy emas)» deb belgilangan (`bitg-tsf` keymap, sozlamalar
+  oynasi, `/klaviatura/`).
+- **Google Docs, Sheets va Slides qo'shimchasi** ([#106](https://github.com/dtwinuz/bitg/pull/106),
+  [#108](https://github.com/dtwinuz/bitg/pull/108), `integrations/google-workspace`): o'sha `bitg_core.wasm` Apps
+  Script ichida ishlaydi, tarmoq so'rovi yo'q, faqat `*.currentonly` scope'lar. Faqat o'zgargan bo'laklar qayta
+  yoziladi (format, havola va izoh saqlanadi); Sheets'da formula, son va sana tegilmaydi. Panel uz/ru/en. Google
+  Workspace Marketplace ko'rib chiqishida.
+- ChatGPT katalogi uchun plagin paketi (MCP + skill, `integrations/chatgpt`) ([#98](https://github.com/dtwinuz/bitg/pull/98)).
 - **MCP serveri 2026-07-28 reviziyasini qo'llaydi**: `server/discover`, so'rovdagi `_meta` versiyasi, `resultType` va
   ro'yxat keshi (`ttlMs`, `cacheScope`), noma'lum metodga 404, qo'llanmagan versiyaga 400/-32022. Eski klientlar
   (`initialize`, 2024-11-05…2025-11-25) avvalgidek ishlaydi. Claude connector'i endi ulanadi.
@@ -13,11 +94,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
   `build.yml` Arch paketlarini (`bitg`, `fcitx5-bitg`) shu commit manbasidan `check()` bilan yig'adi va attestation
   yozadi; ular GitHub Release'ga ham qo'yiladi. Paket va baza apt ombori kaliti bilan imzolangan
   (`tools/arch/pacman_repo.py`).
-- **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin
-  `scoop install dtwinuz/bitg`. Bucket relizdagi MSI'ni SHA-256 va attestation bilan tekshirib o'zi yangilanadi.
-- **Kanallar monitori** (`channels` workflow, `tools/release/channels.py`): har kuni bitg.uz, apt, pacman, Homebrew,
-  Scoop, crates.io, Chocolatey, winget va AUR so'nggi relizga yetganini tekshiradi; ortda qolgan kanal uchun issue
-  ochadi va hammasi joyiga tushgach yopadi.
 - **Linux panel belgisi: istisnolar va lug'at muharriri** ([#84](https://github.com/dtwinuz/bitg/issues/84)): menyudagi
   «Istisnolar va lugʼat…» `exceptions.txt` ni tahrirlaydi (atomik yozuv, IME jonli oladi). «Panel belgisini yopish»
   nomi aniqlashtirildi: kiritish usuli ishlashda davom etadi.
@@ -53,6 +129,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 - `.deb`: `/etc/xdg/autostart/bitg.desktop` conffile — foydalanuvchi o'zgarishi yangilashda saqlanadi, `purge` da o'chadi.
 
 ### Tuzatildi
+- Yolg'iz xorijiy nom apostrof tiklashda buzilmaydi: «Jordan keldi.» endi «Jördan» bo'lmaydi. Bosh harfli so'z
+  faqat qisqa o'zak orqali taxmin qilinsa (jo'r|dan) tiklanmaydi; uzun o'zakli o'zbek nomlari (To'raqulovdan,
+  G'iloniyga) avvalgidek tiklanadi. Eval o'zgarmadi (uz 2966, en 2992, uz-noapos 2436)
+  ([#110](https://github.com/dtwinuz/bitg/pull/110)).
+- Bosh harfli so'z U+02BB/U+02BC bilan (OʻZBEKISTON, GʻALABA, MAʻNO) endi o'giriladi: apostrof bosh harf
+  tekshiruvida hisobga olinmaydi, avval O'Brien kabi nom deb qolib ketardi
+  ([#106](https://github.com/dtwinuz/bitg/pull/106)).
+- Xorijiy nom yonidagi xorijiy nom: «Michael Jordan» endi «Michael Jördan» bo'lmaydi
+  ([#106](https://github.com/dtwinuz/bitg/pull/106)).
+- Brendlar asl yozuvida qoladi: Marshall, Shokz, Chigo ([#101](https://github.com/dtwinuz/bitg/issues/101),
+  [#107](https://github.com/dtwinuz/bitg/pull/107) — @wonmors).
 - Brendlar asl yozuvida qoladi: Shein, Bershka, Shiseido ([#66](https://github.com/dtwinuz/bitg/issues/66)),
   Chirey, Changhe, Tchibo ([#65](https://github.com/dtwinuz/bitg/issues/65), [#70](https://github.com/dtwinuz/bitg/pull/70) — @Abdulazim1771).
 - Linux indikatori `settings.ini` ni IME bilan bir xil o'qiydi: BOM, katta-kichik harfli kalit, noto'g'ri qiymat
@@ -275,6 +362,12 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/dtwinuz/bitg/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/dtwinuz/bitg/compare/v0.5.2...v0.6.0
+[0.5.2]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.2
+[0.5.0]: https://github.com/dtwinuz/bitg/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/dtwinuz/bitg/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/dtwinuz/bitg/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/dtwinuz/bitg/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/dtwinuz/bitg/compare/v0.1.0...v0.2.0

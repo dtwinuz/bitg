@@ -1,5 +1,8 @@
 # bitg
 
+**O'zbek matnini 2026-yilgi lotin alifbosiga o'giradi — yozish paytida, hamma joyda, inglizchani buzmasdan.**
+*Uzbek text to the 2026 Latin alphabet (ö ğ ş ç ʼ) — as you type, everywhere, without breaking English.*
+
 [![ci](https://github.com/dtwinuz/bitg/actions/workflows/ci.yml/badge.svg)](https://github.com/dtwinuz/bitg/actions/workflows/ci.yml)
 [![linux](https://github.com/dtwinuz/bitg/actions/workflows/linux.yml/badge.svg)](https://github.com/dtwinuz/bitg/actions/workflows/linux.yml)
 [![release](https://img.shields.io/github/v/release/dtwinuz/bitg?label=release)](https://github.com/dtwinuz/bitg/releases/latest)
@@ -9,21 +12,39 @@
 [![REUSE status](https://api.reuse.software/badge/github.com/dtwinuz/bitg)](https://api.reuse.software/info/github.com/dtwinuz/bitg)
 [![crates.io](https://img.shields.io/crates/v/bitg-core?label=crates.io)](https://crates.io/crates/bitg-core)
 [![platforms](https://img.shields.io/badge/platform-Windows%2010%2F11%20%C2%B7%20Linux%20%C2%B7%20macOS-informational)](https://bitg.uz/yuklab-olish/)
+[![Supported by wonmortech](https://img.shields.io/badge/supported%20by-wonmortech-1f6feb)](#qollab-quvvatlovchilar)
 
-**O'zbek matnini 2026-yilgi lotin alifbosiga o'giradi — yozish paytida, hamma joyda, inglizchani buzmasdan.**
-*Uzbek text to the 2026 Latin alphabet (ö ğ ş ç ʼ) — as you type, everywhere, without breaking English.*
+**[bitg.uz](https://bitg.uz) · [Jonli demo](https://wonmor.io/demo/bitg/) · [Yuklab olish](https://bitg.uz/yuklab-olish/) · [Releases](https://github.com/dtwinuz/bitg/releases) · [Yangiliklar](NEWS.md)**
 
-> Bitig — qadimgi turkiy tilda «yozuv». [bitg.uz](https://bitg.uz)
+<p align="center">
+  <a href="https://wonmor.io/demo/bitg/"><img src="docs/screenshots/home.jpg" width="900" alt="bitg sozlamalar oynasi: bugun o'girilgan so'zlar, 14 kunlik grafik, klaviatura holati va qaysi dasturlarda ko'p yozilgani"></a>
+</p>
 
-O'RQ-1184 qonuni (2026-10-21) to'rtta harfni almashtirdi: **Oʻ → Ö, Gʻ → Ğ, Sh → Ş, Ch → Ç**. Qonun 2027-yil
-aprelida kuchga kiradi. bitg — shu o'tishni bir klaviatura bosishiga aylantiradigan ochiq kodli yadro va ilovalar.
+> Bitig — qadimgi turkiy tilda «yozuv». O'RQ-1184 qonuni (2026-10-21) to'rtta harfni almashtirdi: **Oʻ → Ö, Gʻ → Ğ,
+> Sh → Ş, Ch → Ç**. Qonun 2027-yil aprelida kuchga kiradi. bitg — shu o'tishni bir klaviatura bosishiga aylantiradigan
+> ochiq kodli yadro va ilovalar.
+
+**[Jonli demo](https://wonmor.io/demo/bitg/)** — Windows ilovasining haqiqiy sozlamalar oynasi brauzerda: o'girishni
+haqiqiy yadro (Rust → WASM) qiladi, statistika va lug'at namuna ma'lumot, o'zgarishlar sahifa qayta yuklanganda tiklanadi.
+
+| | |
+|---|---|
+| <img src="docs/screenshots/try.jpg" alt="Sinash sahifasi"> | <img src="docs/screenshots/text.jpg" alt="Matnni o'girish sahifasi"> |
+| **Sinash** — yozganingiz shu zahoti yangi alifboda; inglizcha, havola va istisno so'z belgilanadi | **Matnni o'girish** — eski lotin yoki kirill matn butunligicha yangisiga, yoki teskari |
+| <img src="docs/screenshots/rules.jpg" alt="Qoidalar sahifasi"> | <img src="docs/screenshots/keyboard.jpg" alt="Klaviatura sahifasi"> |
+| **Qoidalar** — inglizcha himoya, apostrof tiklash, kirill, Backspace bilan qaytarish, tutuq belgisi | **Klaviatura** — avtomatik o'girish yoki ö ğ ş ç tugmada; 7 ta tayyor tartib va o'zingizniki |
+| <img src="docs/screenshots/apps.jpg" alt="Dasturlar sahifasi"> | <img src="docs/screenshots/dictionary.jpg" alt="Lug'at sahifasi"> |
+| **Dasturlar** — qaysi dasturda nechta so'z o'girildi, terminal va parol oynalarida o'chiq | **Lug'at** — o'girilmaydigan ismlar va o'z yozuvi bo'lgan so'zlar, har harfni alohida tanlash |
+| <img src="docs/screenshots/news.jpg" alt="Yangiliklar sahifasi"> | <img src="docs/screenshots/feedback.jpg" alt="Xabar berish sahifasi"> |
+| **Yangiliklar** — har versiyada nima o'zgardi, yangilanishni tekshirish | **Xabar berish** — xato, taklif yoki noto'g'ri o'girilgan so'z, ekran parchasi bilan |
 
 <p align="center">
   <img src="docs/media/demo.gif" width="720" alt="bitg Windows'da: eskicha yozilgan «O'zbekiston shaharlari: Toshkent» probel bosilishi bilan «Özbekiston şaharlari: Toşkent» bo'ladi; «Please check the schedule» inglizcha qoladi, «keyin choy ichamiz» esa «keyin çoy içamiz» bo'ladi">
 </p>
 
 <sub>Haqiqiy yozuv: Release'dagi MSI toza Windows VM'ga o'rnatilgan, tugmalar odam tezligida bosilgan, natija yadro bilan
-solishtirilgan ([`tools/demo`](tools/demo), [`demo.yml`](.github/workflows/demo.yml)).</sub>
+solishtirilgan ([`tools/demo`](tools/demo), [`demo.yml`](.github/workflows/demo.yml)). Demo skrinshotlari:
+`cd demo && npm ci && npm run site:screenshots` ([`demo/`](demo/README.md)).</sub>
 
 ```text
 $ bitg "O'zbekiston shaharlari: Toshkent, Samarqand"
@@ -35,6 +56,17 @@ Please check the schedule, keyin çoy içamiz
 $ bitg old --ascii "Özbekiston şaharlari"
 O'zbekiston shaharlari
 ```
+
+## Tez boshlash
+
+| Tizim | Bitta buyruq | Batafsil |
+|---|---|---|
+| Windows 10/11 | [MSI](https://github.com/dtwinuz/bitg/releases/latest) yoki `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket; scoop install dtwinuz/bitg` | [O'rnatish (Windows)](#ornatish-windows-1011-x64) |
+| Ubuntu / Debian | `sudo apt install bitg` ([bitg.uz/apt](https://bitg.uz/apt/) ombori ulangandan keyin) | [O'rnatish (Linux)](#ornatish-linux-ubuntu-2204-debian-12-x64) |
+| macOS 11+ (sinov) | `brew install --cask dtwinuz/tap/bitg` | [O'rnatish (macOS)](#ornatish-macos-11-apple-m-va-intel--sinov) |
+| Brauzerda | o'rnatmasdan: [jonli demo](https://wonmor.io/demo/bitg/) yoki [bitg.uz](https://bitg.uz) | [`demo/`](demo/README.md) |
+
+So'ng tizimning til almashtirgichida (Windows'da **Win + Probel**) «bitg» ni tanlang va odatdagidek yozing.
 
 ## Nimasi bilan boshqacha
 
@@ -203,7 +235,7 @@ Log'larda yozgan matningiz yo'q: faqat dastur nomi, hodisa va xato kodi (`conver
 [Releases](https://github.com/dtwinuz/bitg/releases) dan paketni oling. IBus (Ubuntu, Debian GNOME standarti):
 
 ```bash
-sudo apt install ./bitg_0.4.0_amd64.deb      # IBus dvigateli + bitg CLI
+sudo apt install ./bitg_0.7.0_amd64.deb      # IBus dvigateli + bitg CLI
 ibus restart                                  # yoki tizimdan chiqib qayta kiring
 ```
 
@@ -219,7 +251,7 @@ sudo apt update && sudo apt install bitg     # Fcitx5: fcitx5-bitg
 ```
 
 So'ng **Sozlamalar → Klaviatura → Kiritish manbasi qo'shish → O'zbek → bitg** va **Super + Probel** bilan tanlang.
-Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.4.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
+Fcitx5 ishlatsangiz (KDE va boshqalar), `fcitx5-bitg_0.7.0_amd64.deb` ni o'rnatib, `fcitx5-configtool` da «bitg» ni
 qo'shing — bu qo'shimcha hozircha **sinov bosqichida**.
 
 | Nima | Qayerda |
@@ -286,6 +318,16 @@ ibus restart
 
 ### O'rnatish (macOS 11+, Apple M va Intel) — sinov
 
+Terminal'da bitta buyruq — yuklaydi, SHA-256 ni tekshiradi va o'rnatadi (ogohlantirish oynasisiz):
+
+```bash
+curl -fsSL https://bitg.uz/mac.sh | sh
+```
+
+Nega Terminal: `.pkg` hozircha Apple Developer ID bilan imzolanmagan (pullik). Brauzer yuklagan faylga macOS karantin
+belgisini qo'yadi va Finder uni Gatekeeper'da to'xtatadi; `curl` bu belgini qo'ymaydi, `installer` esa Finder
+tekshiruvidan o'tmaydi. Skript: [`tools/site/mac.sh`](tools/site/mac.sh).
+
 Homebrew bilan ([dtwinuz/homebrew-tap](https://github.com/dtwinuz/homebrew-tap)), `brew upgrade` bilan yangilanadi:
 
 ```bash
@@ -298,7 +340,7 @@ sahifada va [Releases](https://github.com/dtwinuz/bitg/releases) da): bitta univ
 Baribir ochish**, yoki terminalda:
 
 ```bash
-sudo installer -pkg ~/Downloads/bitg-0.4.0-macos.pkg -target /
+sudo installer -pkg ~/Downloads/bitg-0.5.0-macos.pkg -target /
 ```
 
 bitg `/Library/Input Methods/bitg.app` ga yoziladi va kiritish manbalariga o'zi qo'shiladi (ko'rinmasa — tizimdan
@@ -351,7 +393,7 @@ Fayllar (qo'lda tahrirlash ham mumkin): `%APPDATA%\bitg\settings.ini` (`enabled`
 |---|---|---|
 | `öozbek`, `şshapaloq`, `qqo'l` — so'z o'girilib, darhol buzilib qaytadi (logda `converted` va shu soniyada `undo`) | bitg o'zi yuborgan Backspace'ni foydalanuvchiniki deb bildi va «bekor qilish»ni ishga tushirdi: Qt `dwExtraInfo` belgisini (RETYPE_TAG) TSF'ga yetkazmaydi | 2026-11-12 tuzatildi: belgiga qo'shimcha sanagich (`State::take_retype`, 1.5 s oyna). Telegram logida o'z-o'zidan `undo` endi yo'q |
 | Tez yozganda so'z aralashadi (`shşahar`, `qo'l shaşap`) | probeldan keyingi Backspace + yangi so'z navbat oxiriga tushadi, foydalanuvchi oldindan yozgan harflar esa ulardan oldin turadi — Backspace'lar yangi harflarni o'chiradi | 2026-11-12 tuzatildi: tahrir navbatda turganda bosilgan tugmalar ushlanib, undan keyin qayta yuboriladi (tartib bo'yicha taniladi, `dwExtraInfo` kerak emas). Logda `fallback: keys typed ahead of retype, reordered`. CI'dagi Qt e2e tasdiqlagan; **Telegramda qo'lda tasdiqlanmagan** |
-| Birinchi so'z o'girilmaydi / `word not tracked` | sabab endi logda: `fallback: word not tracked: <sabab>` | log kutilmoqda |
+| Birinchi so'z yoki tuzatilgan so'z o'girilmaydi / `word not tracked` | sichqoncha, strelka, Ctrl/Alt/Win yoki so'zdan ortiq Backspace'dan keyin so'z "noaniq" deb tashlanardi | 0.6.0 da tuzatildi: kursorning so'z ichidagi o'rni kuzatiladi, maydon bo'shligi dasturdan so'raladi. Sichqoncha bilan so'z **ichiga** bosib tuzatilgan so'z hali o'girilmaydi — belgilab `Ctrl+Shift+Y` |
 | Qotish | har tugma ishlovchisi ≥25 ms bo'lsa `slow test key / key down: N ms` | log kutilmoqda |
 
 Telegramning o'zini avtomatik sinab bo'lmaydi: haqiqiy klaviatura bosishi (SendInput) kerak, ishlab chiquvchi mashinasida
@@ -431,25 +473,32 @@ sessiyasida yoziladi (eski IMM32 dasturlarida qisqa kompozitsiya bilan), AltGr q
 "preserved key". Ctrl/Alt/Win bilan tezkor tugmalar inglizcha joyida, o'chirilgan dasturlarda (terminallar)
 tugmalar o'zgarmaydi.
 
-**Backspace bilan bekor qilish:** so'z o'girilgandan keyin darhol Backspace bosilsa, asl so'z qaytadi va shu
-dasturda boshqa o'girilmaydi. `exceptions.txt` ga doimiy yozish alohida sozlama — «Qaytarilgan so'zni istisnoga
+**Backspace bilan bekor qilish:** so'z o'girilgandan keyin darhol Backspace bosilsa, asl so'z faqat shu safar
+qaytadi, yashirin ro'yxat yo'q: keyingi safar so'z yana o'giriladi. `exceptions.txt` ga doimiy yozish alohida sozlama — «Qaytarilgan so'zni istisnoga
 yozish» (`undo_remember`, standart holatda **o'chiq**). Istisnolar sahifasida qidirish va o'chirish bor.
 
 **Brendlar:** `crates/bitg-core/src/data/names.txt` — sh/ch li savdo belgilari (Photoshop, Chevrolet, Toshiba)
 o'zbek qo'shimchasi bilan ham o'girilmaydi. Kishi va joy nomlari ro'yxatda yo'q: ular o'zbek imlosida yoziladi.
 
-### Belgilangan matnni o'girish (Ctrl+Shift+Y)
+### Belgilangan matnni o'girish (probel, Enter yoki Ctrl+Shift+Y)
+
+**Probel yoki Enter:** bitg klaviaturasi yoqiq bo'lsa, eski matnni belgilab shu tugmani bosing — matn o'chmaydi, o'rnida yangi
+alifboga o'tadi, faqat o'zgargan harflar almashadi. O'giriladigan so'z bo'lmasa tugma odatdagidek ishlaydi. Matnini
+kiritish usuliga bermaydigan dasturlarda (Telegram Desktop, eski Win32 maydonlar) ishlamaydi — u yerda tugma bor.
+O'chirish: `select_space=0`.
 
 Istalgan dasturda (bitg klaviaturasi tanlanmagan bo'lsa ham) matnni belgilab **Ctrl+Shift+Y** bosing — u o'sha
 joyda yangi alifboga o'tadi. Tugmani tray ilovasi ushlaydi: Ctrl+C bilan matn olinadi, sozlamalaringiz
 (istisnolar, inglizcha so'zlar, tutuq) bilan o'giriladi va Ctrl+V bilan joylanadi; clipboard'dagi avvalgi
 narsa keyin joyiga qaytariladi. Hech narsa belgilanmagan bo'lsa yoki matn o'zgarmasa — hech narsa qilinmaydi.
+**Kirill matn** ham shu tugma bilan bir qadamda yangi alifboga o'tadi (Ўзбекистон шаҳри → Özbekiston şahri), avval
+eski lotinga o'girish shart emas. Eski lotin kerak bo'lsa: Qoidalar → «Eski lotinga o'girish tugmasi».
 Terminallarda (Dasturlar ro'yxati) ishlamaydi, chunki u yerda Ctrl+C jarayonni to'xtatadi.
 
 Sozlamalar → **Qoidalar → Belgilangan matn**: yoqish/o'chirish va tugmalar (Ctrl+Shift+Y, Ctrl+Shift+B,
 Ctrl+Shift+F8). `settings.ini` da: `hotkey=1`, `hotkey_keys=ctrl+shift+y` (Ctrl, Alt yoki Win bilan istalgan
-harf, raqam yoki F1–F24), `hotkey_old_keys=` — teskari yo'nalish (yangi → eski lotin), standart holatda
-o'chiq. Tugma boshqa dasturda band bo'lsa, oynada shu haqda yoziladi.
+harf, raqam yoki F1–F24), `hotkey_old_keys=` — ikkinchi tugma, eski lotinga (yangi alifbodan yoki kirilldan),
+standart holatda o'chiq. Tugma boshqa dasturda band bo'lsa, oynada shu haqda yoziladi.
 
 ## Lug'at
 
@@ -549,6 +598,21 @@ ishlaydi. Ichida turkiy tillar uchun tarjimon va ovozli kiritish ham bor —
 [tilmoch.ai](https://tilmoch.ai/ru/product/mobile). O'rnatish qadamlari:
 [bitg.uz/yangi-harflarni-yozish](https://bitg.uz/yangi-harflarni-yozish/#telefon). Tilmoch'ning kompyuter klaviatura
 tartibi (Windows, macOS) bitg'da `tilmoch` tartibi sifatida bor.
+
+## Qo'llab-quvvatlovchilar
+
+<p align="center">
+  <a href="https://wonmor.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wonmortech/brand/main/logo/lockup-on-dark.svg">
+      <img src="https://raw.githubusercontent.com/wonmortech/brand/main/logo/lockup-on-light.svg" alt="wonmortech" height="56">
+    </picture>
+  </a>
+</p>
+
+bitg [wonmortech](https://github.com/wonmortech) ([wonmor.io](https://wonmor.io)) tomonidan qo'llab-quvvatlanadi.
+Loyihaga qanday yordam berish mumkin: [bitg.uz/homiylar](https://bitg.uz/homiylar/).
+*bitg is supported by [wonmortech](https://github.com/wonmortech).*
 
 ## Hissa qo'shish
 
