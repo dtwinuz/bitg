@@ -113,12 +113,20 @@ for row, start in (("qwertyuiop[]", 0x10), ("asdfghjkl;'", 0x1E), ("zxcvbnm,./",
         SCAN[c] = start + i
 SCAN[" "] = 0x39
 SHIFTED = {"{": "[", "}": "]", ":": ";", '"': "'"}
-SHIFT, BACK = 0x2A, 0x0E
+SHIFT, BACK, ENTER = 0x2A, 0x0E, 0x1C
+LEFT, RIGHT, HOME, END, DEL, ESC = 0x4B, 0x4D, 0x47, 0x4F, 0x53, 0x01
 
 
 def tap(code):
     scan(code)
     scan(code, up=True)
+
+
+def nav(code, n=1):
+    """Kursor tugmasi (kengaytirilgan skan-kod: aks holda numpad)."""
+    for _ in range(n):
+        scan(code, ext=True)
+        scan(code, up=True, ext=True)
 
 
 def type_keys(keys):
@@ -269,6 +277,36 @@ def main():
         # 2) Darhol Backspace: asl so'z qaytadi (o'z Backspace'larimizni foydalanuvchiniki deb bilmaydi)
         lambda: tap(BACK), w, w, lambda: check("undo: backspace restores", "shahar"),
         lambda: type_keys(" "), w, lambda: check("undo: word kept on next space", "shahar "),
+        # Yashirin ro'yxat yo'q: keyingi safar o'sha so'z yana o'giriladi (undo_remember=0)
+        lambda: type_keys("shahar "), w, w, lambda: check("undo: only that time", "shahar şahar "),
+        # Enter (Telegram'da xabarni yuboradi): oxirgi so'z Enter'dan oldin o'giriladi
+        clear, lambda: type_keys("choy"), lambda: tap(ENTER), w, w, lambda: check("enter: single word", "çoy\n"),
+        clear, lambda: type_keys("salom shahar"), lambda: tap(ENTER), w, w, w,
+        lambda: check("enter: last word of sentence", "salom şahar\n"),
+        # So'z tuzatilib, keyin probel yoki Enter bosilgan
+        clear, lambda: type_keys("shaar"), lambda: nav(LEFT, 2), lambda: type_keys("h"), lambda: nav(RIGHT, 2),
+        lambda: type_keys(" "), w, w, lambda: check("edited with arrows, space", "şahar "),
+        clear, lambda: type_keys("shaar"), lambda: nav(LEFT, 2), lambda: type_keys("h"), lambda: nav(END),
+        lambda: type_keys(" "), w, w, lambda: check("edited, End, space", "şahar "),
+        clear, lambda: type_keys("hoy"), lambda: nav(HOME), lambda: type_keys("c"), lambda: nav(END),
+        lambda: type_keys(" "), w, w, lambda: check("edited at Home, End, space", "çoy "),
+        clear, lambda: type_keys("choxy"), lambda: nav(LEFT, 2), lambda: nav(DEL), lambda: nav(RIGHT),
+        lambda: type_keys(" "), w, w, lambda: check("edited with Delete key, space", "çoy "),
+        # Kursor so'z ichida: butun so'z o'giriladi, qator kursor turgan joydan bo'linadi
+        clear, lambda: type_keys("shaar"), lambda: nav(LEFT, 2), lambda: type_keys("h"), lambda: tap(ENTER), w, w, w,
+        lambda: check("edited, Enter inside the word", "şah\nar"),
+        # Birinchi so'z: dastur maydonni o'zi tozaladi (yuborish tugmasi yoki Esc), so'z probelsiz qolgan edi
+        clear, lambda: type_keys("salom"), w, clear, lambda: tap(ESC), lambda: type_keys("ish "), w, w,
+        lambda: check("first word after send button", "iş "),
+        # Birinchi so'z: Backspace bilan hammasi tozalangan
+        clear, lambda: type_keys("nima gap"), w, lambda: [tap(BACK) for _ in range(12)], w,
+        lambda: type_keys("ish "), w, w, lambda: check("first word after clearing with Backspace", "iş "),
+        # Probel olib tashlanib, so'z davom ettirilgan
+        clear, lambda: type_keys("kitob "), w, lambda: tap(BACK),
+        lambda: type_keys("cha "), w, w, lambda: check("space removed, word continued", "kitobça "),
+        # Begona matn ichiga qo'shilgan bo'lak o'girilmaydi
+        clear, lambda: type_keys("ma ok "), w, lambda: nav(LEFT, 4), lambda: type_keys("ch "), w, w,
+        lambda: check("fragment inside other text kept", "mach  ok "),
         # 3) Apostrofli va inglizcha so'z
         clear, lambda: type_keys("o'zbek "), w, w, lambda: check("apostrophe: o'zbek", "özbek "),
         clear, lambda: type_keys("check "), w, w, lambda: check("english word kept", "check "),
@@ -303,7 +341,8 @@ def main():
         # 9) #41: fokus olayotgan parol maydoni — so'zlar qayta yozilmaydi
         mark("password"),
         lambda: fresh.setEchoMode(QLineEdit.EchoMode.Password), focus_fresh, act("password"), focus_fresh, w, w,
-        lambda: type_keys("choy shoshma "), w, w, w,
+        lambda: type_keys("choy"), lambda: tap(ENTER), w, w, lambda: check_fresh("password + Enter untouched", "choy"),
+        lambda: type_keys(" shoshma "), w, w, w,
         require_active("password", "password field: bitg active in this window"),
         lambda: check_fresh("password field untouched", "choy shoshma "),
         # Nazorat: o'sha oyna oddiy rejimda qayta fokus olsa bitg ishlaydi

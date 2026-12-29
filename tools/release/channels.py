@@ -15,7 +15,7 @@ Har kanal holati:
   waiting  — hali yo'q, lekin relizdan beri kanal muddati (soatda) o'tmagan
   lag      — muddat o'tdi, kanal ortda: tekshirish kerak
   pending  — kanal hali ochilmagan (birinchi paket ko'rib chiqilmoqda yoki akkaunt yo'q): xato emas
-  n/a      — bu reliz kanalga tegishli emas (masalan, pacman ombori 0.4.1 dan)
+  n/a      — bu reliz kanalga tegishli emas (masalan, pacman ombori 0.4.1 dan; Mac paketisiz relizda Homebrew)
   error    — manba javob bermadi yoki formati kutilmagan
 
 lag va error `problems` soniga kiradi; channels.yml shu bo'yicha bitta issue ochadi, yangilaydi yoki yopadi.
@@ -179,14 +179,14 @@ def judge(latest, age_h, found, tolerance, onboarding, since):
     return "waiting" if age_h <= tolerance else "lag"
 
 
-def run(channels, latest, published):
+def run(channels, latest, published, skip=()):
     age_h = (datetime.now(timezone.utc) - published).total_seconds() / 3600
     rows = []
     for key, name, tol, onboarding, since, read, link in channels:
         row = {"key": key, "name": name, "found": None, "tolerance_h": tol, "detail": "", "link": link}
         try:
             row["found"] = read()
-            row["status"] = judge(latest, age_h, row["found"], tol, onboarding, since)
+            row["status"] = "n/a" if key in skip and vkey(row["found"]) < vkey(latest) else judge(latest, age_h, row["found"], tol, onboarding, since)
         except Missing:
             row["status"] = judge(latest, age_h, None, tol, onboarding, since)
         except Exception as e:  # noqa: BLE001 — bitta kanal xatosi qolganlarini to'xtatmaydi, hisobotga yoziladi
@@ -285,7 +285,9 @@ def main():
         sys.exit(f"channels: kutilmagan teg {tag}")
     latest = tag[1:]
     published = datetime.fromisoformat(rel["published_at"].replace("Z", "+00:00"))
-    age_h, rows = run(CHANNELS, latest, published)
+    # Mac paketisiz reliz (RELEASE_SKIP_MAC): Homebrew oldingi versiyada qolishi kutilgan
+    skip = () if any(a["name"].endswith("-macos.pkg") for a in rel.get("assets", [])) else ("homebrew",)
+    age_h, rows = run(CHANNELS, latest, published, skip)
     text, bad = report(latest, age_h, rows)
     sys.stdout.buffer.write(text.encode("utf-8"))
     if a.report:

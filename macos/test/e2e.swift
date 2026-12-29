@@ -16,7 +16,7 @@ import Carbon
 
 let modeID = "uz.bitg.inputmethod.bitg.latin"
 
-/// (nom, tugmalar, kutilgan matn). "\u{8}" = Backspace, "\n" = Return. backspace_undo so'zni eslab qoladi — oxirida.
+/// (nom, tugmalar, kutilgan matn). "\u{8}" = Backspace, "\n" = Return. backspace_undo — oxirida.
 let cases: [(String, String, String)] = [
     ("direct_converts", "keyin choy ichamiz ", "keyin çoy içamiz "),
     ("english_untouched", "Please check the schedule ", "Please check the schedule "),

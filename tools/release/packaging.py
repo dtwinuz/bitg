@@ -273,15 +273,14 @@ def main():
     plist = (ROOT / "macos" / "Info.plist").read_text(encoding="utf-8")
     bundle = re.search(r"<key>CFBundleIdentifier</key>\s*<string>([^<]+)</string>", plist).group(1)
     msi, pkg = a.dist / f"bitg-{ver}-x64.msi", a.dist / f"bitg-{ver}-macos.pkg"
-    for f in (msi, pkg):
-        if not f.exists():
-            sys.exit(f"packaging: {f} yo'q (GitHub Release'dan dist/ ga yuklang)")
+    if not msi.exists():
+        sys.exit(f"packaging: {msi} yo'q (GitHub Release'dan dist/ ga yuklang)")
     pcode = a.product_code or product_code(msi)
     if not pcode:
         sys.exit("packaging: MSI ProductCode o'qilmadi (--product-code bering)")
     w = winget(ver, sha(msi), pcode, upgrade_code(), a.out)
     ch = chocolatey(ver, sha(msi), a.out)
-    c = cask(ver, sha(pkg), bundle, a.out)
+    c = cask(ver, sha(pkg), bundle, a.out) if pkg.exists() else "cask o'zgarmadi (relizda Mac paketi yo'q)"
     print(f"packaging: {w}, {ch}, {c}")
 
 

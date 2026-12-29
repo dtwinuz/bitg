@@ -9,6 +9,22 @@ fn c(s: &str) -> String {
 }
 
 #[test]
+fn turned_comma_all_caps_is_converted() {
+    assert_eq!(c("OʻZBEKISTON GʻALABA"), "ÖZBEKISTON ĞALABA");
+    assert_eq!(c("MAʻNO"), "MAʼNO");
+    assert_eq!(c("OʻBrien"), "OʻBrien");
+}
+
+#[test]
+fn foreign_name_without_sh_ch_next_to_foreign_name_is_kept() {
+    assert_eq!(c("Michael Jordan keldi."), "Michael Jordan keldi.");
+    assert_eq!(
+        c("Charlie Chaplin va Gofur keldi."),
+        "Charlie Chaplin va Ğofur keldi."
+    );
+}
+
+#[test]
 fn uzbek_sentences() {
     assert_eq!(
         c("O'zbekiston shaharlari: Toshkent"),
@@ -177,6 +193,31 @@ fn cyrillic() {
 }
 
 #[test]
+fn cyrillic_to_old_latin() {
+    let old = |s: &str| to_old(s, OldStyle::Ascii);
+    assert_eq!(old("Ўзбекистон шаҳарлари"), "O'zbekiston shaharlari");
+    assert_eq!(old("ТОҒ ЧЎЛ, Чой, ЁШЛАР"), "TOG' CHO'L, Choy, YOSHLAR");
+    assert_eq!(old("Исҳоқ маъноси"), "Is'hoq ma'nosi");
+    assert_eq!(old("объект, мўъжиза"), "obyekt, mo'jiza");
+    assert_eq!(
+        to_old("Ўзбек маъно", OldStyle::Official),
+        "O\u{02BB}zbek ma\u{02BC}no"
+    );
+    // Aralash matn: eski lotin so'z buzilmaydi, yangi alifbodagisi o'giriladi.
+    assert_eq!(
+        old("шаҳар / shahar\r\nşahar 5%"),
+        "shahar / shahar\r\nshahar 5%"
+    );
+}
+
+#[test]
+fn decomposed_cyrillic_from_pdf() {
+    assert_eq!(c("Туи\u{0306}"), "Tuy");
+    assert_eq!(c("У\u{0306}збек е\u{0308}шлар"), "Özbek yoşlar");
+    assert_eq!(to_old("бу\u{0306}з", OldStyle::Ascii), "bo'z");
+}
+
+#[test]
 fn acronyms_without_vowels_are_kept() {
     assert_eq!(c("TSH va PTCH bo'yicha"), "TSH va PTCH böyiça");
     assert_eq!(c("CH-III bosqich"), "CH-III bosqiç");
@@ -232,6 +273,9 @@ fn english_name_with_uzbek_suffix_is_kept() {
     assert_eq!(c("Sheindan ko'ylak oldim"), "Sheindan köylak oldim");
     assert_eq!(c("Bershkada chegirma bor"), "Bershkada çegirma bor");
     assert_eq!(c("Shiseido kremi qimmat"), "Shiseido kremi qimmat");
+    assert_eq!(c("Marshall juda chiroyli"), "Marshall juda çiroyli");
+    assert_eq!(c("Shokzni yugurishda taqaman"), "Shokzni yugurişda taqaman");
+    assert_eq!(c("Chigo shovqinsiz ishlaydi"), "Chigo şovqinsiz işlaydi");
 }
 
 #[test]
