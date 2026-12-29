@@ -3,6 +3,14 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.7.3 — 2026-12-29
+
+### Yangi
+- **Mac paketi yana bor.** Oxirgisi 0.5.0 edi. Kirilldan o'girish imlosining 0.6 va 0.7 dagi tuzatishlari endi Mac'da ham ishlaydi.
+
+### Yaxshilandi
+- **bitg.uz soddalashdi.** Matn kam, ikonka va rasm ko'p, yuklab olishda tizimingizni tanlaysiz.
+
 ## 0.7.2 — 2026-12-29
 
 ### Yangi

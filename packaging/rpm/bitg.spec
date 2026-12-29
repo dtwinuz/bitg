@@ -10,7 +10,7 @@
 %global _lto_cflags %{nil}
 
 Name:           bitg
-Version:        0.7.2
+Version:        0.7.3
 Release:        1%{?dist}
 Summary:        Uzbek input method for the new 2026 Latin alphabet
 
@@ -172,6 +172,9 @@ desktop-file-validate %{buildroot}%{_sysconfdir}/xdg/autostart/bitg.desktop
 %{_datadir}/icons/hicolor/scalable/apps/fcitx-bitg.svg
 
 %changelog
+* Tue Dec 29 2026 dtwinuz <info@dtwin.uz> - 0.7.3-1
+- Update to 0.7.3 (macOS package; no Linux changes)
+
 * Tue Dec 29 2026 dtwinuz <info@dtwin.uz> - 0.7.2-1
 - Update to 0.7.2 (Windows settings window; no Linux changes)
 
