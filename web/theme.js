@@ -8,4 +8,5 @@
   try { t = localStorage.getItem('bitg-theme'); a = localStorage.getItem('bitg-abc'); } catch (e) {}
   if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
   if (a === 'new') d.setAttribute('data-abc', 'new');
+  d.setAttribute('data-js', ''); // JS'siz hamma bo'lim ko'rinib turadi
 })();

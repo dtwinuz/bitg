@@ -204,6 +204,16 @@
       function () { state.textContent = msg.fail; });
   }
 
+  // ---------- havola yopiq bo'limga olib borsa (#apt), bo'lim ochiladi ----------
+  function openHash() {
+    var id = decodeURIComponent(location.hash.slice(1)), t = id && doc.getElementById(id);
+    if (!t) return;
+    for (var d = t.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    if (!t.hasAttribute('data-pane')) t.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openHash);
+  openHash();
+
   // ---------- buyruqlarni nusxalash: har <pre>, SHA-256 va [data-copy-text] ----------
   var CP = { uz: ['Nusxalash', 'Nusxalandi'], ru: ['Копировать', 'Скопировано'], en: ['Copy', 'Copied'] }[
     (root.lang || 'uz').slice(0, 2)] || ['Nusxalash', 'Nusxalandi'];

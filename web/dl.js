@@ -124,8 +124,43 @@
     }
   }
 
-  // ---------- yuklab olish sahifasi: "sizning tizimingiz" eslatmasi ----------
-  put($('[data-os-slot]'), 'hint-' + os);
+  // ---------- yuklab olish sahifasi: tizim tanlash (havoladagi #bo'lim ustun, keyin aniqlangan tizim) ----------
+  var picks = $$('[data-pick]'), panes = $$('[data-pane]');
+  if (picks.length) {
+    var show = function (name) {
+      if (!panes.some(function (p) { return p.getAttribute('data-pane') === name; })) return;
+      panes.forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-pane') === name); });
+      picks.forEach(function (a) {
+        var on = a.getAttribute('data-pick') === name;
+        a.classList.toggle('is-on', on); a.setAttribute('aria-selected', String(on)); a.tabIndex = on ? 0 : -1;
+      });
+    };
+    var fromHash = function () {
+      var t = location.hash.length > 1 && doc.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var p = t && t.closest('[data-pane]');
+      if (!p) return false;
+      show(p.getAttribute('data-pane'));
+      if (t !== p) t.scrollIntoView();
+      return true;
+    };
+    picks.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(a.getAttribute('data-pick'));
+        try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
+      });
+      a.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        var n = picks[(i + d + picks.length) % picks.length];
+        n.focus(); show(n.getAttribute('data-pick'));
+      });
+    });
+    window.addEventListener('hashchange', fromHash);
+    show('win');
+    if (!fromHash()) show(os);
+  }
 
   // ---------- rahmat sahifasi: fayl shu yerdan yuklanadi, o'rnatish qadamlari ko'rsatiladi ----------
   var ty = $('#dc-ty');

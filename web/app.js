@@ -448,6 +448,35 @@
     }, Promise.resolve());
   });
 
+  // ---------- #belgilab: kirill matn -> yangi / eski lotin (bitg yadrosi natijasi, crates/bitg-settings/src/hotkey.rs) ----------
+  var hkBox = $('#bg-hk'), hkTxt = $('#bg-hk-txt'), hkBtns = $$('[data-hk]', hkBox), hkAuto = true, hkN = 0;
+  var HK = { src: 'Шаҳарда чой ичамиз', 'new': 'Şaharda çoy içamiz', old: 'Shaharda choy ichamiz' };
+  function hkPlay(dir) {
+    var n = ++hkN, live = function () { return n === hkN; };
+    hkBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hk') === dir)); b.classList.remove('is-down'); });
+    hkTxt.className = ''; hkTxt.textContent = HK.src; hkTxt.lang = 'uz-Cyrl';
+    void hkTxt.offsetWidth;
+    hkTxt.classList.add('is-sel');
+    return sleep(reduced() ? 0 : 900).then(function () {
+      if (!live()) return;
+      var b = $('[data-hk="' + dir + '"]', hkBox);
+      b.classList.add('is-down');
+      setTimeout(function () { b.classList.remove('is-down'); }, 220);
+      hkTxt.textContent = HK[dir]; hkTxt.lang = 'uz';
+      hkTxt.classList.add('is-done');
+      if (!reduced()) hkTxt.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: EASE });
+      return sleep(2600).then(function () { return live(); });
+    });
+  }
+  function hkLoop(dir) {
+    seen(hkBox).then(function () { return hkPlay(dir); }).then(function (ok) {
+      if (ok && hkAuto && !reduced()) hkLoop(dir === 'new' ? 'old' : 'new');
+    });
+  }
+  hkBtns.forEach(function (b) { b.addEventListener('click', function () { hkAuto = false; hkPlay(b.getAttribute('data-hk')); }); });
+  watch(hkBox);
+  hkLoop('new');
+
   // ---------- #dasturlar: tablar ----------
   var BAR = '<div class="bg-win__bar"><i></i><i></i><i></i><span>';
   var APPS = {

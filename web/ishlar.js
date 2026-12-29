@@ -143,7 +143,8 @@
         it.hidden = !ok;
         if (ok) n++;
       });
-      days.forEach(function (d) { d.hidden = !d.querySelector('.nt-it:not([hidden])'); });
+      var on = state.cat !== 'all' || state.st !== 'all' || !!q;
+      days.forEach(function (d) { d.hidden = !d.querySelector('.nt-it:not([hidden])'); d.open = on; });
       if (countEl) countEl.textContent = countEl.getAttribute('data-tpl').replace('{n}', n);
       if (empty) empty.hidden = n !== 0;
     };

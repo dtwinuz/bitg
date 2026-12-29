@@ -161,7 +161,7 @@ yopish va kompyuterni qayta yuklash shart emas.
 ```powershell
 scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket
 scoop install dtwinuz/bitg   # Scoop: ishlaydi, relizdan keyin o'zi yangilanadi
-winget install bitg          # Microsoft katalogida ko'rib chiqilmoqda: microsoft/winget-pkgs#478645
+winget install bitg          # Microsoft katalogi: 0.3.0 bor, yangisi tekshiruvda (winget-pkgs#520696)
 choco install bitg           # Chocolatey: community.chocolatey.org moderatsiyasida
 ```
 

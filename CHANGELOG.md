@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+### O'zgardi
+- **Sayt: kam matn, ko'proq rasm** — ichki sahifalar ikonkali ochiladigan bo'limlarga o'tdi, kirish matni bir gap.
+  Yuklab olish sahifasida tizim tanlanadi va uch qadam rasm bilan ko'rsatiladi. Bosh sahifaga «belgilang va bosing» namunasi
+  qo'shildi.
+
 ## [0.7.2] — 2026-12-29
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.
