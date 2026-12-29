@@ -43,7 +43,7 @@
   });
 
   // ---------- namuna holat ----------
-  var VERSION = D.version || "0.7.1";
+  var VERSION = D.version || "0.7.2";
   var settings = {
     enabled: true, english_guard: true, cyrillic: true, restore_apostrophes: true, tutuq: "\u02BC",
     fallback: true, undo_backspace: true, undo_remember: true, disabled_apps: (D.default_apps || []).slice(),
@@ -246,7 +246,7 @@
   });
 
   // ---------- hash yo'llar: #/try, #/rules ... (statik hostda to'g'ridan-to'g'ri havola) ----------
-  var PAGES = ["home", "try", "text", "rules", "kb", "apps", "ex", "news", "fb", "about"];
+  var PAGES = ["home", "try", "text", "keys", "rules", "kb", "apps", "ex", "news", "fb", "about"];
   function syncHash() {
     var cur = document.querySelector("nav button[aria-current]");
     if (cur && location.hash !== "#/" + cur.dataset.page) history.replaceState(null, "", "#/" + cur.dataset.page);

@@ -158,6 +158,9 @@ pub fn stale_installer(name: &str, current: &str) -> bool {
         .is_some_and(|v| valid_version(v) && !newer(v, current))
 }
 
+/// Tanlash uchun ko'rsatiladigan versiyalar soni.
+const MAX_VERSIONS: usize = 8;
+
 /// Tekshirilgan manifest.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Update {
@@ -173,6 +176,49 @@ pub struct Update {
 /// Manifestni tekshiradi. `Ok(None)` — joriy versiya eng yangisi.
 pub fn parse_manifest(text: &str, current: &str) -> Result<Option<Update>, String> {
     let v: Value = serde_json::from_str(text).map_err(|_| "manifest JSON emas".to_string())?;
+    entry(&v, current)
+}
+
+/// Joriy versiyadan yangi hamma versiyalar, eng yangisi birinchi. Manifestning o'zi — eng yangisi; `versions` dan
+/// foydalanuvchi oraliq versiyani tanlashi mumkin (undagi noto'g'ri yozuv tashlab ketiladi). Bo'sh — joriy eng yangisi.
+pub fn parse_versions(text: &str, current: &str) -> Result<Vec<Update>, String> {
+    let Some(latest) = parse_manifest(text, current)? else {
+        return Ok(Vec::new());
+    };
+    let v: Value = serde_json::from_str(text).map_err(|_| "manifest JSON emas".to_string())?;
+    let mut list: Vec<Update> = v
+        .get("versions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| entry(e, current).ok().flatten())
+        .filter(|u| newer(&latest.version, &u.version))
+        .collect();
+    list.sort_by(|a, b| {
+        if newer(&a.version, &b.version) {
+            std::cmp::Ordering::Less
+        } else if newer(&b.version, &a.version) {
+            std::cmp::Ordering::Greater
+        } else {
+            a.version.cmp(&b.version)
+        }
+    });
+    list.dedup_by(|a, b| a.version == b.version);
+    list.truncate(MAX_VERSIONS - 1);
+    list.insert(0, latest);
+    Ok(list)
+}
+
+/// O'rnatiladigan versiya: foydalanuvchi tanlagani, tanlamagan bo'lsa — eng yangisi. Tanlangani ro'yxatda yo'q — `None`.
+pub fn choose<'a>(list: &'a [Update], wanted: Option<&str>) -> Option<&'a Update> {
+    match wanted {
+        Some(w) => list.iter().find(|u| u.version == w),
+        None => list.first(),
+    }
+}
+
+/// Manifestdagi bitta versiya yozuvi. `Ok(None)` — joriydan yangi emas.
+fn entry(v: &Value, current: &str) -> Result<Option<Update>, String> {
     let s = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let version = s("version");
     if !valid_version(&version) || parts(&version).is_none() {
@@ -234,6 +280,15 @@ pub fn update_json(u: &Update) -> Value {
     json!({
         "version": u.version, "date": u.date, "notes": u.notes, "size": u.size, "page": u.page,
     })
+}
+
+/// Eng yangi versiya va tanlash uchun hammasi (`versions`).
+pub fn updates_json(list: &[Update]) -> Value {
+    let mut v = list.first().map(update_json).unwrap_or(Value::Null);
+    if v.is_object() {
+        v["versions"] = list.iter().map(update_json).collect();
+    }
+    v
 }
 
 /// Yuklangan faylning SHA-256 (kichik hex).
@@ -343,6 +398,48 @@ mod tests {
             parse_manifest(&odd_page, "0.1.0").unwrap().unwrap().page,
             ""
         );
+    }
+
+    #[test]
+    fn newest_first_and_user_can_choose() {
+        let one = |v: &str| GOOD.replace("0.4.0", v);
+        let with = |top: &str, list: &[String]| {
+            let mut m: Value = serde_json::from_str(&one(top)).unwrap();
+            m["versions"] = list
+                .iter()
+                .map(|e| serde_json::from_str::<Value>(e).unwrap())
+                .collect();
+            m.to_string()
+        };
+        let names = |l: &[Update]| l.iter().map(|u| u.version.clone()).collect::<Vec<_>>();
+        let evil = one("0.6.1").replace("https://github.com/dtwinuz/", "https://evil.example/");
+        let m = with(
+            "0.7.2",
+            &[
+                one("0.6.0"),
+                one("0.7.2"),
+                one("0.7.0"),
+                one("0.7.0"),
+                one("0.5.0"),
+                one("0.4.0"),
+                one("0.9.0"),
+                evil,
+            ],
+        );
+        // 0.5.0 dan: eng yangisi birinchi; joriy, eski, takror, manifestdan yangi va begona manzilli yozuvlar yo'q.
+        let l = parse_versions(&m, "0.5.0").unwrap();
+        assert_eq!(names(&l), ["0.7.2", "0.7.0", "0.6.0"]);
+        assert_eq!(choose(&l, None).unwrap().version, "0.7.2");
+        assert_eq!(choose(&l, Some("0.6.0")).unwrap().version, "0.6.0");
+        assert_eq!(choose(&l, Some("0.5.0")), None);
+        let j = updates_json(&l);
+        assert_eq!(j["version"], "0.7.2");
+        assert_eq!(j["versions"].as_array().unwrap().len(), 3);
+        // `versions` yo'q manifest ham o'qiladi; eng yangisida ro'yxat bo'sh.
+        assert_eq!(names(&parse_versions(GOOD, "0.3.1").unwrap()), ["0.4.0"]);
+        assert!(parse_versions(&m, "0.7.2").unwrap().is_empty());
+        assert_eq!(updates_json(&[]), Value::Null);
+        assert!(parse_versions("nope", "0.1.0").is_err());
     }
 
     #[test]

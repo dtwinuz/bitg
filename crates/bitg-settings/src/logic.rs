@@ -553,7 +553,7 @@ mod tests {
         let c = config_from(&json!({}), &[]);
         assert_eq!(
             (c.hotkey, c.hotkey_keys.as_str(), c.hotkey_old_keys.as_str()),
-            (true, "ctrl+shift+y", "")
+            (true, "ctrl+shift+y", "ctrl+shift+o")
         );
         let c = config_from(
             &json!({"hotkey": false, "hotkey_keys": "Ctrl+Shift+B", "hotkey_old_keys": "ctrl+shift+o"}),
@@ -576,7 +576,7 @@ mod tests {
             &[],
         );
         assert_eq!(bad.hotkey_keys, "ctrl+shift+y");
-        assert!(bad.hotkey_old_keys.is_empty());
+        assert_eq!(bad.hotkey_old_keys, "ctrl+shift+o");
     }
 
     #[test]

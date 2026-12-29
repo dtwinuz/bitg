@@ -120,15 +120,19 @@ pub enum Direction {
 }
 
 /// Belgilangan matnni o'giradi (foydalanuvchi sozlamalari: istisnolar, inglizcha so'zlar, tutuq...).
-/// Bo'sh yoki o'zgarmagan matn — `None`: clipboard qaytariladi, hech narsa joylanmaydi.
+/// Kirill doim o'giriladi: `cyrillic` sozlamasi faqat yozish paytiga tegishli, bu yerda esa matnni foydalanuvchining
+/// o'zi belgilab, tugmani bosgan. Bo'sh yoki o'zgarmagan matn — `None`: clipboard qaytariladi, hech narsa joylanmaydi.
 pub fn transform(text: &str, dir: Direction, c: &Config) -> Option<String> {
     if text.trim().is_empty() {
         return None;
     }
     let out = match dir {
-        Direction::New => bitg_core::convert(text, &c.opts),
-        Direction::Old if c.opts.cyrillic => bitg_core::to_old(text, bitg_core::OldStyle::Official),
-        Direction::Old => bitg_core::reverse::to_old(text, bitg_core::OldStyle::Official),
+        Direction::New => {
+            let mut opts = c.opts.clone();
+            opts.cyrillic = true;
+            bitg_core::convert(text, &opts)
+        }
+        Direction::Old => bitg_core::to_old(text, bitg_core::OldStyle::Official),
     };
     (out != text).then_some(out)
 }
@@ -226,7 +230,7 @@ mod win {
     const ID_NEW: i32 = 1;
     const ID_OLD: i32 = 2;
     /// Ctrl+C dan keyin clipboard o'zgarishini kutish.
-    const COPY_TIMEOUT: Duration = Duration::from_millis(300);
+    const COPY_TIMEOUT: Duration = Duration::from_millis(600);
     /// Ctrl+V dan keyin dastur clipboard'ni o'qib ulgurishi uchun.
     const PASTE_DELAY: Duration = Duration::from_millis(400);
     /// Bitta formatning eng katta hajmi (undan kattasi saqlanmaydi).
@@ -762,7 +766,10 @@ mod tests {
             Some("choy şahar")
         );
         let ru = bitg_tsf::config::parse("cyrillic=0", "");
-        assert_eq!(transform("шаҳар", Direction::New, &ru), None);
+        assert_eq!(
+            transform("шаҳар", Direction::New, &ru).as_deref(),
+            Some("şahar")
+        );
         assert_eq!(
             transform("Özbekiston", Direction::Old, &c).as_deref(),
             Some("Oʻzbekiston")
@@ -776,7 +783,10 @@ mod tests {
             transform("Ўзбекистон шаҳри", Direction::Old, &c).as_deref(),
             Some("Oʻzbekiston shahri")
         );
-        assert_eq!(transform("шаҳар", Direction::Old, &ru), None);
+        assert_eq!(
+            transform("шаҳар", Direction::Old, &ru).as_deref(),
+            Some("shahar")
+        );
         // Qator oxirlari saqlanadi.
         assert_eq!(
             transform("shahar\r\nchoy", Direction::New, &c).as_deref(),
@@ -807,7 +817,7 @@ mod tests {
 
     #[test]
     fn status_reports_label() {
-        let c = bitg_tsf::config::parse("hotkey_keys=ctrl+shift+b", "");
+        let c = bitg_tsf::config::parse("hotkey_keys=ctrl+shift+b\nhotkey_old_keys=", "");
         let v = status_json(&c, Some(true), None);
         assert_eq!(v["label"], "Ctrl+Shift+B");
         assert_eq!(
@@ -835,6 +845,14 @@ mod tests {
         );
         let no_hotkey = status_json(&bitg_tsf::config::parse("hotkey=0", ""), Some(false), None);
         assert_eq!(no_hotkey["on"], false);
+    }
+
+    #[test]
+    fn every_suggested_key_is_valid() {
+        // ui.html «Tez tugmalar» dagi tayyor variantlar
+        for k in ["ctrl+shift+y", "alt+y", "f8", "ctrl+shift+o", "alt+o", "f9"] {
+            assert!(parse(k).is_some(), "{k}");
+        }
     }
 
     #[test]

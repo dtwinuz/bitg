@@ -83,6 +83,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          # faqat reliz fayllari: e2e-logs (sinov jurnallari) dist/ ga tushmasin
+          pattern: "{deb,pkg,arch,wasm,msi,attestations}"
           path: dist
           merge-multiple: true
       - name: gh attestation verify (onlayn, bundle bilan, SBOM)
@@ -134,6 +136,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          # faqat reliz fayllari: e2e-logs (sinov jurnallari) dist/ ga tushmasin
+          pattern: "{deb,pkg,arch,wasm,msi,attestations}"
           path: dist
           merge-multiple: true
       - name: Release

@@ -683,6 +683,18 @@ def update_manifest(version, msi, news_text, today):
     }
 
 
+def older_versions(paths, latest, news_text, today):
+    """Oldingi relizlar (ilovada foydalanuvchi tanlashi uchun), yangisi birinchi. Nomi noto'g'ri fayl — xato."""
+    out = []
+    for p in paths:
+        m = re.fullmatch(r"bitg-(\d+\.\d+\.\d+)-x64\.msi", p.name)
+        if not m or not p.exists():
+            raise SystemExit(f"build: oldingi MSI yaroqsiz: {p}")
+        if m[1] != latest:
+            out.append(update_manifest(m[1], p, news_text, today))
+    return sorted(out, key=lambda e: tuple(map(int, e["version"].split("."))), reverse=True)
+
+
 # ---------- /qilingan-ishlar/: tools/site/ishlar.json -> {{ishlar*}} bo'laklari ----------
 ISHLAR = ROOT / "tools" / "site" / "ishlar.json"
 ISH_STATUS = {"live": "Jonli", "review": "Ko‘rib chiqilmoqda", "waiting": "Kutilmoqda", "ready": "Tayyor"}
@@ -832,6 +844,12 @@ def selftest():
                                 "sha256": hashlib.sha256(b"abc").hexdigest()}, m
         assert m["date"] == "2026-11-14" and m["page"].endswith("/tag/v0.4.0")
         assert update_manifest("0.9.0", Path(t) / "bitg-0.9.0-x64.msi", news, "2026-01-01") is None
+        olds = [Path(t) / "older" / f"bitg-{n}-x64.msi" for n in ("0.9.0", "0.10.0", "0.4.0")]
+        olds[0].parent.mkdir()
+        for o in olds:
+            o.write_bytes(b"old")
+        got = [e["version"] for e in older_versions(olds, "0.4.0", news, "2026-01-01")]
+        assert got == ["0.10.0", "0.9.0"], got
         other = Path(t) / "ci.msi"
         other.write_bytes(b"x")
         assert update_manifest("0.4.0", other, news, "2026-01-01") is None
@@ -857,6 +875,8 @@ def main():
     ap.add_argument("--v", default="", help="kesh versiyasi (git sha qisqa)")
     ap.add_argument("--msi", type=Path, default=None)
     ap.add_argument("--mac-pkg", type=Path, default=None, help="Mac .pkg (standart: MSI yonidagi shu versiya)")
+    ap.add_argument("--older-msi", action="append", default=[], type=Path,
+                    help="oldingi reliz MSI'si (attestation tekshirilgan): stable.json `versions` ga")
     ap.add_argument("--today", default=None, help="kunlar hisobi uchun sana (standart: bugun)")
     ap.add_argument("--arch-repo", default="0", choices=("0", "1"), help="1 — bitg.uz/arch pacman ombori yig'ilgan")
     a = ap.parse_args()
@@ -942,6 +962,8 @@ def main():
     manifest = update_manifest(version, msi, news.read_text(encoding="utf-8") if news.exists() else "",
                                ctx["buildDate"])
     if manifest:
+        manifest["versions"] = [dict(manifest)] + older_versions(
+            a.older_msi, version, news.read_text(encoding="utf-8") if news.exists() else "", ctx["buildDate"])
         (out / "update").mkdir()
         (out / "update" / "stable.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
                                                     encoding="utf-8", newline="\n")

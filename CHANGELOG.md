@@ -4,9 +4,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
-## [0.7.1] — 2026-12-29
+## [0.7.2] — 2026-12-29
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.
+
+### Qo'shildi
+- **Windows sozlamalari: «Belgilab o'girish» sahifasi** — belgilangan matn, tugma va natija rasm bilan: biri yangi
+  lotinga (Ctrl+Shift+Y), ikkinchisi eski lotinga (Ctrl+Shift+O). «Boshqa…» istalgan birikmani yozib oladi, sahifada
+  sinov maydoni bor.
+
+### O'zgardi
+- **Windows sozlamalari** — har qatorda ikonka va oldin → keyin namunasi; uzun izohlar ⓘ ortida.
+- Eski lotinga o'giradigan tugma yangi o'rnatishda yoqiq (`hotkey_old_keys=ctrl+shift+o`). Faylda bo'sh yozilgan
+  bo'lsa, o'chiq qoladi.
+- Tanlash uchun tayyor birikmalar: Ctrl+Shift+Y, Alt+Y, F8 va Ctrl+Shift+O, Alt+O, F9. Avvalgi tanlov saqlanadi.
+
+### Tuzatildi
+- **Ilova ichida yangilanish**: «Yangilash» bosilganda manifest qayta o'qiladi. Avval ilova oldinroq topilgan versiyani
+  o'rnatardi, shuning uchun 0.5 dan 0.7 ga 0.6 orqali o'tish mumkin edi. `stable.json` da `versions` ro'yxati bor:
+  versiyani tanlash mumkin (faqat joriydan yangilari).
+- **Reliz zanjiri** — `verify` va `publish` faqat reliz artifact'larini oladi, `e2e-logs` reliz fayllariga aralashmaydi.
+- Tugma `cyrillic=0` bo'lganda ham belgilangan kirill matnni o'giradi.
+- Sekin dasturlarda belgilangan matnning nusxalanishi 300 ms o'rniga 600 ms kutiladi.
+
+## [0.7.1] — 2026-12-29
+
+Teg qo'yilgan, reliz nashr qilinmagan (nashr qadami sinov jurnallarini reliz fayli deb sanagan): o'zgarishlar 0.7.2 da.
 
 ### Qo'shildi
 - **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin
@@ -415,7 +438,9 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/dtwinuz/bitg/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/dtwinuz/bitg/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dtwinuz/bitg/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dtwinuz/bitg/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.2
