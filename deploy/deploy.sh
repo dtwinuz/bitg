@@ -90,11 +90,23 @@ for d in $MSI $PKGS; do
 done
 echo "reliz fayllari tekshirildi: attestatsiya ($SIGNER, v$VER)"
 
+# Ilovada versiya tanlash uchun oldingi 4 reliz MSI'si: o'sha tekshiruvdan o'tgani stable.json `versions` ga kiradi.
+OLDER=()
+OLD_TAGS="$(gh release list -R dtwinuz/bitg --exclude-drafts --exclude-pre-releases -L 12 --json tagName --jq '.[].tagName' \
+  | tr -d '\r' | grep -vxF "v$VER" | grep -vE '^v0\.[0-3]\.' | head -4 || true)"
+for t in $OLD_TAGS; do
+  m="$DIST/older/bitg-${t#v}-x64.msi"
+  gh release download "$t" -R dtwinuz/bitg -D "$DIST/older" -p "bitg-${t#v}-x64.msi" || fail "$t MSI yuklanmadi"
+  gh attestation verify "$m" -R dtwinuz/bitg --signer-workflow "dtwinuz/bitg/.github/workflows/build.yml" \
+    --source-ref "refs/tags/$t" --deny-self-hosted-runners >/dev/null || fail "$t MSI: attestatsiya o'tmadi"
+  OLDER+=(--older-msi "$m")
+done
+
 SITE="$STAGE/out/site"
 # css/js uzoq keshlanadi: har deployda manzil yangilansin (?v=<sha8>)
 V="${SHA:0:8}"
 # sahifalar web/pages/ dan yig'iladi: shablon, sitemap, 404, JSON-LD (tools/site/build.py)
-"${PYTHON:-python}" -I "$STAGE/src/tools/site/build.py" --out "$SITE" --v "$V" --msi "$MSI" --mac-pkg "$MAC" --arch-repo "$ARCH_REPO" \
+"${PYTHON:-python}" -I "$STAGE/src/tools/site/build.py" --out "$SITE" --v "$V" --msi "$MSI" --mac-pkg "$MAC" --arch-repo "$ARCH_REPO" "${OLDER[@]}" \
   || fail "sayt yig'ilmadi (tools/site/build.py)"
 mkdir -p "$SITE/download"
 cp "$WASM" "$SITE/bitg_core.wasm"

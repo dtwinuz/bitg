@@ -11,17 +11,12 @@ Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar 
 
 ### Yaxshilandi
 - **Sozlamalar oynasi tushunarli.** Matn kam, har qatorda ikonka va namuna bor. Batafsil izoh ⓘ tugmasida.
-
-### Tuzatildi
-- **Belgilangan kirill matn doim o'giriladi.** Yozayotganda kirillni o'girish o'chirilgan bo'lsa ham tugma ishlaydi.
-
-## 0.7.1 — 2026-12-29
-
-### Yaxshilandi
 - **Parol va PIN maydonlari.** Windows'da maydon turi Enter bosilganda ham tekshiriladi, bunday maydonda harflar yig'ilmaydi.
 - **Masofaviy ish stoli va virtual mashinalar.** Bu oynalarda bitg endi standart holatda o'chiq, kerak bo'lsa sozlamalarda yoqasiz.
 
 ### Tuzatildi
+- **Birdaniga eng oxirgi versiyaga.** Ilova oraliq versiyalarni birma-bir o'rnatmaydi. Istasangiz, versiyani o'zingiz tanlaysiz.
+- **Belgilangan kirill matn doim o'giriladi.** Yozayotganda kirillni o'girish o'chirilgan bo'lsa ham tugma ishlaydi.
 - **Linux, Fcitx5: so'zlar yana o'giriladi.** 0.2.0 dan beri yozayotganda o'girish ishlamay qolgan edi.
 
 ## 0.7.0 — 2026-12-25

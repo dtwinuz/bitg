@@ -20,12 +20,16 @@ Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, 
 - Tanlash uchun tayyor birikmalar: Ctrl+Shift+Y, Alt+Y, F8 va Ctrl+Shift+O, Alt+O, F9. Avvalgi tanlov saqlanadi.
 
 ### Tuzatildi
+- **Ilova ichida yangilanish**: «Yangilash» bosilganda manifest qayta o'qiladi. Avval ilova oldinroq topilgan versiyani
+  o'rnatardi, shuning uchun 0.5 dan 0.7 ga 0.6 orqali o'tish mumkin edi. `stable.json` da `versions` ro'yxati bor:
+  versiyani tanlash mumkin (faqat joriydan yangilari).
+- **Reliz zanjiri** — `verify` va `publish` faqat reliz artifact'larini oladi, `e2e-logs` reliz fayllariga aralashmaydi.
 - Tugma `cyrillic=0` bo'lganda ham belgilangan kirill matnni o'giradi.
 - Sekin dasturlarda belgilangan matnning nusxalanishi 300 ms o'rniga 600 ms kutiladi.
 
 ## [0.7.1] — 2026-12-29
 
-Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.
+Teg qo'yilgan, reliz nashr qilinmagan (nashr qadami sinov jurnallarini reliz fayli deb sanagan): o'zgarishlar 0.7.2 da.
 
 ### Qo'shildi
 - **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin

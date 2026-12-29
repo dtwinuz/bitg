@@ -94,6 +94,26 @@ test("izoh tugmasi batafsil matnni ochadi va yopadi", async ({ page }) => {
   await expect(page.locator("#l-ra-m")).toBeHidden();
 });
 
+test("yangilanish: eng yangisi birdaniga taklif qilinadi, versiyani tanlasa bo'ladi", async ({ page }) => {
+  await page.goto("./#/news");
+  await ready(page);
+  await page.evaluate(() => {
+    const v = (version) => ({ version, date: "2026-12-29", notes: ["Qayd " + version], size: 6451200, page: "" });
+    window.__sent = [];
+    const post = window.ipc.postMessage;
+    window.ipc.postMessage = (b) => { window.__sent.push(JSON.parse(b)); post(b); };
+    window.bitg.recv({ kind: "update", state: "available", update: { ...v("9.2.0"), versions: [v("9.2.0"), v("9.1.0"), v("9.0.0")] } });
+  });
+  await expect(page.locator("#updBtn")).toHaveText("v9.2.0 ga o'tish");
+  await expect(page.locator("#updVers button")).toHaveCount(3);
+  await page.click('#updVers [data-v="9.1.0"]');
+  await expect(page.locator("#updBtn")).toHaveText("v9.1.0 ga o'tish");
+  await expect(page.locator("#updNotes")).toHaveText("Qayd 9.1.0");
+  await page.click("#updBtn");
+  const sent = await page.evaluate(() => window.__sent.filter((m) => m.cmd === "install_update"));
+  expect(sent).toEqual([{ cmd: "install_update", version: "9.1.0" }]);
+});
+
 test("xabar berish: yuboriladi va chipta raqami chiqadi", async ({ page }) => {
   await page.goto("./#/fb");
   await ready(page);

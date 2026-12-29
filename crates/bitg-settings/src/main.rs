@@ -83,7 +83,7 @@ mod app {
     const FEEDBACK: &str = "https://bitg.uz/fikr/";
 
     /// Topilgan yangi versiya (manifest tekshirilgan).
-    static UPDATE: Mutex<Option<updates::Update>> = Mutex::new(None);
+    static UPDATE: Mutex<Vec<updates::Update>> = Mutex::new(Vec::new());
     /// Yuklab olish yoki xabar yuborish ketmoqda — ikkinchisi boshlanmaydi.
     static INSTALLING: AtomicBool = AtomicBool::new(false);
     static SENDING: AtomicBool = AtomicBool::new(false);
@@ -361,6 +361,17 @@ mod app {
         system::update_policy().effective(&bitg_tsf::config::read_raw().0)
     }
 
+    /// Serverdagi manifest: joriydan yangi versiyalar (eng yangisi birinchi). Natija `UPDATE` da saqlanadi.
+    fn fetch_updates() -> Result<Vec<updates::Update>, String> {
+        let (code, body) = net::request("GET", updates::MANIFEST_URL, None, 256 * 1024, 15_000)?;
+        if code != 200 {
+            return Err(format!("server {code}"));
+        }
+        let list = updates::parse_versions(&String::from_utf8_lossy(&body), VERSION)?;
+        *UPDATE.lock().unwrap_or_else(|e| e.into_inner()) = list.clone();
+        Ok(list)
+    }
+
     /// Manifestni o'qiydi. `manual` — foydalanuvchi o'zi so'radi: «eng yangisi» va xato ham ko'rsatiladi.
     fn check_update(p: &EventLoopProxy<Ev>, manual: bool) {
         if system::update_policy().blocked() {
@@ -375,21 +386,14 @@ mod app {
         if manual {
             reply(p, update_state("checking"));
         }
-        let r = net::request("GET", updates::MANIFEST_URL, None, 256 * 1024, 15_000).and_then(
-            |(code, body)| match code {
-                200 => updates::parse_manifest(&String::from_utf8_lossy(&body), VERSION),
-                _ => Err(format!("server {code}")),
-            },
-        );
-        match r {
-            Ok(Some(u)) => {
+        match fetch_updates() {
+            Ok(list) if !list.is_empty() => {
                 let mut v = update_state("available");
-                v["update"] = updates::update_json(&u);
-                let _ = p.send_event(Ev::UpdateFound(u.version.clone()));
-                *UPDATE.lock().unwrap_or_else(|e| e.into_inner()) = Some(u);
+                v["update"] = updates::updates_json(&list);
+                let _ = p.send_event(Ev::UpdateFound(list[0].version.clone()));
                 reply(p, v);
             }
-            Ok(None) if manual => reply(p, update_state("latest")),
+            Ok(_) if manual => reply(p, update_state("latest")),
             Err(e) if manual => {
                 let mut v = update_state("error");
                 v["error"] = json!(format!("Tekshirib bo'lmadi: {e}."));
@@ -401,10 +405,12 @@ mod app {
 
     /// MSI ni yuklab, SHA-256 ni tekshiradi va o'rnatuvchini ishga tushiradi. O'rnatuvchi bitg'ni o'zi yopadi;
     /// tugagach yangi versiya ochiladi. Bekor qilinsa (UAC) — eski versiya qayta ochiladi.
-    fn install_update(p: &EventLoopProxy<Ev>) {
-        let Some(u) = UPDATE.lock().unwrap_or_else(|e| e.into_inner()).clone() else {
-            return;
-        };
+    /// `wanted` — foydalanuvchi tanlagan versiya; `None` — eng yangisi. Manifest shu yerda qayta o'qiladi: taklif
+    /// topilgandan keyin yangiroq versiya chiqqan bo'lsa, oraliq versiya emas, birdaniga o'sha o'rnatiladi.
+    fn install_update(p: &EventLoopProxy<Ev>, wanted: Option<String>) {
+        if system::update_policy().blocked() {
+            return check_update(p, true);
+        }
         if INSTALLING.swap(true, Ordering::SeqCst) {
             return;
         }
@@ -414,7 +420,21 @@ mod app {
             v["error"] = json!(e);
             reply(p, v);
         };
-        reply(p, update_state("downloading"));
+        reply(p, update_state("checking"));
+        let list = match fetch_updates() {
+            Ok(l) => l,
+            Err(e) => return fail(format!("Tekshirib bo'lmadi: {e}.")),
+        };
+        if list.is_empty() {
+            INSTALLING.store(false, Ordering::SeqCst);
+            return reply(p, update_state("latest"));
+        }
+        let Some(u) = updates::choose(&list, wanted.as_deref()).cloned() else {
+            return fail("Bu versiya endi tarqatilmaydi. Qayta tekshiring.".into());
+        };
+        let mut v = update_state("downloading");
+        v["update"] = updates::update_json(&u);
+        reply(p, v);
         let data = match net::request("GET", &u.url, None, updates::MAX_SIZE as usize, 60_000) {
             Ok((200, d)) => d,
             Ok((code, _)) => return fail(format!("Yuklab bo'lmadi (server {code}).")),
@@ -528,9 +548,10 @@ mod app {
             "status" => reply(p, status()),
             "news" => {
                 reply(p, news());
-                if let Some(u) = UPDATE.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                let list = UPDATE.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                if !list.is_empty() {
                     let mut v = update_state("available");
-                    v["update"] = updates::update_json(u);
+                    v["update"] = updates::updates_json(&list);
                     reply(p, v);
                 }
             }
@@ -543,7 +564,8 @@ mod app {
             }
             "install_update" => {
                 let p = p.clone();
-                std::thread::spawn(move || install_update(&p));
+                let wanted = msg.get("version").and_then(Value::as_str).map(String::from);
+                std::thread::spawn(move || install_update(&p, wanted));
             }
             "feedback" => {
                 let p = p.clone();
@@ -609,13 +631,13 @@ mod app {
             }
             "open_url" => {
                 if let Some(u) = msg.get("url").and_then(Value::as_str) {
-                    let page = UPDATE
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .as_ref()
-                        .map(|u| u.page.clone())
-                        .filter(|s| !s.is_empty());
-                    if LINKS.contains(&u) || page.as_deref() == Some(u) {
+                    let release_page = !u.is_empty()
+                        && UPDATE
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .iter()
+                            .any(|x| x.page == u);
+                    if LINKS.contains(&u) || release_page {
                         open_url(&if u == FEEDBACK {
                             feedback_url()
                         } else {

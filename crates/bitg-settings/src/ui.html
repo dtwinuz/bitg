@@ -290,6 +290,8 @@
   .upd[data-state="available"] .ic svg { stroke: var(--firuza); }
   .upd[data-state="downloading"] .ic svg, .upd[data-state="checking"] .ic svg, .upd[data-state="installing"] .ic svg { animation: turn 1s linear infinite; }
   .upd[data-state="error"] .ic svg { stroke: var(--xato); }
+  .upd .pickv { grid-column: 1 / -1; }
+  .upd .pickv .chip { margin: 0; }
   .upd ul { grid-column: 1 / -1; margin: 2px 0 0; padding-left: 20px; color: var(--siyoh); font-size: 13px; }
   @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   @keyframes spin { to { --spin: 360deg; } }
@@ -821,6 +823,7 @@
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></span>
           <span><span class="t" id="updT">Yangilanish</span><span class="d" id="updD"></span></span>
           <button class="btn ghost act" type="button" id="updBtn">Tekshirish</button>
+          <div class="pickv" id="updPick" hidden><div class="seg" role="radiogroup" aria-label="Qaysi versiya o'rnatilsin" id="updVers"></div></div>
           <ul id="updNotes" hidden></ul>
         </div>
         <div class="timeline" id="timeline"></div>
@@ -1699,7 +1702,7 @@
   buildKbd();
 
   /* ---------- Yangiliklar va yangilanish ---------- */
-  let news = null, upd = { state: "idle" };
+  let news = null, upd = { state: "idle" }, wanted = "";   // wanted: tanlangan versiya, bo'sh = eng yangisi
   const GROUP = { new: "Yangi", better: "Yaxshilandi", fixed: "Tuzatildi" };
   const human = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? `${+m[3]}-${MONTHS[+m[2] - 1]}, ${m[1]}` : ""; };
   function renderNews() {
@@ -1735,7 +1738,21 @@
   }
   const mb = (n) => (n / 1048576).toFixed(1).replace(".", ",") + " MB";
   function renderUpd() {
-    const box = $("upd"), b = $("updBtn"), notes = $("updNotes"), u = upd.update;
+    const all = upd.update?.versions || [], pick = $("updPick");
+    if (!all.some((v) => v.version === wanted)) wanted = "";
+    const box = $("upd"), b = $("updBtn"), notes = $("updNotes"), u = all.find((v) => v.version === wanted) || upd.update;
+    pick.hidden = upd.state !== "available" || all.length < 2;
+    if (!pick.hidden) {
+      const g = $("updVers");
+      g.replaceChildren(...all.map((v, i) => {
+        const o = document.createElement("button"); o.type = "button"; o.setAttribute("role", "radio"); o.dataset.v = v.version;
+        o.append("v" + v.version);
+        if (!i) o.append(Object.assign(document.createElement("span"), { className: "chip new", textContent: "eng yangisi" }));
+        return o;
+      }));
+      radioGroup(g, (v) => { wanted = v === all[0].version ? "" : v; renderUpd(); g.querySelector('[aria-checked="true"]').focus(); });
+      radios(g, u.version);
+    }
     box.dataset.state = upd.state;
     notes.hidden = true; b.hidden = false; b.disabled = false; b.className = "btn ghost act";
     const cur = status.version || news?.current || "";
@@ -1746,7 +1763,7 @@
       error: ["Bo'lmadi", upd.error || "Keyinroq urinib ko'ring.", "Qayta urinish"],
       downloading: ["Yuklab olinmoqda…", u ? `v${u.version}, ${mb(u.size)}. Fayl GitHub'dan olinadi va SHA-256 bilan tekshiriladi.` : "", null],
       installing: ["O'rnatilmoqda…", "Windows ruxsat so'rashi mumkin. bitg bir necha soniyada qayta ochiladi.", null],
-      available: [u ? `v${u.version} chiqdi` : "Yangi versiya", u ? [`Sizda v${cur}`, human(u.date), mb(u.size)].filter(Boolean).join(" · ") : "", "Yangilash"],
+      available: [u ? (wanted ? `v${u.version} tanlandi` : `v${u.version} chiqdi`) : "Yangi versiya", u ? [`Sizda v${cur}`, human(u.date), mb(u.size)].filter(Boolean).join(" · ") : "", u ? `v${u.version} ga o'tish` : "Yangilash"],
     }[upd.state] || ["Yangilanish", "", "Tekshirish"];
     $("updT").textContent = T[0]; $("updD").textContent = T[1];
     if (!T[2]) b.hidden = true; else b.textContent = T[2];
@@ -1762,7 +1779,7 @@
     if (upd.state !== "available" && dot) dot.remove();
   }
   $("updBtn").onclick = () => {
-    if (upd.state === "available") { upd = { ...upd, state: "downloading" }; renderUpd(); send({ cmd: "install_update" }); }
+    if (upd.state === "available") { upd = { ...upd, state: "downloading" }; renderUpd(); send(wanted ? { cmd: "install_update", version: wanted } : { cmd: "install_update" }); }
     else send({ cmd: "check_update" });
   };
 
