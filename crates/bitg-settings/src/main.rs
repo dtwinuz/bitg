@@ -327,7 +327,7 @@ mod app {
             "ime": system::ime_registered(),
             "keyboard": system::keyboard_added(),
             "autostart": system::autostart(),
-            "hotkey": hotkey::status_json(&bitg_tsf::config::load(), hotkey::registered()),
+            "hotkey": hotkey::status_json(&bitg_tsf::config::load(), hotkey::registered(), hotkey::registered_old()),
             "version": VERSION,
         })
     }

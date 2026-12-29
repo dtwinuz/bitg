@@ -4,6 +4,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-25
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
+
+### Qo'shildi
+- Kirill → eski lotin: `to_old` (tugma, «Matnni o'girish», `bitg old`, `bitg file --old`, sayt, kengaytma, MCP) kirill
+  matnni ham o'giradi. Aralash matnda eski lotin so'zlar o'zgarmaydi. `cyrillic=0` bo'lsa tugma kirillga tegmaydi.
+- Windows, Qoidalar: «Eski lotinga o'girish tugmasi» (`hotkey_old_keys`) endi oynada tanlanadi, standart — o'chiq.
+  Tugma boshqa dasturda band bo'lsa, shu yerda yoziladi.
+
+### Tuzatildi
+- Kirill → lotin imlosi: объект → obyekt, съезд → syezd, адъютант → adyutant (oldin obʼyekt, sʼyezd); мўъжиза → möjiza
+  (ö dan keyin tutuq yozilmaydi); павильон → pavilyon, бульон → bulyon (oldin pavilon, bulon); сентябрь → sentabr,
+  октябрь → oktabr, бюджет → budjet. маъюс, масъул kabi so'zlarda tutuq qoladi.
+- PDF va macOS'dan nusxalangan kirill matnda й, ў, ё ikki belgidan iborat bo'lsa ham to'g'ri o'giriladi.
+
 ## [0.6.0] — 2026-12-24
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
@@ -335,7 +351,8 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/dtwinuz/bitg/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dtwinuz/bitg/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.2
 [0.5.0]: https://github.com/dtwinuz/bitg/compare/v0.4.0...v0.5.0

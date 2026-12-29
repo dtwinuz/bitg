@@ -43,7 +43,7 @@
   });
 
   // ---------- namuna holat ----------
-  var VERSION = D.version || "0.6.0";
+  var VERSION = D.version || "0.7.0";
   var settings = {
     enabled: true, english_guard: true, cyrillic: true, restore_apostrophes: true, tutuq: "\u02BC",
     fallback: true, undo_backspace: true, undo_remember: true, disabled_apps: (D.default_apps || []).slice(),
@@ -63,7 +63,7 @@
   ];
   var layouts = JSON.parse(JSON.stringify(D.layouts || {}));
   var status = { kind: "status", ime: true, keyboard: true, autostart: true,
-    hotkey: { on: true, label: "Ctrl+Shift+Y", valid: true, ok: true }, version: VERSION };
+    hotkey: { on: true, label: "Ctrl+Shift+Y", valid: true, ok: true, old_label: "Ctrl+Shift+O", old_ok: true }, version: VERSION };
 
   // 14 kunlik faollik va dasturlar (IME log'idagi kabi: faqat son, matn yo'q). Sonlar barqaror: har so'rovda bir xil.
   var DAYS = [212, 388, 451, 0, 96, 534, 610, 487, 402, 0, 173, 566, 702, 0];

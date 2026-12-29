@@ -193,6 +193,31 @@ fn cyrillic() {
 }
 
 #[test]
+fn cyrillic_to_old_latin() {
+    let old = |s: &str| to_old(s, OldStyle::Ascii);
+    assert_eq!(old("Ўзбекистон шаҳарлари"), "O'zbekiston shaharlari");
+    assert_eq!(old("ТОҒ ЧЎЛ, Чой, ЁШЛАР"), "TOG' CHO'L, Choy, YOSHLAR");
+    assert_eq!(old("Исҳоқ маъноси"), "Is'hoq ma'nosi");
+    assert_eq!(old("объект, мўъжиза"), "obyekt, mo'jiza");
+    assert_eq!(
+        to_old("Ўзбек маъно", OldStyle::Official),
+        "O\u{02BB}zbek ma\u{02BC}no"
+    );
+    // Aralash matn: eski lotin so'z buzilmaydi, yangi alifbodagisi o'giriladi.
+    assert_eq!(
+        old("шаҳар / shahar\r\nşahar 5%"),
+        "shahar / shahar\r\nshahar 5%"
+    );
+}
+
+#[test]
+fn decomposed_cyrillic_from_pdf() {
+    assert_eq!(c("Туи\u{0306}"), "Tuy");
+    assert_eq!(c("У\u{0306}збек е\u{0308}шлар"), "Özbek yoşlar");
+    assert_eq!(to_old("бу\u{0306}з", OldStyle::Ascii), "bo'z");
+}
+
+#[test]
 fn acronyms_without_vowels_are_kept() {
     assert_eq!(c("TSH va PTCH bo'yicha"), "TSH va PTCH böyiça");
     assert_eq!(c("CH-III bosqich"), "CH-III bosqiç");

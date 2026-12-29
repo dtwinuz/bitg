@@ -529,11 +529,11 @@
     <section class="page" id="p-text" aria-labelledby="h-text">
       <div class="inner">
         <h1 id="h-text">Matnni o'girish</h1>
-        <p class="lead">Hujjat, xat yoki sayt matnini to'liq o'giring. Kirillcha matn ham yangi lotinga o'tadi.</p>
+        <p class="lead">Hujjat, xat yoki sayt matnini to'liq o'giring. Kirillcha matn ikkala yo'nalishda ham lotinga o'tadi.</p>
         <div class="bar-tools">
           <div class="seg" role="radiogroup" aria-label="Yo'nalish" id="dir">
-            <button role="radio" data-v="new">Eski → yangi</button>
-            <button role="radio" data-v="old">Yangi → eski</button>
+            <button role="radio" data-v="new">Yangi alifboga</button>
+            <button role="radio" data-v="old">Eski lotinga</button>
           </div>
           <div class="seg" role="radiogroup" aria-label="Eski yozuv belgisi" id="oldStyle" hidden>
             <button role="radio" data-v="official">oʻ rasmiy</button>
@@ -590,10 +590,10 @@
         <h2>Belgilangan matn</h2>
         <div class="group">
           <div class="row"><span><span class="t" id="l-ss">Belgilab, probel yoki Enter bilan o'girish</span>
-            <span class="d">Eski matnni belgilab probel yoki Enter bosing — o'chmaydi, yangi alifboga o'tadi. Telegram kabi dasturlarda bu ishlamaydi (tugma o'z ishini qiladi): u yerda pastdagi tugmadan foydalaning.</span></span>
+            <span class="d">Eski lotin yoki kirill matnni belgilab probel yoki Enter bosing — o'chmaydi, yangi alifboga o'tadi. Telegram kabi dasturlarda bu ishlamaydi (tugma o'z ishini qiladi): u yerda pastdagi tugmadan foydalaning.</span></span>
             <button class="sw" role="switch" data-k="select_space" aria-labelledby="l-ss"></button></div>
           <div class="row"><span><span class="t" id="l-hk">Tugma bilan o'girish</span>
-            <span class="d">Istalgan dasturda matnni belgilab tugmani bosing — o'sha joyning o'zida yangi alifboga o'tadi. Clipboard'dagi narsa joyiga qaytariladi.</span></span>
+            <span class="d">Istalgan dasturda eski lotin yoki kirill matnni belgilab tugmani bosing — o'sha joyning o'zida yangi alifboga o'tadi. Clipboard'dagi narsa joyiga qaytariladi.</span></span>
             <button class="sw" role="switch" data-k="hotkey" aria-labelledby="l-hk"></button></div>
           <div class="row"><span><span class="t" id="l-hkk">Tugmalar</span>
             <span class="d" id="hkState">bitg trayda turganda ishlaydi.</span></span>
@@ -601,6 +601,13 @@
               <button role="radio" data-v="ctrl+shift+y">Ctrl+Shift+Y</button>
               <button role="radio" data-v="ctrl+shift+b">Ctrl+Shift+B</button>
               <button role="radio" data-v="ctrl+shift+f8">Ctrl+Shift+F8</button>
+            </div></div>
+          <div class="row"><span><span class="t" id="l-hko">Eski lotinga o'girish tugmasi</span>
+            <span class="d" id="hkOldState"></span></span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-hko" id="hotkeyOldKeys">
+              <button role="radio" data-v="">O'chiq</button>
+              <button role="radio" data-v="ctrl+shift+o">Ctrl+Shift+O</button>
+              <button role="radio" data-v="ctrl+shift+f9">Ctrl+Shift+F9</button>
             </div></div>
         </div>
         <h2>Ilova</h2>
@@ -968,18 +975,24 @@
 
   /* ---------- Belgilangan matn tugmasi ---------- */
   const keyLabel = (v) => v.split("+").map((p) => p.length <= 1 ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1)).join("+");
-  function renderHotkey() {
-    const g = $("hotkeyKeys"), v = s.hotkey_keys || "ctrl+shift+y";
+  function renderKeys(g, v, pick) {
     // settings.ini da qo'lda yozilgan, ro'yxatda yo'q birikma — alohida tugma sifatida ko'rsatiladi.
     g.querySelector("[data-extra]")?.remove();
     if (![...g.querySelectorAll("button")].some((b) => b.dataset.v === v)) {
       const b = document.createElement("button"); b.setAttribute("role", "radio"); b.type = "button";
       b.dataset.v = v; b.dataset.extra = ""; b.textContent = keyLabel(v); g.append(b);
     }
-    radioGroup(g, (k) => { s.hotkey_keys = k; changed(); });
+    radioGroup(g, (k) => { pick(k); changed(); });
     radios(g, v);
     g.style.opacity = s.hotkey ? "" : ".5";
+  }
+  function renderHotkey() {
+    renderKeys($("hotkeyKeys"), s.hotkey_keys || "ctrl+shift+y", (k) => { s.hotkey_keys = k; });
+    renderKeys($("hotkeyOldKeys"), s.hotkey_old_keys || "", (k) => { s.hotkey_old_keys = k; });
     const h = status.hotkey, st = $("hkState");
+    $("hkOldState").textContent = h && h.on && h.old_label && !h.old_ok
+      ? `${h.old_label} boshqa dasturda band — boshqasini tanlang.`
+      : "Kirill yoki yangi alifbodagi matnni o' g' sh ch li yozuvga o'tkazadi: шаҳар → shahar.";
     st.textContent = !s.hotkey ? "O'chiq: tugmalar boshqa dasturlarga o'tadi."
       : !s.enabled ? "bitg o'chiq — tugma ham ishlamaydi."
       : h && h.on && !h.valid ? "settings.ini dagi birikma noto'g'ri — ro'yxatdan tanlang."
@@ -1331,7 +1344,7 @@
   function renderDir() {
     radios($("dir"), dir); radios($("oldStyle"), oldStyle);
     $("oldStyle").hidden = dir !== "old";
-    $("convIn").placeholder = dir === "old" ? "Yangi alifbodagi matnni shu yerga joylang" : "Eski lotin yoki kirill matnni shu yerga joylang";
+    $("convIn").placeholder = dir === "old" ? "Yangi alifbodagi yoki kirill matnni shu yerga joylang" : "Eski lotin yoki kirill matnni shu yerga joylang";
   }
   radioGroup($("dir"), (v) => { dir = v; store.set("bitg.dir", v); renderDir(); convert(); });
   radioGroup($("oldStyle"), (v) => { oldStyle = v; store.set("bitg.oldStyle", v); renderDir(); convert(); });

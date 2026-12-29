@@ -104,10 +104,10 @@ to dtwinuz: this is how the program works ([signpath.org/terms](https://signpath
 
 ```powershell
 # PowerShell: Status must be Valid, the signer SignPath Foundation, with a timestamp
-Get-AuthenticodeSignature .\bitg-0.6.0-x64.msi | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+Get-AuthenticodeSignature .\bitg-0.7.0-x64.msi | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
 
 # Windows SDK signtool: /pa = default Authenticode policy, /all = every signature, /v = show the chain
-signtool verify /pa /all /v .\bitg-0.6.0-x64.msi
+signtool verify /pa /all /v .\bitg-0.7.0-x64.msi
 
 # The installed files
 Get-ChildItem 'C:\Program Files\bitg' -Recurse -Include *.exe, *.dll | Get-AuthenticodeSignature | Format-Table Status, Path
@@ -128,8 +128,8 @@ Because signing happens inside the `build.yml` run, before the `attest` job, the
 MSI. The verification command stays the same:
 
 ```sh
-gh attestation verify bitg-0.6.0-x64.msi -R dtwinuz/bitg \
-  --signer-workflow dtwinuz/bitg/.github/workflows/build.yml --source-ref refs/tags/v0.6.0 --deny-self-hosted-runners
+gh attestation verify bitg-0.7.0-x64.msi -R dtwinuz/bitg \
+  --signer-workflow dtwinuz/bitg/.github/workflows/build.yml --source-ref refs/tags/v0.7.0 --deny-self-hosted-runners
 ```
 
 **Reproducible builds.** The unsigned MSI is reproducible byte for byte ([ASSURANCE.md](ASSURANCE.md)). Signing adds

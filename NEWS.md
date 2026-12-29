@@ -3,6 +3,16 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.7.0 — 2026-12-25
+
+### Yangi
+- **Kirill matn bir qadamda yangi alifboga.** Kirillcha matnni belgilab Ctrl+Shift+Y bosing: avval boshqa saytda lotinga o'girish shart emas.
+- **Kirilldan eski lotinga ham.** Qoidalar → «Eski lotinga o'girish tugmasi» ni yoqing (masalan, Ctrl+Shift+O) yoki «Matnni o'girish» sahifasida «Eski lotinga» ni tanlang.
+
+### Tuzatildi
+- **Kirilldan o'girish imlosi aniqroq.** объект → obyekt, мўъжиза → möjiza, сентябрь → sentabr, бюджет → budjet, павильон → pavilyon.
+- **PDF'dan olingan kirill matn.** й, ў, ё harflari buzilmay o'giriladi.
+
 ## 0.6.0 — 2026-12-24
 
 ### Yangi
