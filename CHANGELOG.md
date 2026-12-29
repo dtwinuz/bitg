@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.7.2] — 2026-12-29
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.
+
 ### Qo'shildi
 - **Windows sozlamalari: «Belgilab o'girish» sahifasi** — belgilangan matn, tugma va natija rasm bilan: biri yangi
   lotinga (Ctrl+Shift+Y), ikkinchisi eski lotinga (Ctrl+Shift+O). «Boshqa…» istalgan birikmani yozib oladi, sahifada
@@ -430,7 +434,9 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/dtwinuz/bitg/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/dtwinuz/bitg/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dtwinuz/bitg/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dtwinuz/bitg/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/dtwinuz/bitg/compare/v0.5.0...v0.5.2

@@ -3,6 +3,18 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.7.2 — 2026-12-29
+
+### Yangi
+- **Kirill matn ikki tugma bilan.** Windows'da matnni belgilang: Ctrl+Shift+Y yangi lotinga, Ctrl+Shift+O eski lotinga o'tkazadi.
+- **«Belgilab o'girish» sahifasi.** Ikkala tugma rasm bilan ko'rsatilgan. O'zingizga qulay tugmani tanlab, shu yerda sinaysiz.
+
+### Yaxshilandi
+- **Sozlamalar oynasi tushunarli.** Matn kam, har qatorda ikonka va namuna bor. Batafsil izoh ⓘ tugmasida.
+
+### Tuzatildi
+- **Belgilangan kirill matn doim o'giriladi.** Yozayotganda kirillni o'girish o'chirilgan bo'lsa ham tugma ishlaydi.
+
 ## 0.7.1 — 2026-12-29
 
 ### Yaxshilandi
