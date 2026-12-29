@@ -4,10 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-29
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Windows va Linux dasturida o'zgarish yo'q.
+
+### Qo'shildi
+- **Mac paketi** (`bitg-0.7.3-macos.pkg`): 0.5.0 dan keyingi relizlarda u yo'q edi.
+
 ### O'zgardi
 - **Sayt: kam matn, ko'proq rasm** — ichki sahifalar ikonkali ochiladigan bo'limlarga o'tdi, kirish matni bir gap.
   Yuklab olish sahifasida tizim tanlanadi va uch qadam rasm bilan ko'rsatiladi. Bosh sahifaga «belgilang va bosing» namunasi
   qo'shildi.
+- Bog'liqliklar: GitHub Actions, Caddy 2.11.9, Python 3.15.2 (sayt statistikasi), PySide6 6.12.1 (sinov), Ubuntu 26.04 (sinov konteyneri).
 
 ## [0.7.2] — 2026-12-29
 
@@ -443,7 +451,8 @@ Birinchi ommaviy beta (Windows 10/11, x64).
 - MSI o'rnatuvchi (WiX 5): barcha foydalanuvchilar uchun, jim o'rnatish, `AUTOSTART` / `ADDKEYBOARD` xossalari.
 - O'lchov: o'zbekcha gaplar 98,87 %, inglizcha gaplar o'zgarmay qolishi 99,73 % (har biri 3 000 gap).
 
-[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/dtwinuz/bitg/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/dtwinuz/bitg/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/dtwinuz/bitg/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/dtwinuz/bitg/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dtwinuz/bitg/compare/v0.6.0...v0.7.0
