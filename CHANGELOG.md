@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-29
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.
+
 ### Qo'shildi
 - **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin
   `scoop install dtwinuz/bitg`. Bucket relizdagi MSI'ni SHA-256 va attestation bilan tekshirib o'zi yangilanadi.

@@ -10,7 +10,7 @@
 %global _lto_cflags %{nil}
 
 Name:           bitg
-Version:        0.7.0
+Version:        0.7.1
 Release:        1%{?dist}
 Summary:        Uzbek input method for the new 2026 Latin alphabet
 
@@ -172,6 +172,6 @@ desktop-file-validate %{buildroot}%{_sysconfdir}/xdg/autostart/bitg.desktop
 %{_datadir}/icons/hicolor/scalable/apps/fcitx-bitg.svg
 
 %changelog
-* Tue Dec 29 2026 dtwinuz <info@dtwin.uz> - 0.7.0-1
+* Tue Dec 29 2026 dtwinuz <info@dtwin.uz> - 0.7.1-1
 - Initial RPM package: IBus engine, CLI and panel indicator (bitg),
   Fcitx5 addon (fcitx5-bitg); offline build from vendored crates

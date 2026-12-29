@@ -83,7 +83,12 @@ jobs:
     container: opensuse/tumbleweed@sha256:0e80488c4e2d1fb91ff07a7264deb4171e0c0884d7d141819f1d0826ac35bc0b
     steps:
       - name: Asboblar
-        run: zypper -n -q install rpm-build cargo git-core tar xz gzip curl
+        # Image digest bilan qotirilgan, ombor esa rolling: qisman yangilash rpm va lua'ni ajratib qo'yadi, shuning
+        # uchun avval to'liq `dup`. 102 va 103 - xato emas (qayta yuklash / zypper'ni qayta ishga tushirish kerak).
+        run: |
+          rc=0; zypper -n -q dup --no-recommends || rc=$?
+          case "$rc" in 0|102|103) ;; *) exit "$rc" ;; esac
+          zypper -n -q install rpm-build cargo git-core tar xz gzip curl
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
