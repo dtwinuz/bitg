@@ -5,11 +5,12 @@ Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar 
 
 ## 0.7.1 — 2026-12-29
 
-- **Linux (Fcitx5):** so'zlar yana avtomatik o'giriladi. Oldingi versiyalarda bu ishlamay qolgan edi.
-- **Windows:** parol va PIN maydonlari yaxshiroq himoyalangan, Enter bosilganda ham maydon turi tekshiriladi.
-- Masofaviy ish stoli va virtual mashina oynalarida bitg endi standart holatda o'chiq.
-- Brauzer kengaytmasi login, email, telefon va karta maydonlariga tegmaydi.
-- Windows uchun yangi o'rnatish yo'li: Scoop.
+### Yaxshilandi
+- **Parol va PIN maydonlari.** Windows'da maydon turi Enter bosilganda ham tekshiriladi, bunday maydonda harflar yig'ilmaydi.
+- **Masofaviy ish stoli va virtual mashinalar.** Bu oynalarda bitg endi standart holatda o'chiq, kerak bo'lsa sozlamalarda yoqasiz.
+
+### Tuzatildi
+- **Linux, Fcitx5: so'zlar yana o'giriladi.** 0.2.0 dan beri yozayotganda o'girish ishlamay qolgan edi.
 
 ## 0.7.0 — 2026-12-25
 
