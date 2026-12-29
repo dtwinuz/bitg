@@ -469,7 +469,7 @@
     });
   }
   function hkLoop(dir) {
-    seen(hkBox).then(function () { return hkPlay(dir); }).then(function (ok) {
+    seen(hkBox).then(function () { return hkAuto && hkPlay(dir); }).then(function (ok) {
       if (ok && hkAuto && !reduced()) hkLoop(dir === 'new' ? 'old' : 'new');
     });
   }
