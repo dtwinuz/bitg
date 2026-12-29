@@ -100,7 +100,7 @@
   /* Asosiy */
   .home { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 32px; align-items: start; }
   .stage { position: relative; }
-  .stage canvas { display: block; width: 100%; height: 400px; touch-action: none; }
+  .stage canvas { display: block; width: 100%; height: 310px; touch-action: none; }
   .pairs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .pairs button {
     display: flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px;
@@ -137,6 +137,8 @@
   .check .d { display: block; color: var(--kul); font-size: 12.5px; }
   .where { margin-top: 30px; }
   .where ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .where .name { display: flex; align-items: center; gap: 10px; }
+  .where .av { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none; color: var(--qogoz); font: 600 12px Bahnschrift, "Segoe UI", sans-serif; }
   .where li { display: grid; grid-template-columns: 160px 1fr 56px; align-items: center; gap: 12px; }
   .where .bar { height: 8px; border-radius: 4px; background: var(--chiziq); overflow: hidden; }
   .where .bar i { display: block; height: 100%; background: var(--lojuvard); transform-origin: left; transform: scaleX(0); transition: transform 1.3s var(--ease); }
@@ -423,7 +425,68 @@
   }
   .toast.on { transform: translate(-50%, 0); opacity: 1; }
 
+  /* Ikonka, namuna va izoh */
+  .sprite { position: absolute; }
+  .ic, .to { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .to { width: 16px; height: 16px; color: var(--kul); }
+  .tile { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--lojuvard-och); color: var(--lojuvard); }
+  .row.ri { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 14px; padding: 12px 0; }
+  .row.ri .t { display: flex; align-items: center; gap: 4px; }
+  .btn .ic { width: 16px; height: 16px; }
+  .btn, .link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+  .seg button { align-items: center; }
+  .seg .ic { width: 16px; height: 16px; }
+  .eg { display: inline-flex; align-items: center; gap: 7px; margin: 3px 14px 0 0; font: 400 15.5px/1.3 Bahnschrift, "Segoe UI", sans-serif; white-space: nowrap; }
+  .eg s { text-decoration: none; color: var(--kul); }
+  .eg b { color: var(--firuza); font-weight: 600; }
+  .eg .same { color: var(--siyoh); font-weight: 400; }
+  .eg kbd, .hk kbd { font: 500 13px/1 Bahnschrift, "Segoe UI", sans-serif; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--chiziq); border-bottom-width: 2px; background: var(--tosh); color: var(--siyoh); }
+  .eg .ic { width: 15px; height: 15px; }
+  .sel { background: var(--lojuvard); color: var(--qogoz) !important; padding: 1px 5px; border-radius: 3px; }
+  .info { width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--kul); cursor: pointer; display: inline-grid; place-items: center; padding: 0; flex: none; }
+  .info .ic { width: 15px; height: 15px; }
+  .info:hover, .info[aria-expanded="true"] { color: var(--lojuvard); background: var(--lojuvard-och); }
+  .more { display: block; color: var(--kul); font-size: 13px; line-height: 1.5; max-width: 60ch; margin-top: 6px; }
+  h1 .info { vertical-align: 4px; margin-left: 4px; }
+  .lead .eg { margin-top: 0; font-size: 18px; }
+
+  /* Belgilab o'girish: belgilangan matn, tugma, natija */
+  .hk { max-width: 760px; border: 1px solid var(--chiziq); border-radius: 14px; background: var(--qogoz); padding: 18px 20px 16px; margin-bottom: 14px; transition: opacity .2s; }
+  .hk[data-state="off"] .flow { opacity: .45; }
+  .hk .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .hk h2 { margin: 0; font-size: 17px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 10px 3px 7px; border-radius: 999px; color: var(--firuza); background: var(--firuza-och); }
+  .pill .ic { width: 14px; height: 14px; stroke-width: 2.2; }
+  .pill[data-state="busy"] { color: var(--oxra); background: color-mix(in srgb, var(--oxra) 16%, transparent); }
+  .pill[data-state="off"] { color: var(--kul); background: var(--rail); }
+  .flow { display: grid; grid-template-columns: 116px auto auto auto minmax(0, 1fr); align-items: center; gap: 16px; margin: 18px 0; font: 400 26px/1.2 Bahnschrift, "Segoe UI", sans-serif; }
+  .flow .from { display: grid; gap: 8px; justify-items: start; }
+  .flow .from .sel { padding: 3px 9px; }
+  .flow .caps { display: flex; gap: 5px; }
+  .flow .caps kbd { font-size: 16px; padding: 9px 11px; border-bottom-width: 3px; }
+  .flow > .to { width: 22px; height: 22px; }
+  .flow > b { color: var(--firuza); font-weight: 600; font-size: 34px; }
+  .hk .pick { display: flex; align-items: center; gap: 10px; color: var(--kul); }
+  .hk .pick > .ic { flex: none; }
+  .hk .seg [data-rec] { color: var(--lojuvard); }
+  .hk .seg [data-rec].on { background: var(--lojuvard); color: var(--qogoz); }
+  .hk-try { position: relative; max-width: 760px; }
+  .hk-try textarea { font: 400 20px/1.45 Bahnschrift, "Segoe UI", sans-serif; min-height: 84px; resize: none; }
+  .hk-try textarea::selection { background: var(--lojuvard); color: var(--qogoz); }
+  .hk-try .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; margin-top: 6px; color: var(--kul); font-size: 13px; }
+  .hk-try .ok { color: var(--firuza); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .quick button { border: 1px solid var(--chiziq); border-radius: 10px; background: none; padding: 7px 12px; cursor: pointer; }
+  .quick button:hover { border-color: var(--lojuvard); }
+  .quick .eg { margin: 0; }
+  .priv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; gap: 14px; margin-top: 10px; }
+  .priv div { display: flex; align-items: center; gap: 10px; }
+  .find { position: relative; flex: 1; min-width: 180px; color: var(--kul); }
+  .find .ic { position: absolute; left: 11px; top: 11px; width: 16px; height: 16px; }
+  .find input.text { padding-left: 34px; color: var(--siyoh); }
+
   @media (max-width: 860px) {
+    .flow { font-size: 19px; gap: 8px; grid-template-columns: 88px auto auto auto minmax(0, 1fr); } .flow > b { font-size: 24px; } .flow .caps kbd { font-size: 13px; padding: 7px 8px; } .flow .from .sel { padding: 3px 6px; }
     .home { grid-template-columns: 1fr; }
     .conv { grid-template-columns: 1fr; }
     .conv textarea { min-height: 180px; }
@@ -433,7 +496,14 @@
     .rail { order: 2; flex-direction: row; padding: 6px 8px; border-right: 0; border-top: 1px solid var(--chiziq); gap: 0; }
     .logo, .master, #saveState, nav .lbl, .navmark { display: none; }
     nav { flex-direction: row; width: 100%; justify-content: space-between; }
-    nav button { justify-content: center; padding: 10px; }
+    nav button { justify-content: center; padding: 10px 6px; }
+    .row.ri { grid-template-columns: 36px minmax(0, 1fr); }
+    .row.ri > .seg { grid-column: 1 / -1; justify-self: start; }
+    .row.ri > .sw { grid-column: 2; justify-self: end; grid-row: 1; margin-top: 6px; }
+    .row.ri > span:nth-child(2) { grid-column: 2; grid-row: 1; padding-right: 54px; }
+    .flow { grid-template-columns: 1fr; justify-items: center; } .flow .from { display: flex; } .flow > .to { transform: rotate(90deg); }
+    .hk .pick > .ic { display: none; }
+    .priv { grid-template-columns: 1fr; }
     nav button[aria-current="page"] { background: var(--lojuvard-och); }
     .page { padding: 22px 16px 28px; }
     .stage canvas { height: 260px; }
@@ -456,6 +526,7 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="i-to" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-select" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 9h6M12 9v7"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 2.6 3 14.4 0 17M12 3.5c-3 2.6-3 14.4 0 17"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M5 19L15 9M13 7l4 4"/><path d="M18 3v4M16 5h4M7 4v3M5.5 5.5h3M19 14v3M17.5 15.5h3"/></symbol><symbol id="i-cyr" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8.5v7M16 8.5v7M12 8.5v7M8 15.5h8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol><symbol id="i-quote" viewBox="0 0 24 24"><path d="M13 5c1.5 2 .8 4.5-1.5 6"/><path d="M5 19h14"/></symbol><symbol id="i-space" viewBox="0 0 24 24"><path d="M4 10v5h16v-5"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a7 7 0 1 0 9 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7c-5 0-5-4-2.5-4S12 7 12 7s0-4 2.5-4S17 7 12 7"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol><symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0z"/><path d="M4 8l4 2M20 8l-4 2M4 18l4-2M20 18l-4-2M3 13h5M16 13h5M12 11v8"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17h6M10 20h4"/><path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 4"/><path d="M15.5 9h.01"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12L20 4l-5 16-4-7z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-nosend" viewBox="0 0 24 24"><path d="M4 4l16 16M8 8a6 6 0 0 0-3 11h12M10.5 6.2A6 6 0 0 1 17 11a4 4 0 0 1 3 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.5 8.5h.01"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></symbol><symbol id="i-kb" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol></svg>
 <div class="app" id="app">
   <aside class="rail">
     <div class="logo" aria-hidden="true">
@@ -467,6 +538,7 @@
       <button data-page="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg><span class="lbl">Asosiy</span></button>
       <button data-page="try"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span class="lbl">Sinash</span></button>
       <button data-page="text"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/></svg><span class="lbl">Matnni o'girish</span></button>
+      <button data-page="keys"><svg aria-hidden="true"><use href="#i-select"/></svg><span class="lbl">Belgilab o'girish</span></button>
       <button data-page="rules"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="lbl">Qoidalar</span></button>
       <button data-page="kb"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg><span class="lbl">Klaviatura</span></button>
       <button data-page="apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="lbl">Dasturlar</span></button>
@@ -479,7 +551,7 @@
     <div class="master">
       <div class="top"><span id="masterLabel">Yoqilgan</span>
         <button class="sw" role="switch" id="enabled" aria-checked="true" aria-labelledby="masterLabel"></button></div>
-      <small id="masterHint">Hamma dasturda ishlaydi. Oynani yopsangiz ham trayda qoladi.</small>
+      <small id="masterHint">Hamma dasturda</small>
     </div>
   </aside>
 
@@ -490,12 +562,13 @@
         <div>
           <div class="hero-copy">
             <h1 id="h-home">Odatdagidek yozing.</h1>
-            <p>Probel bosilganda so'z 2026-yilgi alifboga o'tadi — brauzerda, Telegram'da, Word'da. Inglizchaga tegmaydi, tushib qolgan apostrofni o'zi qo'yadi.</p>
+            <p><span class="eg"><s>shahar</s><kbd>Probel</kbd><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b><span>şahar</span></b></span></p>
           </div>
           <div class="stage">
             <canvas id="morph" aria-hidden="true"></canvas>
           </div>
           <div class="pairs" id="pairs" role="group" aria-label="Harf almashinuvlari"></div>
+          <div class="quick" id="quick" role="group" aria-label="Belgilangan matnni o'girish tugmalari"></div>
         </div>
         <div class="side">
           <div class="today">
@@ -517,11 +590,11 @@
     <section class="page try" id="p-try" aria-labelledby="h-try">
       <div class="inner">
         <h1 id="h-try">Sinab ko'ring</h1>
-        <p class="lead">Bu yerda yozilgani hech qayerga saqlanmaydi. Natijadagi so'zni bossangiz, u Lug'atda o'girilmaydigan bo'ladi.</p>
+        <p class="lead">Yozing. O'girilmasin desangiz, natijadagi so'zni bosing.</p>
         <div class="samples" id="samples"></div>
         <textarea id="input" spellcheck="false" aria-label="Eski yozuvdagi matn">Ozbekiston shaharlari: Toshkent, Samarqand. Please check the schedule, keyin choy ichamiz. Togri yoldan bor, ma'no</textarea>
         <div class="result" id="result" aria-live="polite"></div>
-        <div class="legend"><span class="c">yangi harf</span><span class="e">inglizcha yoki kod — tegilmadi</span><span class="r">lug'atingizdan</span><span class="x">o'girilmaydigan so'z</span></div>
+        <div class="legend"><span class="c">yangi harf</span><span class="e">inglizcha yoki kod</span><span class="r">lug'atingizdan</span><span class="x">o'girilmaydigan so'z</span></div>
       </div>
     </section>
 
@@ -529,11 +602,11 @@
     <section class="page" id="p-text" aria-labelledby="h-text">
       <div class="inner">
         <h1 id="h-text">Matnni o'girish</h1>
-        <p class="lead">Hujjat, xat yoki sayt matnini to'liq o'giring. Kirillcha matn ikkala yo'nalishda ham lotinga o'tadi.</p>
+        <p class="lead">Hujjat yoki xatni joylang, natijani nusxalang.</p>
         <div class="bar-tools">
           <div class="seg" role="radiogroup" aria-label="Yo'nalish" id="dir">
-            <button role="radio" data-v="new">Yangi alifboga</button>
-            <button role="radio" data-v="old">Eski lotinga</button>
+            <button role="radio" data-v="new"><span class="eg" style="margin:0"><s>шаҳар</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>şahar</b></span>Yangi lotin</button>
+            <button role="radio" data-v="old"><span class="eg" style="margin:0"><s>шаҳар</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>shahar</b></span>Eski lotin</button>
           </div>
           <div class="seg" role="radiogroup" aria-label="Eski yozuv belgisi" id="oldStyle" hidden>
             <button role="radio" data-v="official">oʻ rasmiy</button>
@@ -541,8 +614,8 @@
           </div>
           <span class="grow"></span>
           <span class="meta" id="convMeta"></span>
-          <button class="btn ghost" id="clearText" type="button">Tozalash</button>
-          <button class="btn" id="copyText" type="button">Nusxalash</button>
+          <button class="btn ghost" id="clearText" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Tozalash</button>
+          <button class="btn" id="copyText" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Nusxalash</button>
         </div>
         <div class="conv">
           <textarea id="convIn" spellcheck="false" aria-label="Asl matn" placeholder="Matnni shu yerga joylang"></textarea>
@@ -551,82 +624,79 @@
       </div>
     </section>
 
+    <!-- Belgilab o'girish -->
+    <section class="page" id="p-keys" aria-labelledby="h-keys">
+      <div class="inner">
+        <h1 id="h-keys">Belgilab o'girish<button class="info" type="button" aria-expanded="false" aria-controls="keys-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></h1>
+        <p class="lead">Matnni belgilang, tugmani bosing. Istalgan dasturda ishlaydi.<span class="more" id="keys-m" hidden>bitg trayda turganda ishlaydi. Terminallarda ishlamaydi, chunki u yerda Ctrl+C jarayonni to'xtatadi. Buferdagi (clipboard) narsangiz joyiga qaytariladi.</span></p>
+        <section class="hk" id="hk-new" data-state="ok" aria-labelledby="h-hk-new">
+          <div class="top"><h2 id="h-hk-new">Yangi lotinga</h2><span class="pill" id="hkState" aria-live="polite"></span></div>
+          <div class="flow"><span class="from"><span class="sel">шаҳар</span><span class="sel">shahar</span></span><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><span class="caps" id="caps-new"></span><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>şahar</b></div>
+          <div class="pick"><svg class="ic" aria-hidden="true"><use href="#i-kb"/></svg><div class="seg" role="radiogroup" aria-label="Yangi lotinga o'girish tugmasi" id="hotkeyKeys"><button role="radio" type="button" data-v="ctrl+shift+y">Ctrl+Shift+Y</button><button role="radio" type="button" data-v="alt+y">Alt+Y</button><button role="radio" type="button" data-v="f8">F8</button></div></div>
+        </section>
+        <section class="hk" id="hk-old" data-state="ok" aria-labelledby="h-hk-old">
+          <div class="top"><h2 id="h-hk-old">Eski lotinga</h2><span class="pill" id="hkOldState" aria-live="polite"></span></div>
+          <div class="flow"><span class="from"><span class="sel">шаҳар</span><span class="sel">şahar</span></span><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><span class="caps" id="caps-old"></span><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>shahar</b></div>
+          <div class="pick"><svg class="ic" aria-hidden="true"><use href="#i-kb"/></svg><div class="seg" role="radiogroup" aria-label="Eski lotinga o'girish tugmasi" id="hotkeyOldKeys"><button role="radio" type="button" data-v="ctrl+shift+o">Ctrl+Shift+O</button><button role="radio" type="button" data-v="alt+o">Alt+O</button><button role="radio" type="button" data-v="f9">F9</button><button role="radio" type="button" data-v="">O'chiq</button></div></div>
+        </section>
+        <h2 id="h-hktry">Shu yerda sinang</h2>
+        <div class="hk-try">
+          <textarea id="hkTry" spellcheck="false" aria-labelledby="h-hktry"></textarea>
+          <div class="foot"><span id="hkTryState" aria-live="polite"></span><button class="btn ghost" type="button" id="hkTryReset"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Qaytadan</button></div>
+        </div>
+        <div class="group" style="margin-top:22px">
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-select"/></svg></span><span><span class="t"><span id="l-hk">Tez tugmalar</span></span>
+            <span class="d">Ikkalasini birdan yoqadi yoki o&#39;chiradi</span></span>
+            <button class="sw" role="switch" data-k="hotkey" aria-labelledby="l-hk"></button></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-space"/></svg></span><span><span class="t"><span id="l-ss">Probel yoki Enter bilan ham</span><button class="info" type="button" aria-expanded="false" aria-controls="l-ss-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="eg"><s class="sel">shahar</s><kbd>Probel</kbd><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>şahar</b></span><span class="more" id="l-ss-m" hidden>Faqat yangi lotinga va bitg klaviaturasi tanlanganda. Telegram kabi dasturlarda ishlamaydi, u yerda tez tugmani bosing.</span></span>
+            <button class="sw" role="switch" data-k="select_space" aria-labelledby="l-ss"></button></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Qoidalar -->
     <section class="page" id="p-rules" aria-labelledby="h-rules">
       <div class="inner">
         <h1 id="h-rules">Qoidalar</h1>
-        <p class="lead">O'zgarish darhol saqlanadi va ochiq dasturlarda bir soniyada ishga tushadi.</p>
-        <div class="row" style="max-width:760px;border-bottom:0;padding-top:0"><span><span class="t" id="l-pr">Aqlli tuzatishlar</span>
+        <p class="lead">Yozayotganingizda nima o'zgarsin.</p>
+        <div class="group">
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span><span class="t"><span id="l-pr">Aqlli tuzatishlar</span></span>
             <span class="d" id="presetDesc"></span></span>
-          <div class="seg" role="radiogroup" aria-labelledby="l-pr" id="preset">
-            <button role="radio" data-v="safe">Ehtiyotkor</button>
-            <button role="radio" data-v="smart">Tavsiya</button>
-            <button role="radio" data-v="custom">Maxsus</button>
-          </div></div>
-        <div class="group">
-          <div class="row"><span><span class="t" id="l-eg">Inglizcha so'zlarga tegmaslik</span>
-            <span class="d">check, show, Obama's o'zgarmaydi. O'zbekcha gap ichidagi «chat» esa çat bo'ladi.</span></span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-pr" id="preset"><button role="radio" type="button" data-v="safe">Ehtiyotkor</button><button role="radio" type="button" data-v="smart">Tavsiya</button><button role="radio" type="button" data-v="custom">Maxsus</button></div></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><span><span class="t"><span id="l-eg">Inglizchaga tegmaslik</span><button class="info" type="button" aria-expanded="false" aria-controls="l-eg-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="eg"><s>check</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b class="same">check</b></span><span class="more" id="l-eg-m" hidden>O'zbekcha gap ichidagi «chat» esa «çat» bo'ladi.</span></span>
             <button class="sw" role="switch" data-k="english_guard" aria-labelledby="l-eg"></button></div>
-          <div class="row"><span><span class="t" id="l-ra">Tushib qolgan apostrofni tiklash</span>
-            <span class="d">ozbek → özbek, togri → töğri. Lug'atdagi so'zni ham tuzatadi: Qirgiziston → Qirğiziston. Ikki ma'noli so'zlar (qol, oz, yoq) tegilmaydi. Yozganingiz aynan qolsin desangiz — o'chiring yoki so'zni Lug'atga qo'shing.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-wand"/></svg></span><span><span class="t"><span id="l-ra">Tushib qolgan apostrofni qo'yish</span><button class="info" type="button" aria-expanded="false" aria-controls="l-ra-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="eg"><s>ozbek</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>özbek</b></span><span class="eg"><s>togri</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>töğri</b></span><span class="more" id="l-ra-m" hidden>Ikki ma'noli so'zlarga (qol, oz, yoq) tegilmaydi. Bitta so'z aynan qolsin desangiz, uni Lug'atga qo'shing.</span></span>
             <button class="sw" role="switch" data-k="restore_apostrophes" aria-labelledby="l-ra"></button></div>
-          <div class="row"><span><span class="t" id="l-cy">Kirill harflarni ham o'girish</span>
-            <span class="d">шаҳар → şahar. O'chirilsa, kirillcha so'zlar o'zgarmaydi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-cyr"/></svg></span><span><span class="t"><span id="l-cy">Kirillda yozilganini o'girish</span><button class="info" type="button" aria-expanded="false" aria-controls="l-cy-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="eg"><s>шаҳар</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>şahar</b></span><span class="more" id="l-cy-m" hidden>Faqat yozayotganingizda. «Belgilab o'girish» tugmalari kirillni doim o'giradi.</span></span>
             <button class="sw" role="switch" data-k="cyrillic" aria-labelledby="l-cy"></button></div>
-          <div class="row"><span><span class="t" id="l-ub">Backspace bilan bekor qilish</span>
-            <span class="d">So'z o'girilgandan keyin darhol Backspace — asl so'z faqat shu safar qaytadi. Keyingi safar yana o'giriladi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></span><span><span class="t"><span id="l-ub">Backspace bilan qaytarish</span><button class="info" type="button" aria-expanded="false" aria-controls="l-ub-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="eg"><s>şahar</s><kbd>Backspace</kbd><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b><span class="same">shahar</span></b></span><span class="more" id="l-ub-m" hidden>So'z o'girilishi bilan bosing. Faqat shu safar qaytadi.</span></span>
             <button class="sw" role="switch" data-k="undo_backspace" aria-labelledby="l-ub"></button></div>
-          <div class="row"><span><span class="t" id="l-ur">Qaytarilgan so'zni istisnoga yozish</span>
-            <span class="d">Backspace bilan qaytarilgan so'z «Lug'at» ga doimiy qo'shiladi (o'girilmaydigan so'z sifatida) — shu yerda ko'rinadi va o'chiriladi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><span><span class="t"><span id="l-ur">Qaytarilgan so'zni eslab qolish</span><button class="info" type="button" aria-expanded="false" aria-controls="l-ur-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="eg"><b class="same">shahar</b><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><s>Lug'at</s></span><span class="more" id="l-ur-m" hidden>Backspace bilan qaytargan so'zingiz boshqa o'girilmaydi. Uni Lug'at sahifasidan olib tashlaysiz.</span></span>
             <button class="sw" role="switch" data-k="undo_remember" aria-labelledby="l-ur"></button></div>
-          <div class="row"><span><span class="t" id="l-tq">Tutuq belgisi</span>
-            <span class="d">ma'no, san'at so'zlaridagi belgi. Standart — U+02BC.</span></span>
-            <div class="seg" role="radiogroup" aria-labelledby="l-tq" id="tutuq">
-              <button role="radio" data-v="ʼ"><span class="g">ʼ</span>standart</button>
-              <button role="radio" data-v="’"><span class="g">’</span>tipografik</button>
-              <button role="radio" data-v="'"><span class="g">'</span>oddiy</button>
-            </div></div>
-        </div>
-        <h2>Belgilangan matn</h2>
-        <div class="group">
-          <div class="row"><span><span class="t" id="l-ss">Belgilab, probel yoki Enter bilan o'girish</span>
-            <span class="d">Eski lotin yoki kirill matnni belgilab probel yoki Enter bosing — o'chmaydi, yangi alifboga o'tadi. Telegram kabi dasturlarda bu ishlamaydi (tugma o'z ishini qiladi): u yerda pastdagi tugmadan foydalaning.</span></span>
-            <button class="sw" role="switch" data-k="select_space" aria-labelledby="l-ss"></button></div>
-          <div class="row"><span><span class="t" id="l-hk">Tugma bilan o'girish</span>
-            <span class="d">Istalgan dasturda eski lotin yoki kirill matnni belgilab tugmani bosing — o'sha joyning o'zida yangi alifboga o'tadi. Clipboard'dagi narsa joyiga qaytariladi.</span></span>
-            <button class="sw" role="switch" data-k="hotkey" aria-labelledby="l-hk"></button></div>
-          <div class="row"><span><span class="t" id="l-hkk">Tugmalar</span>
-            <span class="d" id="hkState">bitg trayda turganda ishlaydi.</span></span>
-            <div class="seg" role="radiogroup" aria-labelledby="l-hkk" id="hotkeyKeys">
-              <button role="radio" data-v="ctrl+shift+y">Ctrl+Shift+Y</button>
-              <button role="radio" data-v="ctrl+shift+b">Ctrl+Shift+B</button>
-              <button role="radio" data-v="ctrl+shift+f8">Ctrl+Shift+F8</button>
-            </div></div>
-          <div class="row"><span><span class="t" id="l-hko">Eski lotinga o'girish tugmasi</span>
-            <span class="d" id="hkOldState"></span></span>
-            <div class="seg" role="radiogroup" aria-labelledby="l-hko" id="hotkeyOldKeys">
-              <button role="radio" data-v="">O'chiq</button>
-              <button role="radio" data-v="ctrl+shift+o">Ctrl+Shift+O</button>
-              <button role="radio" data-v="ctrl+shift+f9">Ctrl+Shift+F9</button>
-            </div></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-quote"/></svg></span><span><span class="t"><span id="l-tq">Tutuq belgisi</span></span>
+            <span class="eg"><b class="same">ma<b id="tqEg">ʼ</b>no</b></span></span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-tq" id="tutuq"><button role="radio" type="button" data-v="ʼ"><span class="g">ʼ</span>standart</button><button role="radio" type="button" data-v="’"><span class="g">’</span>tipografik</button><button role="radio" type="button" data-v="'"><span class="g">'</span>oddiy</button></div></div>
         </div>
         <h2>Ilova</h2>
         <div class="group">
-          <div class="row"><span><span class="t" id="l-as">Windows bilan ishga tushish</span>
-            <span class="d">bitg trayda turadi: belgini bosib bu oynani ochasiz, o'ng tugma bilan tez yoqib-o'chirasiz.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span><span><span class="t"><span id="l-as">Windows bilan ishga tushish</span></span>
+            </span>
             <button class="sw" role="switch" id="autostart" aria-labelledby="l-as"></button></div>
-          <div class="row"><span><span class="t" id="l-uc">Yangilanishlarni tekshirish</span>
-            <span class="d" id="d-uc">Kuniga bir marta bitg.uz dan versiya raqami o'qiladi. Yangisi chiqsa — taklif qilinadi, o'zi o'rnatilmaydi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><span class="t"><span id="l-uc">Yangilanishni tekshirish</span><button class="info" type="button" aria-expanded="false" aria-controls="l-uc-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="d" id="d-uc"></span><span class="more" id="l-uc-m" hidden>Kuniga bir marta bitg.uz dan versiya raqami o'qiladi. O'zi o'rnatilmaydi, faqat taklif qiladi.</span></span>
             <button class="sw" role="switch" data-k="update_check" aria-labelledby="l-uc"></button></div>
-          <div class="row"><span><span class="t" id="l-wn">Yangilangandan keyin yangiliklarni ko'rsatish</span>
-            <span class="d">Yangi versiyada nima o'zgargani bir marta ochiladi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span><span><span class="t"><span id="l-wn">Yangilangach, nima o'zgarganini ko'rsatish</span></span>
+            </span>
             <button class="sw" role="switch" data-k="whats_new" aria-labelledby="l-wn"></button></div>
-          <div class="row"><span><span class="t" id="l-th">Ko'rinish</span></span>
-            <div class="seg" role="radiogroup" aria-labelledby="l-th" id="theme">
-              <button role="radio" data-v="system">Tizim</button>
-              <button role="radio" data-v="light">Yorug'</button>
-              <button role="radio" data-v="dark">Qorong'i</button>
-            </div></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></span><span><span class="t"><span id="l-th">Ko'rinish</span></span>
+            </span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-th" id="theme"><button role="radio" type="button" data-v="system"><svg class="ic" aria-hidden="true"><use href="#i-pc"/></svg>Tizim</button><button role="radio" type="button" data-v="light"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>Yorug'</button><button role="radio" type="button" data-v="dark"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>Qorong'i</button></div></div>
         </div>
       </div>
     </section>
@@ -635,18 +705,16 @@
     <section class="page" id="p-kb" aria-labelledby="h-kb">
       <div class="inner">
         <h1 id="h-kb">Klaviatura</h1>
-        <p class="lead">Yangi harflarni ikki usulda yozish mumkin: so'z o'zi o'girilsin yoki harf tugmaning o'zidan chiqsin. Ikkalasini birga yoqsa ham bo'ladi.</p>
+        <p class="lead">Ikki usul. Bittasini yoki ikkalasini yoqing.</p>
         <div class="modes">
           <div class="mode" id="m-auto">
             <span class="t" id="l-auto">Avtomatik o'girish</span>
             <button class="sw" role="switch" data-k="auto_convert" aria-labelledby="l-auto"></button>
-            <span class="d">Odatdagidek yozasiz, probel bosilganda so'z yangi alifboga o'tadi.</span>
-            <span class="demo" aria-hidden="true">shahar <kbd>␣</kbd> → <span><b>ş</b>ahar</span></span>
+            <span class="demo" aria-hidden="true">shahar <kbd>Probel</kbd> <svg class="to" aria-hidden="true"><use href="#i-to"/></svg> <span><b>ş</b>ahar</span></span>
           </div>
           <div class="mode" id="m-keys">
             <span class="t" id="l-keys">Yangi harflar tugmada</span>
             <button class="sw" role="switch" data-k="keymap" aria-labelledby="l-keys"></button>
-            <span class="d">Harf darhol yoziladi, hech narsa o'zgartirilmaydi. Ctrl bilan tezkor tugmalar inglizcha joyida.</span>
             <span class="demo" aria-hidden="true" id="keysDemo"></span>
           </div>
         </div>
@@ -671,10 +739,10 @@
             <button role="radio" data-v="2">AltGr</button>
           </div>
         </div>
-        <p class="kb-desc" id="layoutDesc"></p>
+        <p class="kb-desc"><span id="layoutKeys"></span><button class="info" type="button" aria-expanded="false" aria-controls="layoutDesc" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button><span class="more" id="layoutDesc" hidden></span></p>
         <div class="kb-wrap" id="kbWrap">
           <div class="kbd" id="kbd" role="group" aria-label="Klaviatura tartibi"></div>
-          <div class="kb-legend"><span><i class="l1"></i>o'zgargan tugma</span><span><i class="l2"></i>AltGr (o'ng Alt) bilan</span><span>Tugmani bosib, belgisini o'zgartiring</span></div>
+          <div class="kb-legend"><span><i class="l1"></i>o'zgargan tugma</span><span><i class="l2"></i>AltGr (o'ng Alt) bilan</span><span>O'zgartirish uchun tugmani bosing</span></div>
           <div class="editor" id="editor" hidden>
             <div class="top">
               <span class="cap" id="edCap"></span>
@@ -691,7 +759,6 @@
         <div class="kb-try">
           <h2 id="h-kbtry">Shu yerda sinang</h2>
           <input class="text" id="kbTry" spellcheck="false" autocomplete="off" aria-labelledby="h-kbtry" placeholder="Win + Probel bilan bitg'ni tanlang va yozing">
-          <p class="meta" style="margin-top:6px">Tartib bitg klaviaturasi tanlangan har qanday oynada ishlaydi — tray ilovasi yopiq bo'lsa ham.</p>
         </div>
       </div>
     </section>
@@ -700,19 +767,19 @@
     <section class="page" id="p-apps" aria-labelledby="h-apps">
       <div class="inner">
         <h1 id="h-apps">Dasturlar</h1>
-        <p class="lead">bitg ishlagan dasturlar va qayerda o'chiq turishi. Terminallar standart holatda o'chiq: u yerda buyruq va parol yoziladi.</p>
+        <p class="lead">bitg qayerda ishlasin.</p>
         <div class="group">
-          <div class="row"><span><span class="t" id="l-fb">Telegram kabi dasturlarda ham ishlash</span>
-            <span class="d">Matnni Windows'ga ko'rsatmaydigan dasturlarda so'z o'chirilib, yangisi yoziladi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span><span class="t"><span id="l-fb">Telegram kabi dasturlarda ham ishlash</span><button class="info" type="button" aria-expanded="false" aria-controls="l-fb-m" aria-label="Batafsil"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></span>
+            <span class="more" id="l-fb-m" hidden>Bu dasturlar matnini Windows'ga ko'rsatmaydi, shuning uchun bitg so'zni o'chirib, yangisini yozadi.</span></span>
             <button class="sw" role="switch" data-k="fallback" aria-labelledby="l-fb"></button></div>
         </div>
         <h2>Ro'yxat</h2>
         <ul class="apps" id="apps"></ul>
         <form class="add" id="appForm">
           <input class="text" id="appInput" placeholder="Dastur fayli, masalan termius.exe" aria-label="Dastur fayli nomi" autocomplete="off">
-          <button class="btn" type="submit">O'chirib qo'yish</button>
+          <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-off"/></svg>O'chirib qo'yish</button>
         </form>
-        <p class="meta" style="margin-top:10px"><button class="link" type="button" id="appsReset">Terminallar ro'yxatini tiklash</button></p>
+        <p class="meta" style="margin-top:10px"><button class="link" type="button" id="appsReset"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Terminallar ro'yxatini tiklash</button></p>
       </div>
     </section>
 
@@ -720,23 +787,23 @@
     <section class="page" id="p-ex" aria-labelledby="h-ex">
       <div class="inner">
         <h1 id="h-ex">Lug'at</h1>
-        <p class="lead">bitg'ga o'z so'zlaringizni o'rgating. So'zni eski yozuvda kiriting, har bir harfni bosib qaysi biri o'girilishini tanlang. Qo'shimchali shakli ham shunday yoziladi, katta-kichik harf yozganingizdek qoladi.</p>
+        <p class="lead">bitg so'zni siz aytgandek yozadi. Qo'shimchalari bilan ham.</p>
         <form class="dict-add" id="exForm" autocomplete="off">
           <div class="pair">
-            <label>So'z (eski yozuvda)<input class="text" id="exInput" placeholder="shamollash" spellcheck="false"></label>
-            <span class="arrow" aria-hidden="true">→</span>
+            <label>So'z<input class="text" id="exInput" placeholder="shamollash" spellcheck="false"></label>
+            <span class="arrow" aria-hidden="true"><svg class="to" aria-hidden="true"><use href="#i-to"/></svg></span>
             <label>Qanday yozilsin<input class="text" id="exTo" placeholder="şamollaş" spellcheck="false"></label>
           </div>
           <div class="units" id="units" role="group" aria-label="O'giriladigan harflar"></div>
           <div class="foot">
-            <span class="sample grow" id="exSample">Masalan: shamollash → şamollaş, bog'cha → bog'ça (g' qoladi), Shohruh → Shohruh (umuman o'girilmaydi).</span>
+            <span class="sample grow" id="exSample"><span class="eg"><s>shamollash</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b>şamollaş</b></span><span class="eg"><s>Shohruh</s><svg class="to" aria-hidden="true"><use href="#i-to"/></svg><b class="same">Shohruh</b></span></span>
             <button class="btn" type="submit" id="exAdd">Qo'shish</button>
           </div>
         </form>
         <div class="dict-tools">
-          <input class="text" id="exFilter" placeholder="Lug'atdan qidirish" aria-label="Lug'at ichida qidirish">
-          <button class="btn ghost" type="button" id="exImport">Fayldan qo'shish</button>
-          <button class="btn ghost" type="button" id="exCopy">Nusxalash</button>
+          <span class="find"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input class="text" id="exFilter" placeholder="Qidirish" aria-label="Lug'at ichida qidirish"></span>
+          <button class="btn ghost" type="button" id="exImport"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Fayldan qo'shish</button>
+          <button class="btn ghost" type="button" id="exCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Nusxalash</button>
           <input type="file" id="exFile" accept=".txt,text/plain" hidden>
         </div>
         <h2 id="h-rules-list">O'z yozuvi bilan</h2>
@@ -750,7 +817,6 @@
     <section class="page" id="p-news" aria-labelledby="h-news">
       <div class="inner">
         <h1 id="h-news">Yangiliklar</h1>
-        <p class="lead">Har versiyada nima o'zgardi. bitg yangi versiyani o'zi tekshiradi va taklif qiladi — o'rnatish faqat siz bosganda.</p>
         <div class="upd" id="upd" data-state="idle" aria-live="polite">
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></span>
           <span><span class="t" id="updT">Yangilanish</span><span class="d" id="updD"></span></span>
@@ -765,12 +831,12 @@
     <section class="page" id="p-fb" aria-labelledby="h-fb">
       <div class="inner">
         <h1 id="h-fb">Xabar berish</h1>
-        <p class="lead">Xato, taklif yoki noto'g'ri o'girilgan so'z haqida yozing — to'g'ridan-to'g'ri jamoaga yetadi. Yozgan matnlaringiz o'zi yuborilmaydi: faqat shu shaklga yozganingiz ketadi.</p>
+        <p class="lead">Jamoaga boradi. Faqat shu yerga yozganingiz yuboriladi.</p>
         <form class="fb" id="fbForm" autocomplete="off">
           <div class="seg" role="radiogroup" aria-label="Xabar turi" id="fbType">
-            <button role="radio" type="button" data-v="bug">Xato</button>
-            <button role="radio" type="button" data-v="idea">Taklif</button>
-            <button role="radio" type="button" data-v="conversion">Noto'g'ri o'girildi</button>
+            <button role="radio" type="button" data-v="bug"><svg class="ic" aria-hidden="true"><use href="#i-bug"/></svg>Xato</button>
+            <button role="radio" type="button" data-v="idea"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Taklif</button>
+            <button role="radio" type="button" data-v="conversion"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Noto'g'ri o'girildi</button>
           </div>
           <div class="trio" id="fbTrio" hidden>
             <label class="f">Nima yozdingiz<input class="text" id="fbTyped" placeholder="bog'cha" spellcheck="false"></label>
@@ -781,23 +847,23 @@
           <div class="drop" id="fbDrop">
             <span class="thumb" id="fbThumb" aria-hidden="true">＋</span>
             <span class="acts">
-              <button class="btn ghost" type="button" id="fbShot">Ekran parchasi</button>
-              <button class="btn ghost" type="button" id="fbPick">Rasm tanlash</button>
+              <button class="btn ghost" type="button" id="fbShot"><svg class="ic" aria-hidden="true"><use href="#i-crop"/></svg>Ekran parchasi</button>
+              <button class="btn ghost" type="button" id="fbPick"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Rasm tanlash</button>
               <button class="link" type="button" id="fbClear" hidden>Olib tashlash</button>
-              <span class="d" id="fbImgD">Yoki rasmni shu yerga tashlang / Ctrl+V bilan joylang. Rasm siqiladi (2 MB gacha).</span>
+              <span class="d" id="fbImgD">Yoki shu yerga tashlang, yoki Ctrl+V</span>
             </span>
             <input type="file" id="fbFile" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
           </div>
           <label class="f">Aloqa uchun (ixtiyoriy)<input class="text" id="fbContact" maxlength="200" placeholder="Telegram @username yoki email — javob kerak bo'lsa"></label>
           <div class="group diag">
             <div class="row"><span><span class="t" id="l-dg">Texnik ma'lumot qo'shish</span>
-              <span class="d">Versiya, Windows yig'ilishi va kalitlar holati. Matn, lug'at so'zlari va dastur nomlari yo'q.</span>
+              <span class="d">Matn, lug'at va dastur nomlari yuborilmaydi</span>
               <details id="fbDiagBox"><summary>Nima yuboriladi?</summary><pre id="fbDiag">…</pre></details></span>
               <button class="sw" role="switch" id="fbDiagOn" aria-checked="true" aria-labelledby="l-dg"></button></div>
           </div>
           <div class="send">
             <span class="meta" id="fbState" aria-live="polite"></span>
-            <button class="btn" type="submit" id="fbSend">Yuborish</button>
+            <button class="btn" type="submit" id="fbSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Yuborish</button>
           </div>
         </form>
         <div class="fb-done" id="fbDone" hidden>
@@ -814,7 +880,7 @@
     <section class="page" id="p-about" aria-labelledby="h-about">
       <div class="inner">
         <h1 id="h-about">bitg haqida</h1>
-        <p class="lead">Bitig — qadimgi turkiy tilda «yozuv». O'RQ-1184 qonuni to'rtta harfni almashtirdi; qonun 2027-yil aprelida kuchga kiradi.</p>
+        <p class="lead">To'rtta harf almashdi. O'RQ-1184 qonuni 2027-yil aprelida kuchga kiradi.</p>
         <div class="law" aria-label="Almashgan harflar">
           <div><div class="o">Oʻ</div><div class="n">Ö</div></div>
           <div><div class="o">Gʻ</div><div class="n">Ğ</div></div>
@@ -822,16 +888,20 @@
           <div><div class="o">Ch</div><div class="n">Ç</div></div>
         </div>
         <h2>Maxfiylik</h2>
-        <p class="lead" style="margin-bottom:0">Yozganingiz hech qayerga yuborilmaydi va saqlanmaydi. Log'da faqat vaqt, dastur nomi va natija bor — shu sahifadagi statistika ham o'shandan.</p>
+        <div class="priv">
+          <div><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-nosend"/></svg></span>Yozganingiz yuborilmaydi</div>
+          <div><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span>Matn saqlanmaydi</div>
+          <div><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>Logda: vaqt, dastur, natija</div>
+        </div>
         <h2>Ma'lumot</h2>
         <div class="about">
-          <div class="row"><span class="t">Versiya</span><span class="v num" id="ver">—</span></div>
-          <div class="row"><span class="t">Sayt</span><button class="link" type="button" data-url="https://bitg.uz">bitg.uz</button></div>
-          <div class="row"><span class="t">Manba kodi</span><button class="link" type="button" data-url="https://github.com/dtwinuz/bitg">github.com/dtwinuz/bitg</button></div>
-          <div class="row"><span class="t">Yangiliklar</span><button class="link" type="button" data-go="news">Nima o'zgardi va yangilanish</button></div>
-          <div class="row"><span class="t">Xato yoki taklif</span><button class="link" type="button" data-go="fb">Xabar berish</button></div>
-          <div class="row"><span class="t">Sozlamalar fayllari</span><button class="link" type="button" id="openFolder">Papkani ochish</button></div>
-          <div class="row"><span><span class="t">bitg'dan chiqish</span><span class="d">Tray belgisi yopiladi. Klaviatura ishlashda davom etadi.</span></span>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></span><span class="t">Versiya</span><span class="v num" id="ver">—</span></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="t">Sayt</span><button class="link" type="button" data-url="https://bitg.uz">bitg.uz</button></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><span class="t">Manba kodi</span><button class="link" type="button" data-url="https://github.com/dtwinuz/bitg">github.com/dtwinuz/bitg</button></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span><span class="t">Yangiliklar</span><button class="link" type="button" data-go="news">Nima o'zgardi va yangilanish</button></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="t">Xato yoki taklif</span><button class="link" type="button" data-go="fb">Xabar berish</button></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="t">Sozlamalar fayllari</span><button class="link" type="button" id="openFolder">Papkani ochish</button></div>
+          <div class="row ri"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></span><span><span class="t">bitg'dan chiqish</span><span class="d">Klaviatura ishlashda davom etadi</span></span>
             <button class="btn ghost" type="button" id="quit">Chiqish</button></div>
         </div>
       </div>
@@ -857,6 +927,11 @@
   const fold = (w) => w.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
   const core = (w) => w.replace(/^[^\p{L}]+|[^\p{L}'‘’ʻʼ]+$/gu, "");
   const fmt = (n) => n.toLocaleString("uz-UZ").replace(/,/g, " ");
+
+  const icon = (n, c = "ic") => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  for (const b of document.querySelectorAll(".info")) b.onclick = () => {
+    const m = $(b.getAttribute("aria-controls")); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden));
+  };
 
   /* ---------- toast ---------- */
   let toastTimer = 0;
@@ -921,17 +996,14 @@
     $("enabled").setAttribute("aria-checked", String(s.enabled));
     $("masterLabel").textContent = s.enabled ? "Yoqilgan" : "O'chiq";
     $("masterHint").textContent = s.enabled
-      ? "Hamma dasturda ishlaydi. Oynani yopsangiz ham trayda qoladi."
-      : "Hech qayerda o'girmaydi. Trayda turibdi — istalgan payt yoqing.";
+      ? "Hamma dasturda" : "Hech qayerda o'girmaydi";
     document.body.classList.toggle("off", !s.enabled);
     for (const b of document.querySelectorAll(".sw[data-k]")) b.setAttribute("aria-checked", String(!!s[b.dataset.k]));
     // Administrator siyosati (SOFTWARE\Policies\bitg\UpdateCheck): tugma qulflanadi.
     const uc = document.querySelector('.sw[data-k="update_check"]');
     uc.disabled = !!s.update_check_locked;
-    $("d-uc").textContent = s.update_check_locked
-      ? "Administrator belgilagan, bu yerda o'zgartirib bo'lmaydi."
-      : "Kuniga bir marta bitg.uz dan versiya raqami o'qiladi. Yangisi chiqsa — taklif qilinadi, o'zi o'rnatilmaydi.";
-    radios($("tutuq"), s.tutuq);
+    $("d-uc").textContent = s.update_check_locked ? "Administrator belgilagan" : "Kuniga bir marta";
+    radios($("tutuq"), s.tutuq); $("tqEg").textContent = s.tutuq;
     renderPreset();
     renderHotkey();
     renderApps(); renderEx(); renderKb();
@@ -957,9 +1029,9 @@
     smart: { restore_apostrophes: true, english_guard: true, undo_backspace: true },
   };
   const PRESET_DESC = {
-    safe: "Faqat yozganingiz o'giriladi: tushib qolgan apostrof qo'yilmaydi, so'zlar tuzatilmaydi.",
-    smart: "Tavsiya: inglizchaga tegmaydi va apostrofsiz yozilgan so'zni (ozbek → özbek) o'zi tuzatadi.",
-    custom: "Pastdagi kalitlarni o'zingiz tanlagansiz.",
+    safe: "Faqat harflar almashadi, so'z tuzatilmaydi",
+    smart: "So'z ham tuzatiladi, inglizchaga tegilmaydi",
+    custom: "Pastda o'zingiz tanlagansiz",
   };
   const presetOf = () => Object.keys(PRESETS).find((k) => Object.entries(PRESETS[k]).every(([key, v]) => s[key] === v)) || "custom";
   function renderPreset() {
@@ -975,30 +1047,88 @@
 
   /* ---------- Belgilangan matn tugmasi ---------- */
   const keyLabel = (v) => v.split("+").map((p) => p.length <= 1 ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1)).join("+");
-  function renderKeys(g, v, pick) {
-    // settings.ini da qo'lda yozilgan, ro'yxatda yo'q birikma — alohida tugma sifatida ko'rsatiladi.
-    g.querySelector("[data-extra]")?.remove();
+  const HK_KEYS = { new: "hotkey_keys", old: "hotkey_old_keys" };
+  let recording = null;   // o'z birikmasi yozilayotgan karta: { d, btn }
+  function stopRec() { if (recording) { recording = null; renderHotkey(); } }
+  function setKeys(d, k) {
+    const other = d === "new" ? "old" : "new";
+    if (k && k === s[HK_KEYS[other]]) { toast(`${keyLabel(k)} ikkinchi tugmada turibdi`); renderHotkey(); return; }
+    s[HK_KEYS[d]] = k; if (k) s.hotkey = true;
+    changed(k ? `Tugma: ${keyLabel(k)}` : "Eski lotin tugmasi o'chirildi");
+  }
+  addEventListener("keydown", (e) => {
+    if (!recording) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === "Escape") { stopRec(); return; }
+    if (["Control", "Shift", "Alt", "Meta", "AltGraph"].includes(e.key)) return;
+    const m = /^(?:Key([A-Z])|Digit(\d)|(F(?:[1-9]|1\d|2[0-4])))$/.exec(e.code);
+    if (!m) { toast("Harf, raqam yoki F1–F24 bosing"); return; }
+    if (!m[3] && !(e.ctrlKey || e.altKey || e.metaKey)) { toast("Ctrl yoki Alt bilan birga bosing"); return; }
+    const mods = [e.ctrlKey && "ctrl", e.altKey && "alt", e.shiftKey && "shift", e.metaKey && "win"].filter(Boolean);
+    const d = recording.d; recording = null;
+    setKeys(d, [...mods, (m[1] || m[2] || m[3]).toLowerCase()].join("+"));
+  }, true);
+  addEventListener("blur", stopRec);
+  function renderKeys(g, d) {
+    const v = s[HK_KEYS[d]] || (d === "new" ? "ctrl+shift+y" : "");
+    // Ro'yxatda yo'q birikma (o'zi tanlagan yoki settings.ini da yozilgan) — alohida tugma sifatida ko'rsatiladi.
+    for (const b of g.querySelectorAll("[data-extra], [data-rec]")) b.remove();
     if (![...g.querySelectorAll("button")].some((b) => b.dataset.v === v)) {
       const b = document.createElement("button"); b.setAttribute("role", "radio"); b.type = "button";
       b.dataset.v = v; b.dataset.extra = ""; b.textContent = keyLabel(v); g.append(b);
     }
-    radioGroup(g, (k) => { pick(k); changed(); });
+    radioGroup(g, (k) => setKeys(d, k));
     radios(g, v);
-    g.style.opacity = s.hotkey ? "" : ".5";
+    const rec = document.createElement("button"); rec.type = "button"; rec.dataset.rec = "";
+    const on = recording && recording.d === d;
+    rec.classList.toggle("on", !!on); rec.textContent = on ? "Tugmalarni bosing…" : "Boshqa…";
+    rec.onclick = () => { recording = on ? null : { d }; renderHotkey(); g.querySelector("[data-rec]").focus(); };
+    g.append(rec);
+  }
+  const caps = (v) => keyLabel(v).split("+").map((k) => Object.assign(document.createElement("kbd"), { textContent: k }));
+  // [holat, yozuv]: ok — ishlaydi, busy — aralashish kerak, off — o'chiq.
+  function hkState(d) {
+    const h = status.hotkey, v = s[HK_KEYS[d]] || (d === "new" ? "ctrl+shift+y" : "");
+    if (!s.enabled) return ["off", "bitg o'chiq"];
+    if (!s.hotkey || !v) return ["off", "O'chiq"];
+    if (h && h.on && d === "new" && !h.valid) return ["busy", "Tugma noto'g'ri, boshqasini tanlang"];
+    const [label, ok] = !h ? [] : d === "new" ? [h.label, h.ok] : [h.old_label, h.old_ok];
+    if (h && h.on && label === keyLabel(v) && !ok) return ["busy", "Band, boshqasini tanlang"];
+    return ["ok", "Ishlaydi"];
   }
   function renderHotkey() {
-    renderKeys($("hotkeyKeys"), s.hotkey_keys || "ctrl+shift+y", (k) => { s.hotkey_keys = k; });
-    renderKeys($("hotkeyOldKeys"), s.hotkey_old_keys || "", (k) => { s.hotkey_old_keys = k; });
-    const h = status.hotkey, st = $("hkState");
-    $("hkOldState").textContent = h && h.on && h.old_label && !h.old_ok
-      ? `${h.old_label} boshqa dasturda band — boshqasini tanlang.`
-      : "Kirill yoki yangi alifbodagi matnni o' g' sh ch li yozuvga o'tkazadi: шаҳар → shahar.";
-    st.textContent = !s.hotkey ? "O'chiq: tugmalar boshqa dasturlarga o'tadi."
-      : !s.enabled ? "bitg o'chiq — tugma ham ishlamaydi."
-      : h && h.on && !h.valid ? "settings.ini dagi birikma noto'g'ri — ro'yxatdan tanlang."
-      : h && h.on && h.label && !h.ok ? `${h.label} boshqa dasturda band — boshqasini tanlang.`
-      : "bitg trayda turganda ishlaydi. Terminallarda (Dasturlar ro'yxati) ishlamaydi.";
+    renderKeys($("hotkeyKeys"), "new"); renderKeys($("hotkeyOldKeys"), "old");
+    const quick = $("quick"); quick.replaceChildren();
+    for (const [d, pill, out] of [["new", "hkState", "şahar"], ["old", "hkOldState", "shahar"]]) {
+      const [st, text] = hkState(d), v = s[HK_KEYS[d]] || (d === "new" ? "ctrl+shift+y" : "");
+      $("hk-" + d).dataset.state = st;
+      const p = $(pill), html = icon({ ok: "check", busy: "warn", off: "off" }[st]) + `<span></span>`;
+      if (p.textContent !== text || p.dataset.state !== st) { p.dataset.state = st; p.innerHTML = html; p.lastChild.textContent = text; }
+      $("caps-" + d).replaceChildren(...(v ? caps(v) : caps("ctrl+shift+o")));
+      if (st === "ok") {
+        const b = document.createElement("button"); b.type = "button"; b.onclick = () => go("keys");
+        b.setAttribute("aria-label", `Belgilangan matn: ${keyLabel(v)}, natija ${out}`);
+        b.innerHTML = `<span class="eg"><s class="sel">шаҳар</s><kbd></kbd>${icon("to", "to")}<b></b></span>`;
+        b.querySelector("kbd").textContent = keyLabel(v); b.querySelector("b").textContent = out; quick.append(b);
+      }
+    }
   }
+
+  /* Sinov maydoni: matn oldindan belgilangan, foydalanuvchi faqat tugmani bosadi (haqiqiy tugma ishlaydi). */
+  const HK_TEXT = "Ўзбекистон гўзал юрт. Шаҳар чиройли.";
+  function hkTryReset(focus) {
+    const t = $("hkTry"); t.value = HK_TEXT; $("hkTryState").className = ""; $("hkTryState").textContent = "Matnni bosing, keyin tugmani";
+    if (focus) { t.focus(); t.select(); }
+  }
+  $("hkTry").onfocus = () => { if ($("hkTry").value === HK_TEXT) setTimeout(() => $("hkTry").select(), 0); };
+  $("hkTry").onclick = () => { if ($("hkTry").value === HK_TEXT) $("hkTry").select(); };
+  $("hkTry").oninput = () => {
+    const v = $("hkTry").value, el = $("hkTryState");
+    const did = /^Özbekiston .*Şahar/.test(v) ? "Yangi lotin" : /^O[ʻ'’]zbekiston .*Shahar/.test(v) ? "Eski lotin" : "";
+    el.className = did ? "ok" : ""; el.innerHTML = did ? icon("check") + did : "";
+  };
+  $("hkTryReset").onclick = () => hkTryReset(true);
+  hkTryReset(false);
   radioGroup($("theme"), (v) => { store.set("bitg.theme", v); applyTheme(v); });
   $("autostart").onclick = () => send({ cmd: "autostart", on: !status.autostart });
 
@@ -1007,12 +1137,12 @@
   const WARN = '<svg viewBox="0 0 12 12"><path d="M6 3v3.6M6 9h.01"/></svg>';
   function renderStatus() {
     const rows = [
-      [status.ime, "Klaviatura xizmati o'rnatilgan", status.ime ? "Windows bitg'ni taniydi." : "bitg_tsf.dll ro'yxatdan o'tmagan — o'rnatuvchini qayta ishga tushiring.", null],
+      [status.ime, "Klaviatura xizmati o'rnatilgan", status.ime ? "" : "O'rnatuvchini qayta ishga tushiring", null],
       [status.keyboard, status.keyboard ? "Klaviatura qo'shilgan" : "Klaviatura tillar ro'yxatida yo'q",
-        status.keyboard ? "Win + Probel bilan «bitg» ni tanlang." : "O'zbek (lotin) tiliga «bitg» klaviaturasini qo'shing.",
+        status.keyboard ? "Win + Probel bilan tanlang" : "O'zbek (lotin) tiliga «bitg» klaviaturasini qo'shing.",
         status.keyboard ? null : ["Klaviaturani qo'shish", () => send({ cmd: "add_keyboard" })]],
       [status.autostart, status.autostart ? "Windows bilan ishga tushadi" : "Windows bilan ishga tushmaydi",
-        status.autostart ? "Tray belgisi doim joyida." : "Kompyuter yonganda trayda chiqmaydi.",
+        status.autostart ? "" : "",
         status.autostart ? null : ["Yoqish", () => send({ cmd: "autostart", on: true })]],
     ];
     const box = $("checks"); box.replaceChildren();
@@ -1064,14 +1194,16 @@
     const ol = $("where"); ol.replaceChildren();
     if (!top.length) {
       const p = document.createElement("p"); p.className = "empty-note";
-      p.textContent = "Hali o'girilgan so'z yo'q. Istalgan dasturda Win + Probel bilan bitg'ni tanlab yozing.";
+      p.textContent = "Hali o'girilgan so'z yo'q. Win + Probel bilan bitg'ni tanlab yozing.";
       ol.append(p);
     } else {
       const m = top[0].n;
       for (const a of top) {
         const li = document.createElement("li");
         li.innerHTML = `<span class="name"></span><span class="bar"><i></i></span><span class="n num"></span>`;
-        li.querySelector(".name").textContent = prettyApp(a.exe);
+        const nm = prettyApp(a.exe), av = document.createElement("span");
+        av.className = "av"; av.textContent = nm.slice(0, 1).toUpperCase(); av.style.background = hue(a.exe.toLowerCase()); av.setAttribute("aria-hidden", "true");
+        li.querySelector(".name").append(av, nm);
         li.querySelector(".n").textContent = fmt(a.n);
         ol.append(li);
         requestAnimationFrame(() => { li.querySelector("i").style.transform = `scaleX(${a.n / m})`; });
@@ -1149,7 +1281,7 @@
     const hit = (w) => !q || fold(w).includes(q);
     const rl = $("rulesList"); rl.replaceChildren();
     const rs = rules.map((r, i) => [r, i]).filter(([r]) => hit(r.from) || hit(r.to));
-    if (!rules.length) emptyNote(rl, "Hozircha yo'q. Yuqorida so'z qo'shing: bitg uni siz yozgandek yozadi.");
+    if (!rules.length) emptyNote(rl, "Hozircha yo'q. Yuqorida qo'shing.");
     for (const [r, i] of rs) {
       const li = document.createElement("li");
       if (justAdded && fold(justAdded) === fold(r.from)) li.className = "new";
@@ -1160,7 +1292,7 @@
       li.append(x); rl.append(li);
     }
     const ul = $("exceptions"); ul.replaceChildren();
-    if (!ex.length) emptyNote(ul, "Hozircha yo'q. Ismlar, brendlar, atamalar — Sinash sahifasida so'zni bosib ham qo'shish mumkin.");
+    if (!ex.length) emptyNote(ul, "Hozircha yo'q. Ismlar va brendlar shu yerda turadi.");
     for (const [w, i] of ex.map((w, i) => [w, i]).filter(([w]) => hit(w))) {
       const li = document.createElement("li"); li.append(w);
       if (justAdded && fold(justAdded) === fold(w)) li.className = "new";
@@ -1189,6 +1321,7 @@
     units.forEach((u, k) => { out += w.slice(i, u.at) + (unitOn[k] ? u.to : u.from); i = u.at + u.len; });
     return out + w.slice(i);
   }
+  const EX_SAMPLE = $("exSample").innerHTML;
   function renderUnits() {
     const w = $("exInput").value.trim(), box = $("units"); box.replaceChildren();
     if (units.length) {
@@ -1206,7 +1339,7 @@
     const to = $("exTo").value.trim(), same = !!w && (to === w || !to);
     $("exAdd").textContent = same ? "O'girilmasin" : "Qo'shish";
     const sm = $("exSample"); sm.replaceChildren();
-    if (!w) { sm.textContent = "Masalan: shamollash → şamollaş, bog'cha → bog'ça (g' qoladi), Shohruh → Shohruh (umuman o'girilmaydi)."; return; }
+    if (!w) { sm.innerHTML = EX_SAMPLE; return; }
     if (same) { sm.append("«", Object.assign(document.createElement("b"), { textContent: w }), "» hech qachon o'girilmaydi."); return; }
     const long = [...fold(w)].length >= 4;
     sm.append(Object.assign(document.createElement("b"), { textContent: w }), " → ", Object.assign(document.createElement("b"), { textContent: to }));
@@ -1454,6 +1587,13 @@
     }
     $("m-auto").dataset.on = String(!!s.auto_convert); $("m-keys").dataset.on = String(!!s.keymap);
     $("kbWrap").classList.toggle("dim", !s.keymap);
+    const lk = $("layoutKeys"); lk.replaceChildren();
+    const lv = Object.keys(cur()).some((k) => /\p{L}/u.test(cell(k, 0)) && cell(k, 0) !== us(k, 0)) ? 0 : 2;
+    for (const k of Object.keys(cur()).filter((k) => /\p{L}/u.test(cell(k, lv)) && cell(k, lv) !== us(k, lv) && (s.layout !== "kirill" || !/[a-z]/.test(k) || "osq".includes(k))).slice(0, 9)) {
+      const e = document.createElement("span"); e.className = "eg";
+      e.innerHTML = `<kbd></kbd>${icon("to", "to")}<b></b>`;
+      e.querySelector("kbd").textContent = lv ? `AltGr+${k.toUpperCase()}` : k; e.querySelector("b").textContent = cell(k, lv); lk.append(e);
+    }
     const demo = $("keysDemo"); demo.replaceChildren();
     const firsts = Object.keys(cur()).filter((k) => /\p{L}/u.test(cell(k, 0)) && cell(k, 0) !== us(k, 0)).slice(0, 4);
     const altDemo = !firsts.length ? Object.keys(cur()).filter((k) => /\p{L}/u.test(cell(k, 2))).slice(0, 4) : [];
@@ -1600,7 +1740,7 @@
     notes.hidden = true; b.hidden = false; b.disabled = false; b.className = "btn ghost act";
     const cur = status.version || news?.current || "";
     const T = {
-      idle: ["Yangilanish", s && !s.update_check ? (s.update_check_locked ? "Tekshiruvni administrator o'chirgan." : "Avtomatik tekshirish o'chiq (Qoidalar → Ilova).") : "bitg kuniga bir marta o'zi tekshiradi.", "Tekshirish"],
+      idle: ["Yangilanish", s && !s.update_check ? (s.update_check_locked ? "Tekshiruvni administrator o'chirgan." : "Avtomatik tekshirish o'chiq") : "Kuniga bir marta o'zi tekshiradi", "Tekshirish"],
       checking: ["Tekshirilmoqda…", "bitg.uz dan oxirgi versiya so'raldi.", null],
       latest: ["Sizda eng yangi versiya", `v${cur} — eng so'nggisi.`, "Qayta tekshirish"],
       error: ["Bo'lmadi", upd.error || "Keyinroq urinib ko'ring.", "Qayta urinish"],
@@ -1638,7 +1778,7 @@
     const t = $("fbThumb");
     t.style.backgroundImage = fbImage ? `url("${fbImage}")` : ""; t.textContent = fbImage ? "" : "＋";
     $("fbClear").hidden = !fbImage;
-    $("fbImgD").textContent = fbImage ? `Rasm qo'shildi (${mb(fbImage.length * 0.75)}).` : "Yoki rasmni shu yerga tashlang / Ctrl+V bilan joylang. Rasm siqiladi (2 MB gacha).";
+    $("fbImgD").textContent = fbImage ? `Rasm qo'shildi (${mb(fbImage.length * 0.75)}).` : "Yoki shu yerga tashlang, yoki Ctrl+V";
   }
   radioGroup($("fbType"), (v) => { fbType = v; store.set("bitg.fbType", v); renderFb(); });
   for (const id of ["fbText", "fbContact", "fbTyped", "fbGot", "fbExp"]) {

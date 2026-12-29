@@ -492,13 +492,14 @@ joyda yangi alifboga o'tadi. Tugmani tray ilovasi ushlaydi: Ctrl+C bilan matn ol
 (istisnolar, inglizcha so'zlar, tutuq) bilan o'giriladi va Ctrl+V bilan joylanadi; clipboard'dagi avvalgi
 narsa keyin joyiga qaytariladi. Hech narsa belgilanmagan bo'lsa yoki matn o'zgarmasa — hech narsa qilinmaydi.
 **Kirill matn** ham shu tugma bilan bir qadamda yangi alifboga o'tadi (Ўзбекистон шаҳри → Özbekiston şahri), avval
-eski lotinga o'girish shart emas. Eski lotin kerak bo'lsa: Qoidalar → «Eski lotinga o'girish tugmasi».
-Terminallarda (Dasturlar ro'yxati) ishlamaydi, chunki u yerda Ctrl+C jarayonni to'xtatadi.
+eski lotinga o'girish shart emas. **Eski lotin** kerak bo'lsa **Ctrl+Shift+O** bosing: Ўзбекистон шаҳри → Oʻzbekiston
+shahri, Özbekiston → Oʻzbekiston. Ikkala tugma kirillni doim o'giradi, «Kirillda yozilganini o'girish» kaliti faqat
+yozish paytiga tegishli. Terminallarda (Dasturlar ro'yxati) ishlamaydi, chunki u yerda Ctrl+C jarayonni to'xtatadi.
 
-Sozlamalar → **Qoidalar → Belgilangan matn**: yoqish/o'chirish va tugmalar (Ctrl+Shift+Y, Ctrl+Shift+B,
-Ctrl+Shift+F8). `settings.ini` da: `hotkey=1`, `hotkey_keys=ctrl+shift+y` (Ctrl, Alt yoki Win bilan istalgan
-harf, raqam yoki F1–F24), `hotkey_old_keys=` — ikkinchi tugma, eski lotinga (yangi alifbodan yoki kirilldan),
-standart holatda o'chiq. Tugma boshqa dasturda band bo'lsa, oynada shu haqda yoziladi.
+Sozlamalar → **Belgilab o'girish**: ikkala tugma, ularning holati va sinov maydoni. Tayyor birikmani tanlang yoki
+«Boshqa…» ni bosib o'zingiznikini bosing. `settings.ini` da: `hotkey=1`, `hotkey_keys=ctrl+shift+y`,
+`hotkey_old_keys=ctrl+shift+o` (Ctrl, Alt yoki Win bilan istalgan harf yoki raqam, yoki F1–F24; ikkinchisi bo'sh
+bo'lsa — o'chiq). Tugma boshqa dasturda band bo'lsa, oynada shu haqda yoziladi.
 
 ## Lug'at
 

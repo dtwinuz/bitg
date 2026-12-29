@@ -4,6 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+### Qo'shildi
+- **Windows sozlamalari: «Belgilab o'girish» sahifasi** — belgilangan matn, tugma va natija rasm bilan: biri yangi
+  lotinga (Ctrl+Shift+Y), ikkinchisi eski lotinga (Ctrl+Shift+O). «Boshqa…» istalgan birikmani yozib oladi, sahifada
+  sinov maydoni bor.
+
+### O'zgardi
+- **Windows sozlamalari** — har qatorda ikonka va oldin → keyin namunasi; uzun izohlar ⓘ ortida.
+- Eski lotinga o'giradigan tugma yangi o'rnatishda yoqiq (`hotkey_old_keys=ctrl+shift+o`). Faylda bo'sh yozilgan
+  bo'lsa, o'chiq qoladi.
+- Tanlash uchun tayyor birikmalar: Ctrl+Shift+Y, Alt+Y, F8 va Ctrl+Shift+O, Alt+O, F9. Avvalgi tanlov saqlanadi.
+
+### Tuzatildi
+- Tugma `cyrillic=0` bo'lganda ham belgilangan kirill matnni o'giradi.
+- Sekin dasturlarda belgilangan matnning nusxalanishi 300 ms o'rniga 600 ms kutiladi.
+
 ## [0.7.1] — 2026-12-29
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.

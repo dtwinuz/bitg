@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 
 const PAGES = {
-  home: "#todayN", try: "#result .w", text: "#convOut", rules: '.sw[data-k="english_guard"]', kb: "#p-kb",
+  home: "#todayN", try: "#result .w", text: "#convOut", keys: "#hk-old", rules: '.sw[data-k="english_guard"]', kb: "#p-kb",
   apps: "#apps li", ex: "#rulesList li", news: "#timeline .ver", fb: "#fbForm", about: "#ver",
 };
 
@@ -57,6 +57,41 @@ test("matn: yangi -> eski va kirill", async ({ page }) => {
   await page.click('#dir [data-v="old"]');
   await page.fill("#convIn", "Özbekiston");
   await expect(page.locator("#convOut")).toHaveValue("Oʻzbekiston");
+});
+
+test("belgilab o'girish: ikkala tugma ko'rinadi, o'zi tanlagan birikma yoziladi", async ({ page }) => {
+  await page.goto("./#/keys");
+  await ready(page);
+  await expect(page.locator("#hk-new .flow > b")).toHaveText("şahar");
+  await expect(page.locator("#hk-old .flow > b")).toHaveText("shahar");
+  await expect(page.locator("#hkState")).toHaveText("Ishlaydi");
+  await expect(page.locator("#hkOldState")).toHaveText("Ishlaydi");
+  await page.click("#hotkeyOldKeys [data-rec]");
+  await page.keyboard.press("q");
+  await expect(page.locator("#hotkeyOldKeys [data-rec]")).toHaveText("Tugmalarni bosing…");
+  await page.keyboard.press("Control+Alt+K");
+  await expect(page.locator("#caps-old kbd")).toHaveText(["Ctrl", "Alt", "K"]);
+  // bitta birikma ikkala tugmaga berilmaydi
+  await page.click("#hotkeyKeys [data-rec]");
+  await page.keyboard.press("Control+Alt+K");
+  await expect(page.locator("#caps-new kbd")).toHaveText(["Ctrl", "Shift", "Y"]);
+  await page.click("#hotkeyKeys [data-rec]");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#hotkeyKeys [data-rec]")).toHaveText("Boshqa…");
+  await page.click('#hotkeyOldKeys [data-v=""]');
+  await expect(page.locator("#hkOldState")).toHaveText("O'chiq");
+});
+
+test("izoh tugmasi batafsil matnni ochadi va yopadi", async ({ page }) => {
+  await page.goto("./#/rules");
+  await ready(page);
+  const b = page.locator('[aria-controls="l-ra-m"]');
+  await expect(page.locator("#l-ra-m")).toBeHidden();
+  await b.click();
+  await expect(page.locator("#l-ra-m")).toBeVisible();
+  await expect(b).toHaveAttribute("aria-expanded", "true");
+  await b.click();
+  await expect(page.locator("#l-ra-m")).toBeHidden();
 });
 
 test("xabar berish: yuboriladi va chipta raqami chiqadi", async ({ page }) => {

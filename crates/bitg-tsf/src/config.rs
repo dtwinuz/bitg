@@ -22,7 +22,7 @@
 //! select_space=1
 //! hotkey=1
 //! hotkey_keys=ctrl+shift+y
-//! hotkey_old_keys=
+//! hotkey_old_keys=ctrl+shift+o
 //! ```
 //!
 //! `auto_convert` — probeldan keyin so'zni o'girish. `keymap` — yangi harflarni tugmalardan yozish
@@ -84,6 +84,8 @@ pub struct Config {
 
 /// Belgilangan matnni o'girish tugmasining standart birikmasi.
 pub const DEFAULT_HOTKEY: &str = "ctrl+shift+y";
+/// Eski lotinga o'giradigan ikkinchi tugma; faylda bo'sh yozilgan bo'lsa — o'chiq.
+pub const DEFAULT_OLD_HOTKEY: &str = "ctrl+shift+o";
 
 /// Standart holatda tegilmaydigan dasturlar va ular qaysi tahrirda qo'shilgani: terminallar (buyruq va parol
 /// yoziladi; 0), Windows kirish/UAC oynalari va parol menejerlari (maydon turi har doim ham TSF orqali kelmaydi,
@@ -182,7 +184,7 @@ impl Default for Config {
             select_space: true,
             hotkey: true,
             hotkey_keys: DEFAULT_HOTKEY.into(),
-            hotkey_old_keys: String::new(),
+            hotkey_old_keys: DEFAULT_OLD_HOTKEY.into(),
             update_check: true,
             whats_new: true,
             last_seen: String::new(),
@@ -745,7 +747,7 @@ layout=Turkish",
         let c = parse("", "");
         assert_eq!(
             (c.hotkey, c.hotkey_keys.as_str(), c.hotkey_old_keys.as_str()),
-            (true, DEFAULT_HOTKEY, "")
+            (true, DEFAULT_HOTKEY, DEFAULT_OLD_HOTKEY)
         );
         let c = parse(
             "hotkey=0\nhotkey_keys = Ctrl + Shift + B\nhotkey_old_keys=ctrl+shift+o",
@@ -760,11 +762,10 @@ layout=Turkish",
         );
         assert_eq!(back.hotkey_old_keys, "ctrl+shift+o");
         assert_eq!(parse("hotkey_keys=", "").hotkey_keys, DEFAULT_HOTKEY);
-        assert!(
-            parse(&to_ini(&parse("", "")), "")
-                .hotkey_old_keys
-                .is_empty()
-        );
+        // Bo'sh qiymat — foydalanuvchi o'chirgan: qayta yozilganda ham o'chiq qoladi.
+        let off = parse("hotkey_old_keys=", "");
+        assert!(off.hotkey_old_keys.is_empty());
+        assert!(parse(&to_ini(&off), "").hotkey_old_keys.is_empty());
     }
 
     #[test]

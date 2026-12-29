@@ -246,7 +246,7 @@
   });
 
   // ---------- hash yo'llar: #/try, #/rules ... (statik hostda to'g'ridan-to'g'ri havola) ----------
-  var PAGES = ["home", "try", "text", "rules", "kb", "apps", "ex", "news", "fb", "about"];
+  var PAGES = ["home", "try", "text", "keys", "rules", "kb", "apps", "ex", "news", "fb", "about"];
   function syncHash() {
     var cur = document.querySelector("nav button[aria-current]");
     if (cur && location.hash !== "#/" + cur.dataset.page) history.replaceState(null, "", "#/" + cur.dataset.page);
