@@ -33,6 +33,11 @@ test("back to old Latin and Cyrillic", () => {
   assert.equal(core.convert("Özbekiston", "cyrillic"), "Ўзбекистон");
 });
 
+test("Cyrillic to old Latin", () => {
+  assert.equal(core.convert("Ўзбекистон", "old-official"), "Oʻzbekiston");
+  assert.equal(core.convert("Ўзбекистон", "old-ascii"), "O'zbekiston");
+});
+
 test("empty text", () => {
   assert.equal(core.convert("", "new"), "");
 });

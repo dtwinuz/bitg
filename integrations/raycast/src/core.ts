@@ -41,7 +41,7 @@ export async function createCore(bytes: BufferSource): Promise<Core> {
       new Uint8Array(x.memory.buffer, ptr, input.length).set(input);
       const n = x.bitg_run(ptr, input.length, MODES[target], flags);
       x.bitg_dealloc(ptr, input.length);
-      if (!n) return text;
+      if (!n) throw new Error("The bitg engine could not read this text");
       const json = dec.decode(new Uint8Array(x.memory.buffer, x.bitg_out(), n));
       return (JSON.parse(json) as { out: string }).out;
     },

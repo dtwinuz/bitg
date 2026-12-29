@@ -46,9 +46,10 @@ jobs:
           sha256sum integrations/raycast/assets/bitg_core.wasm
 
       - run: npm ci --ignore-scripts
-      - run: npm test
+      - run: node --test "test/*.test.ts"
       - run: npx prettier --check "src/**/*.{ts,tsx}" "test/**/*.ts"
       - run: npm run build
+      - run: npx tsc --noEmit
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
