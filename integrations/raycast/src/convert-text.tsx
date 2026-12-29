@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import { Action, ActionPanel, List } from "@raycast/api";
-import { showFailureToast, usePromise } from "@raycast/utils";
+import { Action, ActionPanel, Icon, LaunchProps, List } from "@raycast/api";
+import { usePromise } from "@raycast/utils";
 import { useState } from "react";
 
 import { Target } from "./core";
@@ -20,11 +20,17 @@ function escapeMarkdown(text: string): string {
   return text.replace(/([\\`*_{}[\]()#+\-.!|>~<])/g, "\\$1").replace(/\n/g, "  \n");
 }
 
-export default function Command() {
-  const [text, setText] = useState("");
-  const { data: core, isLoading } = usePromise(loadCore, [], {
-    onError: (error) => showFailureToast(error, { title: "Could not load the bitg engine" }),
+export default function Command({ fallbackText }: LaunchProps) {
+  const [text, setText] = useState(fallbackText ?? "");
+  const {
+    data: core,
+    error,
+    isLoading,
+    revalidate,
+  } = usePromise(loadCore, [], {
+    failureToastOptions: { title: "Could not load the bitg engine" },
   });
+  const hasText = text.trim().length > 0;
 
   return (
     <List
@@ -32,9 +38,20 @@ export default function Command() {
       searchText={text}
       onSearchTextChange={setText}
       searchBarPlaceholder="Type or paste Uzbek text"
-      isShowingDetail={text.length > 0}
+      isShowingDetail={hasText && core !== undefined}
     >
-      {text && core ? (
+      {error ? (
+        <List.EmptyView
+          icon={Icon.ExclamationMark}
+          title="Could Not Load the bitg Engine"
+          description={error.message}
+          actions={
+            <ActionPanel>
+              <Action title="Retry" icon={Icon.ArrowClockwise} onAction={revalidate} />
+            </ActionPanel>
+          }
+        />
+      ) : hasText && core ? (
         TARGETS.map(({ target, title }) => {
           const out = core.convert(text, target, target === "new" ? preferenceFlags() : 0);
           return (
