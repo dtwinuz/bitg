@@ -10,7 +10,7 @@
 %global _lto_cflags %{nil}
 
 Name:           bitg
-Version:        0.7.0
+Version:        0.7.1
 Release:        1%{?dist}
 Summary:        Uzbek input method for the new 2026 Latin alphabet
 
@@ -142,6 +142,8 @@ install -Dpm0644 web/icon.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/app
 
 %check
 export CARGO_HOME="$PWD/.cargo-home"
+# testlar yig'uvchining ~/.config/bitg sozlamalarini o'qimasin (enabled=0 bo'lsa yiqilardi)
+export XDG_CONFIG_HOME="$PWD/.check-config"
 export CARGO_PROFILE_RELEASE_STRIP=false
 export RUSTFLAGS="%{?build_rustflags}%{!?build_rustflags:-Copt-level=3 -Cdebuginfo=2}"
 cargo test --frozen --offline --release %{?_smp_build_ncpus:-j%{_smp_build_ncpus}} -p bitg-ime
@@ -170,6 +172,6 @@ desktop-file-validate %{buildroot}%{_sysconfdir}/xdg/autostart/bitg.desktop
 %{_datadir}/icons/hicolor/scalable/apps/fcitx-bitg.svg
 
 %changelog
-* Tue Dec 29 2026 dtwinuz <info@dtwin.uz> - 0.7.0-1
+* Tue Dec 29 2026 dtwinuz <info@dtwin.uz> - 0.7.1-1
 - Initial RPM package: IBus engine, CLI and panel indicator (bitg),
   Fcitx5 addon (fcitx5-bitg); offline build from vendored crates

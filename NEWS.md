@@ -3,6 +3,15 @@
 Foydalanuvchi uchun qisqa: har versiyada nima o'zgardi. Texnik tafsilot — [CHANGELOG.md](CHANGELOG.md).
 Bu fayldan ilovadagi «Yangiliklar» sahifasi va yangilanish oynasidagi qaydlar yig'iladi.
 
+## 0.7.1 — 2026-12-29
+
+### Yaxshilandi
+- **Parol va PIN maydonlari.** Windows'da maydon turi Enter bosilganda ham tekshiriladi, bunday maydonda harflar yig'ilmaydi.
+- **Masofaviy ish stoli va virtual mashinalar.** Bu oynalarda bitg endi standart holatda o'chiq, kerak bo'lsa sozlamalarda yoqasiz.
+
+### Tuzatildi
+- **Linux, Fcitx5: so'zlar yana o'giriladi.** 0.2.0 dan beri yozayotganda o'girish ishlamay qolgan edi.
+
 ## 0.7.0 — 2026-12-25
 
 ### Yangi

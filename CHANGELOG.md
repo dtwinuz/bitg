@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-29
+
+Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md). Mac paketi bu relizda yo'q, oxirgisi — 0.5.0.
+
 ### Qo'shildi
 - **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin
   `scoop install dtwinuz/bitg`. Bucket relizdagi MSI'ni SHA-256 va attestation bilan tekshirib o'zi yangilanadi.
@@ -14,6 +18,55 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
   bilan oflayn yig'ish, `make-srpm.sh`) va `flake.nix` + `packaging/nix` (nixpkgs uslubidagi retseptlar). CI'da
   Fedora va Tumbleweed'da yig'iladi, `rpmlint`, o'rnatib-o'chirib sinaladi; `nix flake check`. COPR, OBS va
   nixpkgs'da hali e'lon qilinmagan.
+
+### Tuzatildi
+- **Fcitx5 qo'shimchasi so'zlarni o'girmasdi** (v0.2.0 dan beri): har tugmada `set_suspended` chaqirilgani uchun
+  dvigatel yig'ilayotgan so'zni har safar tashlab yuborardi. `bitg-ime` da tuzatildi.
+- Fcitx5: fokus ketganda preedit'dagi so'z ikki marta yozilmaydi.
+- IBus: Super (Mod4) bilan tugma birikmalari endi yutib yuborilmaydi, tizim va dastur tezkor tugmalari ishlaydi.
+  Fcitx5'da ham Super/Super2 bilan bosilgan tugma dasturga o'tadi.
+- macOS: dvigatel natijasidagi ikkala satr (yoziladigan va preedit) dasturga uzatilishidan oldin nusxalanadi —
+  dastur `insertText` ichida kiritish usuliga qayta murojaat qilsa bo'shatilgan xotira o'qilmaydi.
+- CLI: stdin'dagi BOM'li UTF-16 (PowerShell quvuri) va UTF-8 BOM to'g'ri o'qiladi; UTF-8 bo'lmagan kirish endi
+  jimgina bo'sh natija bermaydi — xato va chiqish kodi 1. `bitg file`/`diff` `.md` faylda kod bloklari, `kod` va
+  havola manzillarini o'girmaydi. `old`/`cyr` (va `--old`) yangi alifboga oid sozlamalarni (`--exceptions`,
+  `--no-guard`, `--no-cyrillic`, `--tutuq`) jimgina e'tiborsiz qoldirmay, xato beradi.
+- Yadro: NFD ko'rinishidagi harflar (o + birlashuvchi belgi) oldin birlashtiriladi; eski lotinga qaytarish so'zma-so'z
+  ishlaydi (so'z ichidagi aralash yozuv buzilmaydi); uzun matnda kontekst bir marta hisoblanadi (katta faylda tezroq).
+  Baholash to'plamida to'g'ri so'zlar: uz 2966 → 2971, apostrofsiz 2436 → 2438, en 2992 (o'zgarmadi).
+  `bitg-core` crate'i litsenziya matnlari va `NOTICE` bilan chiqadi.
+- Linux panel belgisi: `settings.ini`/`exceptions.txt` o'qib bo'lmasa (buzuq UTF-8, ruxsat) muharrir bo'sh
+  ochilib, saqlashda fayl ustidan yozilmaydi; runtime papkasi va qulf fayli egasi/ruxsati tekshiriladi (symlink yo'q).
+- Brauzer kengaytmasi: yozayotganda o'girish login, email, URL, telefon, bir martalik kod va karta maydonlariga
+  tegmaydi (`autocomplete`/`inputmode`).
+- Sayt: har sahifaning o'z OG rasmi bor (yo'qlari qo'shildi, build yo'q rasmda to'xtaydi); 404 sahifasida canonical
+  yo'q. `llms.txt` yangi sahifalar bilan to'ldirildi.
+- Bot va `/mcp`: ulanishlar soni, katta so'rovlar va vaqt chegarasi; Telegram'ga yuborish alohida navbatda, limitlar
+  xotirasi tozalanadi; MCP `serverInfo.version` relizdagi bitg versiyasini ko'rsatadi. Caddy: so'rov tanasi uchun
+  vaqt va hajm chegarasi.
+
+### Xavfsizlik
+- Windows: maxfiy maydonda (parol, PIN, `IS_PRIVATE`) harflar buferlanmaydi, istisno o'rganilmaydi, AltGr/klaviatura
+  xaritasi ishlamaydi; maydon turi noma'lum bo'lsa IMM signali ham hisobga olinadi. Standart o'chirilgan dasturlar
+  ro'yxatiga masofaviy ish stoli va virtual mashina oynalari qo'shildi (`enabled_apps` bilan foydalanuvchi tanlovi
+  saqlanadi).
+- Windows yangilovchisi: versiya qat'iy formatda, yuklab olish manzili aynan shu versiya tegiga ishora qilishi
+  shart, tizim dasturlari to'liq yo'l bilan chaqiriladi.
+- Reliz zanjiri: teg faqat `main` tarixidagi commit'dan reliz chiqaradi (core jamoasidan tashqari teg qo'yib
+  bo'lmaydi — ruleset), barcha manifestlardagi versiya va CHANGELOG bo'limi tekshiriladi
+  (`tools/release/check_versions.py`), haqiqiy Windows e2e o'tmasa reliz yaratilmaydi. AUR SSH kaliti vaqtinchalik
+  papkada, `~/.ssh` ga yozilmaydi; Dependabot yangi versiyalarni 14 kun kutadi.
+- **bitg.uz konvertori ishlatadigan wasm yadro ham relizda va attestation bilan**: `build.yml` uni CI'da yig'ib
+  sinaydi (`bitg-core-<versiya>.wasm`), provenance va SBOM yozadi; `deploy.sh` brauzerga beriladigan faylni
+  relizdan olib tekshiradi, lokal kompilyatsiya qilmaydi (0.7.0 dan keyingi relizlarda; eski relizda yoki `WASM_SOURCE=main` bilan
+  ogohlantirish bilan lokal yig'iladi).
+- bitg.uz serveri: `bitg-site` konteyneri faqat o'qish rejimida, `NET_BIND_SERVICE` dan boshqa huquqsiz; Caddy va
+  Python image'lari digest bilan qotirilgan va Dependabot kuzatadi. Deploy bir vaqtda bitta, yangi reliz
+  ko'tarilmasa yoki eski sha'ni qaytarsa symlink, Caddyfile va compose avtomatik oldingisiga qaytadi.
+- Telegram e'lon tokeni (`BITG_DEVBOT_TOKEN`) repo darajasidan `announce` environment'iga ko'chdi: faqat `main` va
+  `v*` teglardagi workflow oladi.
+- Windows: yangilanishdan keyin `%LOCALAPPDATA%\bitg\updates` da qolgan eski MSI ilova keyingi ochilganda
+  o'chiriladi.
 
 ## [0.7.0] — 2026-12-25
 
