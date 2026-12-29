@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versiyalar: [S
 
 ## [Unreleased]
 
+### Qo'shildi
+- **Windows: Scoop** — `scoop bucket add dtwinuz https://github.com/dtwinuz/scoop-bucket`, keyin
+  `scoop install dtwinuz/bitg`. Bucket relizdagi MSI'ni SHA-256 va attestation bilan tekshirib o'zi yangilanadi.
+- **Kanallar monitori** (`channels` workflow, `tools/release/channels.py`): har kuni bitg.uz, apt, pacman, Homebrew,
+  Scoop, crates.io, Chocolatey, winget va AUR so'nggi relizga yetganini tekshiradi; ortda qolgan kanal uchun issue
+  ochadi va hammasi joyiga tushgach yopadi.
+- **Linux: Fedora/openSUSE `.rpm` va Nix**: `packaging/rpm/bitg.spec` (`bitg` + `fcitx5-bitg`, vendored crate'lar
+  bilan oflayn yig'ish, `make-srpm.sh`) va `flake.nix` + `packaging/nix` (nixpkgs uslubidagi retseptlar). CI'da
+  Fedora va Tumbleweed'da yig'iladi, `rpmlint`, o'rnatib-o'chirib sinaladi; `nix flake check`. COPR, OBS va
+  nixpkgs'da hali e'lon qilinmagan.
+
 ## [0.7.0] — 2026-12-25
 
 Foydalanuvchi uchun qisqasi — [NEWS.md](NEWS.md).
